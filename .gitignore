@@ -1,0 +1,40 @@
+# Local data: raw exports, scraped files and papers stay out of git
+data/
+*.csv
+*.pdf
+*.xls
+*.xlsx
+*.docx
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / web
+node_modules/
+dist/
+.vite/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Models and caches
+*.pt
+*.ckpt
+models/
+.cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

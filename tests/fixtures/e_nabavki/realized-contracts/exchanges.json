@@ -1,0 +1,26 @@
+{
+  "recorded_on": "2026-12-11",
+  "kind": "realized-contracts",
+  "window": {
+    "first": "2026-12-01",
+    "last": "2026-12-07"
+  },
+  "page_length": 2,
+  "exchanges": [
+    {
+      "url": "https://e-nabavki.gov.mk/Services/NotificationRealizedContract.asmx/GetGridData",
+      "request_body": "draw=1&columns%5B0%5D%5Bdata%5D=ProcessNumber&columns%5B0%5D%5Bname%5D=&columns%5B0%5D%5Bsearchable%5D=true&columns%5B0%5D%5Borderable%5D=true&columns%5B0%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B0%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B1%5D%5Bdata%5D=Name&columns%5B1%5D%5Bname%5D=&columns%5B1%5D%5Bsearchable%5D=true&columns%5B1%5D%5Borderable%5D=true&columns%5B1%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B1%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B2%5D%5Bdata%5D=Subject&columns%5B2%5D%5Bname%5D=&columns%5B2%5D%5Bsearchable%5D=true&columns%5B2%5D%5Borderable%5D=true&columns%5B2%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B2%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B3%5D%5Bdata%5D=TypeOfProcurement&columns%5B3%5D%5Bname%5D=&columns%5B3%5D%5Bsearchable%5D=true&columns%5B3%5D%5Borderable%5D=true&columns%5B3%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B3%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B4%5D%5Bdata%5D=RelatedProcedureType&columns%5B4%5D%5Bname%5D=&columns%5B4%5D%5Bsearchable%5D=true&columns%5B4%5D%5Borderable%5D=true&columns%5B4%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B4%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B5%5D%5Bdata%5D=ProcureInChargePerson&columns%5B5%5D%5Bname%5D=&columns%5B5%5D%5Bsearchable%5D=true&columns%5B5%5D%5Borderable%5D=true&columns%5B5%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B5%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B6%5D%5Bdata%5D=AssignedPrice&columns%5B6%5D%5Bname%5D=&columns%5B6%5D%5Bsearchable%5D=true&columns%5B6%5D%5Borderable%5D=true&columns%5B6%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B6%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B7%5D%5Bdata%5D=RealizedPrice&columns%5B7%5D%5Bname%5D=&columns%5B7%5D%5Bsearchable%5D=true&columns%5B7%5D%5Borderable%5D=true&columns%5B7%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B7%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B8%5D%5Bdata%5D=RealizedPaidPrice&columns%5B8%5D%5Bname%5D=&columns%5B8%5D%5Bsearchable%5D=true&columns%5B8%5D%5Borderable%5D=true&columns%5B8%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B8%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B9%5D%5Bdata%5D=DeliveryDate&columns%5B9%5D%5Bname%5D=&columns%5B9%5D%5Bsearchable%5D=true&columns%5B9%5D%5Borderable%5D=true&columns%5B9%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B9%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B10%5D%5Bdata%5D=AnnouncementDate&columns%5B10%5D%5Bname%5D=&columns%5B10%5D%5Bsearchable%5D=true&columns%5B10%5D%5Borderable%5D=true&columns%5B10%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B10%5D%5Bsearch%5D%5Bregex%5D=false&order%5B0%5D%5Bcolumn%5D=9&order%5B0%5D%5Bdir%5D=desc&start=0&length=2&search%5Bvalue%5D=&search%5Bregex%5D=false&Discriminator=%7B%22ContractingInstitution%22%3A%7B%22id%22%3A0%2C%22text%22%3A%22%22%7D%2C%22MatterOfContract%22%3A%22%22%2C%22CaOfProcurement%22%3A%22%22%2C%22PeriodFrom%22%3A%2201.12.2026%22%2C%22PeriodTo%22%3A%2207.12.2026%22%2C%22NumberOfNotice%22%3A%22%22%2C%22TypeOfPublicContract%22%3A%22%22%2C%22TypeOfProcedure%22%3A%22%22%2C%22ContractInstitution%22%3A%22%22%7D",
+      "response": "00-realized-contracts-list-start-0.json"
+    },
+    {
+      "url": "https://e-nabavki.gov.mk/Dossie/GetNotificationRealizedContractDetails",
+      "request_body": "{\"entityId\":\"2a79032e-500c-45dc-9e98-3f24c6bf848c\"}",
+      "response": "01-realized-contracts-detail-2a79032e.json"
+    },
+    {
+      "url": "https://e-nabavki.gov.mk/Dossie/GetNotificationRealizedContractDetails",
+      "request_body": "{\"entityId\":\"8281b9fb-cfb3-42f6-a741-31e6886194d3\"}",
+      "response": "02-realized-contracts-detail-8281b9fb.json"
+    }
+  ]
+}

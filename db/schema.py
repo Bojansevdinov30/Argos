@@ -11,6 +11,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     Column,
+    Date,
     DateTime,
     ForeignKey,
     Identity,
@@ -53,7 +54,13 @@ snapshot = Table(
     Column("url", Text, nullable=False, index=True),
     Column("request_body", Text, nullable=False, comment="The body sent; empty for a GET."),
     Column("fetched_at", DateTime(timezone=True), nullable=False),
-    Column("content", LargeBinary, nullable=False, comment="The response body, byte for byte."),
+    Column(
+        "content",
+        LargeBinary,
+        comment="The response body, byte for byte. Null when the database was at its size "
+        "budget: the body is then kept, under content_hash, in the local snapshot store of "
+        "the machine that fetched it (ADR-0005).",
+    ),
     Column("content_hash", Text, nullable=False, comment="SHA-256 of content, in hex."),
     Column(
         "previous_hash",
@@ -81,6 +88,33 @@ snapshot = Table(
     # can be longer than a btree index entry may be.
     Index("ix_snapshot_request_body", "request_body", postgresql_using="hash"),
     comment="Every raw response from a public source, append-only and hash-chained (ADR-0002).",
+)
+
+# A backfill's progress: what it has fetched completely, and how much there is.
+backfill_window = Table(
+    "backfill_window",
+    metadata,
+    Column("kind", Text, primary_key=True, comment="The record kind, such as notices."),
+    Column("first_day", Date, primary_key=True),
+    Column("last_day", Date, primary_key=True),
+    Column("records", Integer, nullable=False, comment="The records the portal listed."),
+    Column(
+        "completed_at",
+        DateTime(timezone=True),
+        nullable=False,
+        comment="When the window's list pages and detail records were all in the snapshot log.",
+    ),
+    comment="A window of one record kind that a backfill fetched completely.",
+)
+
+backfill_total = Table(
+    "backfill_total",
+    metadata,
+    Column("kind", Text, primary_key=True),
+    Column("year", Integer, primary_key=True),
+    Column("records", Integer, nullable=False, comment="The records the portal lists."),
+    Column("counted_at", DateTime(timezone=True), nullable=False),
+    comment="How many records of one kind the portal lists for one year.",
 )
 
 # Core tables: what the normaliser makes of the snapshots. Contact persons and other

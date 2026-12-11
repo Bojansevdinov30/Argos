@@ -60,21 +60,39 @@ To work on the UI with hot reload, keep uvicorn running, also run `npm run dev -
 ## Fetch data from e-nabavki
 
 ```sh
-uv run python -m scraper notices 2026-12-01 2026-12-07   # fetch a window, then run the pipeline
-uv run python -m scraper check-chain                     # verify the snapshot log's hash chain
+uv run python -m scraper backfill 2019-01-01 2026-12-11   # every record kind, newest first, for up to 4 hours
+uv run python -m scraper progress                         # fetched and remaining, per kind and year
+uv run python -m scraper notices 2026-12-01 2026-12-07    # just the notices of a window, then the pipeline
+uv run python -m scraper check-chain                      # verify the snapshot log's hash chain
+uv run python -m pipeline                                 # turn the snapshots into core tables
 ```
 
-`notices` fetches the notices (Tenders) published in the window, both days included. It stores every list page and every notice's detail record, unchanged, in the snapshot log (ADR-0002), then runs the pipeline, which turns them into Buyers, Tenders and Lots. A Tender's page is then at `/tenders/<the portal's id for it>`. The portal filters its notices list by publication date only. So a notice that changes later, for example when its deadline is extended, is fetched again only when a window containing its publication date is fetched again.
+`backfill` fetches every record kind published in the range into the snapshot log: notices, award decisions, completed procedures, Contracts, Direct Purchases, Annexes, realized Contracts, cancellations, appeals and negative references. It works newest first: the current period (2023 on) month by month backwards, then the archive years 2022 back to 2019. For those, it switches the portal's archive year the way the portal's own page does. Beneficial Owners come with each Contract's detail record, so they take no requests of their own. It stores raw responses only. The pipeline turns them into core tables, and so far it reads notices only: the other kinds wait in the log for their own normalisers. The other options are in `uv run python -m scraper backfill --help`.
+
+It asks for as little as it can:
+
+- It reads each list in pages as long as the portal answers within 10 seconds, as measured into `scraper/page_lengths.json`. In December 2026 that was a whole month in one page for every kind but award decisions. `uv run python -m scraper measure-page-lengths` measures them again over the last complete month, the longest window a backfill asks for.
+- It asks for a detail record only where the list row lacks what Argos needs. Notices, Contracts, Annexes, realized Contracts and the framework agreements among Direct Purchases have one. The other kinds come from their lists alone.
+- It skips the detail records already in the log and the months a run already finished. So a run that stops resumes where it left off, without storing anything twice. Run the same command again.
+
+It stops starting requests after `--max-hours` (default 4). It stops at once when the portal objects, and says where. Either way it prints what it fetched and what remains, as `progress` does, and keeps everything it fetched.
 
 The snapshot log is append-only: the database refuses to change or delete an entry. A response that differs from the one already stored for the same request becomes a new entry that supersedes the old one. A response that says the same is not stored again. For JSON, "the same" means the same values in any order of keys and list items, because the portal reorders a notice's criteria between requests. `check-chain` recomputes every entry's hashes and links, and names the first broken link.
 
-The client is polite to the portal:
+`notices` fetches only the notices (Tenders) published in the window, both days included, then runs the pipeline, which turns them into Buyers, Tenders and Lots. A Tender's page is then at `/tenders/<the portal's id for it>`. The portal filters its lists by publication date. So a record that changes later, for example when a deadline is extended, is fetched again only when a window containing its publication date is fetched again.
 
-- It makes one request at a time, under a rate ceiling: `--max-rate`, in requests per second, default 5. This replaces the spec's limit of one request every 2 seconds, so the data is ready for the demo on 13 December 2026.
+### When the database is full
+
+Supabase's free plan holds 500 MB and turns read-only past that. When `DATABASE_URL` points at Supabase, `backfill` therefore keeps the response bodies of new entries out of the database once it holds 350 MB, and stops at 450 MB (`--keep-locally-from-mb`, `--stop-at-mb`). Only the bodies leave. Each entry's request, time, hashes and place in the chain stay in the database. The bodies go to a local snapshot store on the machine running the backfill: `data/snapshots/` by default, or the folder in `ARGOS_LOCAL_SNAPSHOTS`. The store holds one gzip file per body, named by its content hash. Against any other database, nothing goes local unless you pass those options.
+
+The pipeline and `check-chain` read bodies from the store where the database has none. Run the pipeline on the machine that has the store: elsewhere it stops and names the entry whose body is missing. Elsewhere `check-chain` still checks every link and entry hash, which don't need the bodies. It then says which bodies it couldn't check, and exits with code 2. The deployed app never reads bodies, only the core tables the pipeline fills, so Render needs no access to your machine. `data/` is git-ignored: back up `data/snapshots/` yourself, because it holds the only copy of those bodies. ADR-0005 has the reasons.
+
+### Politeness
+
+- One rate ceiling covers every connection together: `--max-rate`, in requests per second, default 5, over up to `--connections` at once, default 4. This replaces the spec's limit of one request every 2 seconds, so the data is ready for the demo on 13 December 2026. `notices` uses one connection.
+- The rate starts at one request per second and rises to the ceiling while answers stay healthy. A server error, a network error or an answer slower than 10 seconds halves it.
 - Its client name is generic, and nothing it sends identifies a person.
-- It stops without retrying on a Cloudflare challenge, a 403, a 429 or any other unexpected answer. It also stops after repeated errors (5xx or network): three in a row, or ten in one run. It never works around a block: no proxies, no IP rotation.
-
-When it stops, it says where. What it fetched before then stays in the log, and the pipeline doesn't run.
+- It stops without retrying on a Cloudflare challenge, a 403, a 429 or any other unexpected answer. It also stops after repeated errors (5xx or network): three in a row on one request, or ten among its last hundred requests. It never works around a block: no proxies, no IP rotation.
 
 ## Test
 
@@ -89,10 +107,12 @@ The full run needs the local Postgres, the built web app (`npm run build --prefi
 - **Seam 1, the pipeline** (`tests/seam1/`, `tests/test_migrations.py`): run the pipeline, then check the database state it leaves. The migrations must build an empty database and take it down again, match `db/schema.py`, and enable row level security on every table.
 - **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header, the meta endpoints and the Tender detail.
 - **Browser smoke tests** (`tests/browser/`): Chromium against the built app. Every test runs at phone and desktop size. The screen it ends on must pass an axe accessibility check (no serious violations) and fit the screen without sideways scrolling.
-- **The portal client** (`tests/test_portal_client.py`): the rate ceiling and the stop rules, against a fake portal and a fake clock.
+- **The portal client** (`tests/test_portal_client.py`, `tests/test_page_lengths.py`): the rate ceiling, the adaptive rate, the stop rules and the archive years, against a fake portal on a virtual clock.
+- **The backfill** (`tests/seam1/test_backfill*.py`): newest-first order, resuming, progress, the time limit and the database budget, against a fake portal on a virtual clock.
+- **The recordings** (`tests/test_recordings.py`): one for every record kind, made by the very requests Argos sends, with no personal data left in them.
 - **Guards**: the wording guard (`tests/test_wording.py`) and the catalogue check (`tests/test_catalogues.py`).
 
-The pipeline, API and browser tests fill the database from recorded portal responses in `tests/fixtures/e_nabavki/`. These are real responses with contact persons and other personal data masked, and tests replay them through `tests/support/portal.py`. To re-record them on purpose, which takes six requests to the live portal, run `uv run python -m tests.fixtures.record_e_nabavki`. The recorder masks every personal field and refuses to write a file in which a personal value survived. Then update the tests' expected values.
+The pipeline, API and browser tests fill the database from recorded portal responses in `tests/fixtures/e_nabavki/`. There is one folder per record kind. These are real responses with contact persons, Beneficial Owners and other personal data masked, and tests replay them through `tests/support/portal.py`. To re-record some on purpose, run `uv run python -m tests.fixtures.record_e_nabavki notices contracts`. With no kinds named it records them all, in about 25 requests to the live portal. The recorder masks every personal field and refuses to write a file in which a personal value survived. Then update the tests' expected values.
 
 CI runs the tests and these lint and type checks on every pull request. Run them before you push:
 

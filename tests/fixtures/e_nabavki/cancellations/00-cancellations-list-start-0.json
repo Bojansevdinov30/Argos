@@ -1,0 +1,47 @@
+{
+  "draw": 1,
+  "data": [
+    {
+      "Id": "9a5e6c4a-7c1f-410a-83c9-b51900f36c9a",
+      "EntityId": "f57eb808-b3a0-4ed7-bbf2-1b9072a8b7cd",
+      "ProcessNumber": "17174/2026",
+      "SubjectForCancellation": "Набавка на преносни компјутери",
+      "CiName": "Државен завод за ревизија",
+      "DateForAnnouncement": "2026-12-07T15:46:16.797",
+      "TypeOfCancellation": 14,
+      "InformationForReasonForCancellationId": 17,
+      "InformationForReasonForCancellation": "оцени дека тендерската документација содржи битни пропусти или недостатоци ",
+      "InformationForReasonForCancellationStr": null,
+      "CancellationOfParts": false,
+      "IsDevided": false,
+      "ElectronicAuction": false,
+      "OfferTypeId": 1,
+      "FrameworkType": 0,
+      "TenderDocumentationOmissionsReason": "Во согласност со Решението на ДКЖ, во кое постапувајќи по жалбените наводи и по службена должност се поништува Решението за избор на најповолна понуда и постапката за јавна набавка согласно член 141 став (2) точка 6 од ЗЈН, Договорниот орган ја поништува постапката за јавна набавка на преносни компјутери, согласно член 114 став 1 алинеја 5 од Законот за јавни набавки.",
+      "IsComplained": true,
+      "TypeOfProcedure": 14
+    },
+    {
+      "Id": "47b34aab-1538-474c-bd1b-b51900978f19",
+      "EntityId": "0c63e849-a4af-4598-b9c2-4de4b71b9ce5",
+      "ProcessNumber": "17212/2026",
+      "SubjectForCancellation": "Набавка на средстава за хигиена",
+      "CiName": "Град Скопје",
+      "DateForAnnouncement": "2026-12-07T15:43:03.263",
+      "TypeOfCancellation": 14,
+      "InformationForReasonForCancellationId": 10,
+      "InformationForReasonForCancellation": "постапката ја поништува Државната комисија за жалби",
+      "InformationForReasonForCancellationStr": null,
+      "CancellationOfParts": false,
+      "IsDevided": false,
+      "ElectronicAuction": false,
+      "OfferTypeId": 1,
+      "FrameworkType": 0,
+      "TenderDocumentationOmissionsReason": null,
+      "IsComplained": true,
+      "TypeOfProcedure": 14
+    }
+  ],
+  "recordsTotal": 125,
+  "recordsFiltered": 125
+}

@@ -9,6 +9,7 @@ import json
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -16,8 +17,11 @@ import pytest
 from sqlalchemy import Connection, Engine, text
 
 import pipeline
-from scraper import snapshot_log
+from scraper import local_store, snapshot_log
+from scraper.local_store import LocalStore
 from scraper.portal import SOURCE, RawResponse
+from scraper.snapshot_log import ContentUnavailable
+from tests.support.databases import empty_all_tables
 from tests.support.portal import RECORDING, load_recorded_notices
 
 PORTAL_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie/"
@@ -372,3 +376,45 @@ def all_core_rows(engine: Engine) -> dict[str, Sequence[Any]]:
             table: connection.execute(text(f"select row_to_json(t) from {table} t")).scalars().all()
             for table in tables
         }
+
+
+def test_notices_kept_in_the_local_snapshot_store_are_normalised_the_same(
+    database: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Past the database's size budget, a notice's body lives in the local store (ADR-0005)."""
+    load_recorded_notices(database)
+    expected = core_tables(database)
+    empty_all_tables(database)
+    store = tmp_path / "snapshots"
+    monkeypatch.setenv(local_store.ENV, str(store))
+    with database.begin() as connection:
+        snapshot_log.record_many(
+            connection,
+            [
+                RawResponse(SOURCE, x.url, x.request_body, datetime.now(UTC), x.content)
+                for x in RECORDING.exchanges
+            ],
+            keep_locally=LocalStore(store),
+        )
+
+    pipeline.run(database)
+
+    assert core_tables(database) == expected
+
+
+def test_the_pipeline_says_where_a_notice_kept_on_another_machine_is(
+    database: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with database.begin() as connection:
+        exchange = RECORDING.notice("21619/2026")
+        snapshot_log.record(
+            connection,
+            RawResponse(
+                SOURCE, exchange.url, exchange.request_body, datetime.now(UTC), exchange.content
+            ),
+            keep_locally=LocalStore(tmp_path / "elsewhere"),
+        )
+    monkeypatch.setenv(local_store.ENV, str(tmp_path / "here"))
+
+    with pytest.raises(ContentUnavailable, match="ARGOS_LOCAL_SNAPSHOTS"):
+        pipeline.run(database)

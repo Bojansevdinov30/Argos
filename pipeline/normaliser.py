@@ -33,7 +33,8 @@ from sqlalchemy.dialects.postgresql import insert
 
 from db.schema import buyer, lot, tender
 from scraper import snapshot_log
-from scraper.portal import NOTICE_DETAIL_URL, SOURCE, notice_page
+from scraper.kinds import NOTICE_DETAIL
+from scraper.portal import SOURCE, notice_page
 from scraper.snapshot_log import Snapshot
 
 PORTAL_TIME_ZONE = ZoneInfo("Europe/Skopje")
@@ -60,7 +61,7 @@ class _Notice:
 
 def normalise(connection: Connection) -> None:
     """Write the latest snapshot of every notice into the Buyer, Tender and Lot tables."""
-    for snapshot in snapshot_log.current(connection, SOURCE, NOTICE_DETAIL_URL):
+    for snapshot in snapshot_log.current(connection, SOURCE, NOTICE_DETAIL.url):
         notice = _read_notice(snapshot)
         if notice is None:
             _log.warning(

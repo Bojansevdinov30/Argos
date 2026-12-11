@@ -1,0 +1,26 @@
+{
+  "recorded_on": "2026-12-11",
+  "kind": "contracts",
+  "window": {
+    "first": "2026-12-01",
+    "last": "2026-12-07"
+  },
+  "page_length": 2,
+  "exchanges": [
+    {
+      "url": "https://e-nabavki.gov.mk/Services/Contracts.asmx/GetContractsGridData",
+      "request_body": "draw=1&columns%5B0%5D%5Bdata%5D=DecisionNumber&columns%5B0%5D%5Bname%5D=&columns%5B0%5D%5Bsearchable%5D=true&columns%5B0%5D%5Borderable%5D=true&columns%5B0%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B0%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B1%5D%5Bdata%5D=ContractingInstitutionName&columns%5B1%5D%5Bname%5D=&columns%5B1%5D%5Bsearchable%5D=true&columns%5B1%5D%5Borderable%5D=true&columns%5B1%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B1%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B2%5D%5Bdata%5D=Subject&columns%5B2%5D%5Bname%5D=&columns%5B2%5D%5Bsearchable%5D=true&columns%5B2%5D%5Borderable%5D=true&columns%5B2%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B2%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B3%5D%5Bdata%5D=TypeOfContract&columns%5B3%5D%5Bname%5D=&columns%5B3%5D%5Bsearchable%5D=true&columns%5B3%5D%5Borderable%5D=true&columns%5B3%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B3%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B4%5D%5Bdata%5D=TypeOfProcedure&columns%5B4%5D%5Bname%5D=&columns%5B4%5D%5Bsearchable%5D=true&columns%5B4%5D%5Borderable%5D=true&columns%5B4%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B4%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B5%5D%5Bdata%5D=ContractDate&columns%5B5%5D%5Bname%5D=&columns%5B5%5D%5Bsearchable%5D=true&columns%5B5%5D%5Borderable%5D=true&columns%5B5%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B5%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B6%5D%5Bdata%5D=PersonInCharge&columns%5B6%5D%5Bname%5D=&columns%5B6%5D%5Bsearchable%5D=true&columns%5B6%5D%5Borderable%5D=true&columns%5B6%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B6%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B7%5D%5Bdata%5D=ServiceCategoryName&columns%5B7%5D%5Bname%5D=&columns%5B7%5D%5Bsearchable%5D=true&columns%5B7%5D%5Borderable%5D=true&columns%5B7%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B7%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B8%5D%5Bdata%5D=EstimatedPrice&columns%5B8%5D%5Bname%5D=&columns%5B8%5D%5Bsearchable%5D=true&columns%5B8%5D%5Borderable%5D=true&columns%5B8%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B8%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B9%5D%5Bdata%5D=ContractPrice&columns%5B9%5D%5Bname%5D=&columns%5B9%5D%5Bsearchable%5D=true&columns%5B9%5D%5Borderable%5D=true&columns%5B9%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B9%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B10%5D%5Bdata%5D=DatePublished&columns%5B10%5D%5Bname%5D=&columns%5B10%5D%5Bsearchable%5D=true&columns%5B10%5D%5Borderable%5D=true&columns%5B10%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B10%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B11%5D%5Bdata%5D=BeneficialOwners&columns%5B11%5D%5Bname%5D=&columns%5B11%5D%5Bsearchable%5D=true&columns%5B11%5D%5Borderable%5D=true&columns%5B11%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B11%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B12%5D%5Bdata%5D=Documents&columns%5B12%5D%5Bname%5D=&columns%5B12%5D%5Bsearchable%5D=true&columns%5B12%5D%5Borderable%5D=true&columns%5B12%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B12%5D%5Bsearch%5D%5Bregex%5D=false&order%5B0%5D%5Bcolumn%5D=10&order%5B0%5D%5Bdir%5D=desc&start=0&length=2&search%5Bvalue%5D=&search%5Bregex%5D=false&Discriminator=%7B%22ContractingInstitutionName%22%3A%22%22%2C%22VendorMB%22%3A%22%22%2C%22ProcessNumber%22%3A%22%22%2C%22PeriodFrom%22%3A%2201.12.2026%22%2C%22PeriodTo%22%3A%2207.12.2026%22%2C%22DateContractFrom%22%3A%22%22%2C%22DateContractTo%22%3A%22%22%2C%22Subject%22%3A%22%22%2C%22ProcureInChargePerson%22%3A%22%22%2C%22TypeOfPublicContracts%22%3A%22%22%2C%22TypeOfProcedure%22%3A%22%22%2C%22TypeOfQuartalEvidenceContract%22%3A%22%22%2C%22SpecialServicesCategory%22%3A%22%22%2C%22OfferType%22%3A%22%22%2C%22IsTerminated%22%3A%22%22%2C%22BeneficialOwnerFullName%22%3A%22%22%2C%22BeneficialOwnerStage%22%3A%22%22%2C%22ShowQuartalEvidenceContracts%22%3A%220%22%7D",
+      "response": "00-contracts-list-start-0.json"
+    },
+    {
+      "url": "https://e-nabavki.gov.mk/Dossie/GetNotificationForAcppDetails",
+      "request_body": "{\"entityId\":\"a2e2537d-0017-4136-b8d2-232c40f3eefd\"}",
+      "response": "01-contracts-detail-a2e2537d.json"
+    },
+    {
+      "url": "https://e-nabavki.gov.mk/Dossie/GetNotificationForAcppDetails",
+      "request_body": "{\"entityId\":\"5c20d2fb-504c-4b87-9ad0-114f82193336\"}",
+      "response": "02-contracts-detail-5c20d2fb.json"
+    }
+  ]
+}

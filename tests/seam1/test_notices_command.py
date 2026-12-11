@@ -8,9 +8,19 @@ import pytest
 from sqlalchemy import URL, Engine, text
 
 from scraper import __main__ as command
-from tests.support.portal import RECORDING, portal_client, recorded_portal, replay
+from tests.support.portal import RECORDED_WINDOW, RECORDING, portal_client, recorded_portal, replay
+from tests.support.virtual_time import VirtualTimeLoop, off_any_running_loop
 
-WINDOW = [RECORDING.window.first.isoformat(), RECORDING.window.last.isoformat()]
+WINDOW = [
+    RECORDED_WINDOW.first.isoformat(),
+    RECORDED_WINDOW.last.isoformat(),
+    "--page-length",
+    str(RECORDING.page_length),
+]
+
+
+def run(argv: list[str]) -> int:
+    return off_any_running_loop(lambda: command.main(argv, loop_factory=VirtualTimeLoop))
 
 
 @pytest.fixture
@@ -25,10 +35,12 @@ def test_the_command_fetches_a_window_and_normalises_it(
     command_database: Engine, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(
-        command, "PortalClient", lambda max_rate: recorded_portal(max_rate=max_rate)
+        command,
+        "PortalClient",
+        lambda max_rate, connections: recorded_portal(max_rate=max_rate, connections=connections),
     )
 
-    assert command.main(["notices", *WINDOW, "--max-rate", "2"]) == command.OK
+    assert run(["notices", *WINDOW, "--max-rate", "2"]) == command.OK
 
     with command_database.connect() as connection:
         entries = connection.execute(text("select count(*) from snapshot")).scalar_one()
@@ -52,12 +64,10 @@ def test_when_the_portal_objects_the_command_keeps_what_it_fetched_and_skips_the
         return answer(request)
 
     monkeypatch.setattr(
-        command,
-        "PortalClient",
-        lambda max_rate: portal_client(portal, page_length=RECORDING.page_length),
+        command, "PortalClient", lambda max_rate, connections: portal_client(portal)
     )
 
-    assert command.main(["notices", *WINDOW]) == command.PORTAL_STOPPED
+    assert run(["notices", *WINDOW]) == command.PORTAL_STOPPED
 
     with command_database.connect() as connection:
         entries = connection.execute(text("select count(*) from snapshot")).scalar_one()
@@ -70,4 +80,4 @@ def test_when_the_portal_objects_the_command_keeps_what_it_fetched_and_skips_the
 
 def test_a_window_that_ends_before_it_starts_is_refused(command_database: Engine) -> None:
     with pytest.raises(SystemExit):
-        command.main(["notices", "2026-12-06", "2026-12-05"])
+        run(["notices", "2026-12-06", "2026-12-05"])

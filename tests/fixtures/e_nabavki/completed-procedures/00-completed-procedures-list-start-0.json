@@ -1,0 +1,47 @@
+{
+  "draw": 1,
+  "data": [
+    {
+      "Id": "a1d618e8-55e9-4968-b41c-b51200ea8d4f",
+      "EntityId": "d51cea8f-f4a4-4a6d-884e-7f8b5378ac41",
+      "DecisionNumber": "21194/2026",
+      "Name": "Министерство за култура и туризам",
+      "ProcureItem": "Новогодишни пакетчиња",
+      "TypeOfProcurements": 1,
+      "TypeOfProcedure": "LowEstimatedValueProcedure",
+      "TypeOfProcedureId": 13,
+      "DateOfPublicAnnouncement": "2026-11-30T15:13:58.427",
+      "DateOfPublicOpening": "2026-12-07T10:00:00",
+      "IsDividable": false,
+      "OnlyPrice": true,
+      "IsAuction": false,
+      "IsSmallPublicProcurement": false,
+      "ElectronicTools": true,
+      "OfferTypeId": 1,
+      "IsComplained": false,
+      "FrameworkType": 0
+    },
+    {
+      "Id": "9dcd535e-5719-44c6-939f-b51200e5953f",
+      "EntityId": "1603293b-8a62-4597-902f-a6aa15cc7a00",
+      "DecisionNumber": "21189/2026",
+      "Name": "Агенција за супервизија на капитално финансирано пензиско осигурување",
+      "ProcureItem": "Градежни работи за реконструкција на деловен простор",
+      "TypeOfProcurements": 3,
+      "TypeOfProcedure": "LowEstimatedValueProcedure",
+      "TypeOfProcedureId": 13,
+      "DateOfPublicAnnouncement": "2026-11-30T14:55:52.823",
+      "DateOfPublicOpening": "2026-12-07T15:00:00",
+      "IsDividable": false,
+      "OnlyPrice": true,
+      "IsAuction": false,
+      "IsSmallPublicProcurement": false,
+      "ElectronicTools": true,
+      "OfferTypeId": 1,
+      "IsComplained": false,
+      "FrameworkType": 0
+    }
+  ],
+  "recordsTotal": 351,
+  "recordsFiltered": 351
+}

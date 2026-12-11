@@ -1,53 +1,56 @@
-"""The e-nabavki portal client: its request shapes, its paging and the politeness rules.
+"""The e-nabavki portal client: the politeness rules, the archive-year session and list pages.
 
-Interface: `PortalClient.notices(window)` yields the raw responses for the notices
-(Tenders) published in a date window: every page of the notices list, then each
-notice's detail record. Everything it yields goes unchanged into the snapshot log.
+Interface: `PortalClient.fetch(request)` sends one request and returns the raw
+response, and `list_page(request)` also reads the rows and the total off a list
+page. Everything they return goes unchanged into the snapshot log. Which requests
+to make for each record kind is `scraper.kinds`' business.
 
 Politeness, decided on 11 December 2026 for the demo deadline (it supersedes the
 spec's "at most 1 request per 2 s"):
-- One connection, under a configurable rate ceiling.
-- A generic client name. Nothing sent identifies a person.
-- It stops, without retrying, on a Cloudflare challenge, a 403 or a 429. It also
-  stops after repeated errors: three in a row, or ten in all, successes between them
-  or not. It never tries to get around a block: no proxies, no IP rotation.
+- Up to `connections` requests at a time (default 4), all under one shared rate
+  ceiling (default 5 requests per second): no two requests start closer together
+  than the ceiling allows, however many connections are open.
+- The rate adapts. It starts at 1 request per second and rises towards the ceiling
+  while answers stay healthy. A 5xx, a network failure or an answer slower than
+  10 seconds halves it.
+- A generic client name. Nothing sent identifies a person. The only cookie is the
+  portal's own session cookie, which the archive years need.
+- It stops, without retrying, on a Cloudflare challenge, a 403 or a 429, and then
+  every connection stops. It also stops after repeated errors: three in a row, or
+  ten among its last hundred requests, successes between them or not. Errors
+  scattered over a long run don't stop it. It never tries to get around a block: no
+  proxies, no IP rotation.
 """
 
+import asyncio
 import json
-import time
-from collections.abc import Callable, Iterator
+import math
+from collections import deque
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Self
-from urllib.parse import urlencode
 
 import httpx2
 
 SOURCE = "e-nabavki"
 BASE_URL = "https://e-nabavki.gov.mk/"
-NOTICES_LIST_URL = f"{BASE_URL}Services/Notices.asmx/GetGridData"
-NOTICE_DETAIL_URL = f"{BASE_URL}Dossie/GetDossieForEntity"
+ARCHIVE_HANDLER_URL = f"{BASE_URL}Common/Handlers/ArchiveHandler.ashx"
 
 USER_AGENT = "Argos/0.1 (public procurement research)"
-DEFAULT_MAX_RATE = 5.0  # requests per second
-DEFAULT_PAGE_LENGTH = 100  # notices per list page; the largest the portal accepts is untested
+DEFAULT_MAX_RATE = 5.0  # requests per second, over all connections together
+DEFAULT_CONNECTIONS = 4
+START_RATE = 1.0  # requests per second, before the portal has shown how it copes
+MIN_RATE = 0.2  # requests per second: halving never goes below this
+RAMP_AFTER = 10  # healthy answers in a row before the rate rises
+RAMP_FACTOR = 1.5
+SLOW = 10.0  # seconds: an answer slower than this halves the rate
 MAX_ATTEMPTS = 3  # tries per request when the portal fails with a 5xx or the network fails
-MAX_ERRORS = 10  # errors per client, in all, before it stops even though some requests succeed
-TIMEOUT = 30.0  # seconds
+MAX_ERRORS = 10  # errors among the last ERROR_WINDOW requests that stop it, successes or not
+ERROR_WINDOW = 100
+TIMEOUT = 120.0  # seconds: the largest list pages take a while
 
-# The notices list's columns, in the order the portal's own grid sends them. Its
-# DataTables paging names them, and sorts by column 5, the announcement date.
-_NOTICE_COLUMNS = (
-    "ProcessNumber",
-    "ContractingInstitutionName",
-    "Subject",
-    "GoodsWorksServices",
-    "EntityProcedureType",
-    "AnnouncementDate",
-    "FinalDay",
-    "Documents",
-)
-_SORT_COLUMN = 5
+FORM = "application/x-www-form-urlencoded; charset=UTF-8"
+JSON = "application/json; charset=UTF-8"
 # Markers of a Cloudflare challenge page, for when the cf-mitigated header is missing.
 _CHALLENGE_MARKERS = (b"challenge-platform", b"cf-chl", b"Just a moment")
 
@@ -63,6 +66,27 @@ class DateWindow:
         if self.first > self.last:
             raise ValueError(f"The window starts ({self.first}) after it ends ({self.last}).")
 
+    @property
+    def days(self) -> int:
+        return (self.last - self.first).days + 1
+
+    def halves(self) -> tuple["DateWindow", "DateWindow"]:
+        """The window cut in two, the later half first. It must span at least two days."""
+        middle = self.first + timedelta(days=self.days // 2)
+        return DateWindow(middle, self.last), DateWindow(self.first, middle - timedelta(days=1))
+
+    def __str__(self) -> str:
+        return str(self.first) if self.days == 1 else f"{self.first} to {self.last}"
+
+
+@dataclass(frozen=True)
+class Request:
+    """One POST to the portal, exactly as it is sent."""
+
+    url: str
+    body: str
+    content_type: str
+
 
 @dataclass(frozen=True)
 class RawResponse:
@@ -75,123 +99,209 @@ class RawResponse:
     content: bytes
 
 
+@dataclass(frozen=True)
+class ListPage:
+    """A page of a list endpoint: the raw response, and what it says."""
+
+    response: RawResponse
+    rows: list[dict[str, Any]]
+    total: int  # Records matching the search, on every page together
+
+
 class PortalStopped(Exception):
     """The client stopped fetching: the portal objected, or kept failing."""
 
-    def __init__(self, url: str, reason: str) -> None:
+    def __init__(self, url: str, reason: str, *, refused: bool = False) -> None:
         super().__init__(f"Stopped at {url}: {reason}.")
         self.url = url
         self.reason = reason
+        self.refused = refused  # The portal objected: a challenge, a 403 or a 429
+
+
+class _Pace:
+    """Spaces request starts at least 1/rate apart. The rate starts low, rises towards
+    the ceiling while answers are healthy, and halves when the portal strains."""
+
+    def __init__(self, ceiling: float) -> None:
+        self.ceiling = ceiling
+        self.rate = min(START_RATE, ceiling)
+        self._next_start = -math.inf
+        self._healthy = 0
+
+    async def turn(self) -> None:
+        """Wait for this request's turn, and book it before waiting, so turns never overlap."""
+        now = asyncio.get_running_loop().time()
+        start = max(now, self._next_start)
+        self._next_start = start + 1 / self.rate
+        if start > now:
+            await asyncio.sleep(start - now)
+
+    def healthy(self) -> None:
+        self._healthy += 1
+        if self._healthy >= RAMP_AFTER:
+            self._healthy = 0
+            self.rate = min(self.ceiling, self.rate * RAMP_FACTOR)
+
+    def strained(self) -> None:
+        self._healthy = 0
+        self.rate = max(MIN_RATE, self.rate / 2)
 
 
 class PortalClient:
-    """Fetches raw responses from e-nabavki, one request at a time, under a rate ceiling.
+    """Fetches raw responses from e-nabavki over a few connections, under one rate ceiling.
 
-    `transport`, `clock` and `sleep` are there for tests, which replay recorded
-    responses and never reach the live site.
+    `transport` is there for tests, which replay recorded responses and never reach
+    the live site.
     """
 
     def __init__(
         self,
         *,
         max_rate: float = DEFAULT_MAX_RATE,
-        page_length: int = DEFAULT_PAGE_LENGTH,
-        transport: httpx2.BaseTransport | None = None,
-        clock: Callable[[], float] = time.monotonic,
-        sleep: Callable[[float], None] = time.sleep,
+        connections: int = DEFAULT_CONNECTIONS,
+        transport: httpx2.AsyncBaseTransport | None = None,
     ) -> None:
         if max_rate <= 0:
             raise ValueError("The rate ceiling must be above 0 requests per second.")
-        if page_length < 1:
-            raise ValueError("A list page must hold at least one notice.")
-        self._min_interval = 1 / max_rate
-        self._page_length = page_length
-        self._clock = clock
-        self._sleep = sleep
-        self._last_request: float | None = None
-        self._errors = 0  # 5xx answers and network failures so far
-        self._http = httpx2.Client(
+        if connections < 1:
+            raise ValueError("The client needs at least one connection.")
+        self._pace = _Pace(max_rate)
+        self.connections = connections
+        self._connections = asyncio.Semaphore(connections)
+        # For each of the last ERROR_WINDOW requests: whether it failed (5xx or network)
+        self._failed: deque[bool] = deque(maxlen=ERROR_WINDOW)
+        self._stopped: PortalStopped | None = None  # Once set, every request raises it
+        self._archive_year: int | None = None
+        self._http = httpx2.AsyncClient(
             transport=transport,
             headers={"User-Agent": USER_AGENT, "X-Requested-With": "XMLHttpRequest"},
             timeout=TIMEOUT,
+            limits=httpx2.Limits(max_connections=connections),
         )
 
-    def __enter__(self) -> Self:
+    async def __aenter__(self) -> Self:
         return self
 
-    def __exit__(self, *_: object) -> None:
-        self.close()
+    async def __aexit__(self, *_: object) -> None:
+        await self.aclose()
 
-    def close(self) -> None:
-        self._http.close()
+    async def aclose(self) -> None:
+        await self._http.aclose()
 
-    def notices(self, window: DateWindow) -> Iterator[RawResponse]:
-        """The notices published in the window: each list page, then each notice's detail."""
-        entity_ids: dict[str, None] = {}  # In list order, without repeats.
-        start = 0
-        while True:
-            page = self._post(
-                NOTICES_LIST_URL,
-                _notices_list_form(window, start, self._page_length),
-                "application/x-www-form-urlencoded; charset=UTF-8",
-            )
-            yield page
-            rows, total = _list_rows(page)
-            entity_ids.update((str(row["Id"]), None) for row in rows)
-            start += self._page_length
-            if not rows or start >= total:
-                break
-        for entity_id in entity_ids:
-            yield self.notice(entity_id)
+    @property
+    def rate(self) -> float:
+        """The rate the client is running at now, in requests per second."""
+        return self._pace.rate
 
-    def notice(self, entity_id: str) -> RawResponse:
-        """One notice's detail record, by the portal's id for it."""
-        return self._post(
-            NOTICE_DETAIL_URL,
-            _compact_json({"entityId": entity_id}),
-            "application/json; charset=UTF-8",
+    async def fetch(self, request: Request) -> RawResponse:
+        """Send the request and return the portal's answer, once it is a JSON 200."""
+        response, fetched_at = await self._send(
+            request.url, request.body.encode(), request.content_type
         )
+        try:
+            _check_success(request.url, response)
+        except PortalStopped as stop:
+            raise self._stop(stop) from None
+        return RawResponse(SOURCE, request.url, request.body, fetched_at, response.content)
 
-    def _post(self, url: str, body: str, content_type: str) -> RawResponse:
+    async def list_page(self, request: Request) -> ListPage:
+        """Fetch a page of a list endpoint and read its rows and total."""
+        response = await self.fetch(request)
+        try:
+            rows, total = _list_rows(response)
+        except PortalStopped as stop:
+            raise self._stop(stop) from None
+        return ListPage(response, rows, total)
+
+    async def use_archive_year(self, year: int | None) -> None:
+        """Point the session at an archive year (2008–2022), or back at the current
+        period (None). The portal keeps the year in its session, so every request
+        afterwards, on every connection, reads that year until it changes again."""
+        if year == self._archive_year:
+            return
+        current = f"{ARCHIVE_HANDLER_URL}?action=getCurrentYear"
+        if not self._http.cookies:
+            await self._handler(current)  # The answer opens the session.
+        await self._handler(f"{ARCHIVE_HANDLER_URL}?action=set&archiveYear={year or 0}")
+        if (await self._handler(current)).strip() != str(year or 0).encode():
+            raise self._stop(
+                PortalStopped(current, f"the session did not switch to archive year {year}")
+            )
+        self._archive_year = year
+
+    async def _handler(self, url: str) -> bytes:
+        """A call to the archive handler: an empty POST, which the portal answers in plain text."""
+        response, _ = await self._send(url, b"", None)
+        if response.status_code != 200:
+            raise self._stop(PortalStopped(url, f"unexpected HTTP {response.status_code}"))
+        return response.content
+
+    async def _send(
+        self, url: str, body: bytes, content_type: str | None
+    ) -> tuple[httpx2.Response, datetime]:
+        """Send one POST under the politeness rules; retry a 5xx or a network failure.
+
+        Returns the response and when the request was sent."""
+        headers = {"Content-Type": content_type} if content_type else {}
         failures: list[str] = []
+        loop = asyncio.get_running_loop()
         while True:
-            self._wait_for_turn()
-            fetched_at = datetime.now(UTC)
-            try:
-                response = self._http.post(
-                    url, content=body.encode(), headers={"Content-Type": content_type}
-                )
-            except httpx2.TransportError as error:
-                failures.append(type(error).__name__)
-            else:
-                if (refusal := _refusal(response)) is not None:
-                    raise PortalStopped(url, f"{refusal}; not retried")
-                if response.status_code < 500:
-                    _check_success(url, response)
-                    return RawResponse(SOURCE, url, body, fetched_at, response.content)
-                failures.append(f"HTTP {response.status_code}")
-            self._errors += 1
-            if self._errors >= MAX_ERRORS:
-                raise PortalStopped(
-                    url, f"{self._errors} errors since it started, the last {failures[-1]}"
+            async with self._connections:
+                if self._stopped is not None:
+                    raise self._stopped
+                await self._pace.turn()
+                if self._stopped is not None:
+                    raise self._stopped
+                started, sent_at = loop.time(), datetime.now(UTC)
+                try:
+                    response = await self._http.post(url, content=body, headers=headers)
+                except httpx2.TransportError as error:
+                    failures.append(type(error).__name__)
+                else:
+                    if (refusal := _refusal(response)) is not None:
+                        raise self._stop(
+                            PortalStopped(url, f"{refusal}; not retried", refused=True)
+                        )
+                    if response.status_code < 500:
+                        self._failed.append(False)
+                        if loop.time() - started > SLOW:
+                            self._pace.strained()
+                        else:
+                            self._pace.healthy()
+                        return response, sent_at
+                    failures.append(f"HTTP {response.status_code}")
+            self._pace.strained()
+            self._failed.append(True)
+            if (errors := sum(self._failed)) >= MAX_ERRORS:
+                raise self._stop(
+                    PortalStopped(
+                        url,
+                        f"{errors} errors among its last {len(self._failed)} requests,"
+                        f" the last {failures[-1]}",
+                    )
                 )
             if len(failures) >= MAX_ATTEMPTS:
-                raise PortalStopped(url, f"{len(failures)} errors in a row ({', '.join(failures)})")
-            self._sleep(2.0 ** len(failures))  # Back off before trying again.
+                raise self._stop(
+                    PortalStopped(url, f"{len(failures)} errors in a row ({', '.join(failures)})")
+                )
+            await asyncio.sleep(2.0 ** len(failures))  # Back off before trying again.
 
-    def _wait_for_turn(self) -> None:
-        """Keep requests at least 1/max_rate seconds apart."""
-        if self._last_request is not None:
-            wait = self._last_request + self._min_interval - self._clock()
-            if wait > 0:
-                self._sleep(wait)
-        self._last_request = self._clock()
+    def _stop(self, stop: PortalStopped) -> PortalStopped:
+        """Stop every connection: requests already sent finish, no new one starts."""
+        if self._stopped is None:
+            self._stopped = stop
+        return stop
 
 
 def notice_page(entity_id: str, procedure_type_id: int | None) -> str:
     """The notice's page on the portal, as the portal's own notices grid links to it."""
     procedure_type = f"/{procedure_type_id}" if procedure_type_id is not None else ""
     return f"{BASE_URL}PublicAccess/home.aspx#/dossie/{entity_id}{procedure_type}"
+
+
+def compact_json(value: object) -> str:
+    """JSON the way the portal's own scripts send it (JSON.stringify): no spaces."""
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 def _refusal(response: httpx2.Response) -> str | None:
@@ -219,67 +329,13 @@ def _check_success(url: str, response: httpx2.Response) -> None:
 
 
 def _list_rows(page: RawResponse) -> tuple[list[dict[str, Any]], int]:
-    body = json.loads(page.content)
     try:
+        body = json.loads(page.content)
         rows, total = body["data"], int(body["recordsFiltered"])
-        if not all(isinstance(row, dict) and row.get("Id") for row in rows):
+        if not isinstance(rows, list) or not all(
+            isinstance(row, dict) and row.get("Id") for row in rows
+        ):
             raise TypeError("a row without an Id")
     except (KeyError, TypeError, ValueError):
-        raise PortalStopped(page.url, "the notices list did not have its usual shape") from None
+        raise PortalStopped(page.url, "the list did not have its usual shape") from None
     return rows, total
-
-
-def _notices_list_form(window: DateWindow, start: int, length: int) -> str:
-    """The form the portal's notices grid posts: DataTables 1.10 paging plus the search model.
-
-    The search model's field names come from `models.NoticesSearchModel` in the
-    portal's js/app/models.js. An empty Status means every status.
-    """
-    fields: list[tuple[str, str]] = [("draw", "1")]
-    for index, column in enumerate(_NOTICE_COLUMNS):
-        fields += [
-            (f"columns[{index}][data]", column),
-            (f"columns[{index}][name]", ""),
-            (f"columns[{index}][searchable]", "true"),
-            (f"columns[{index}][orderable]", "true"),
-            (f"columns[{index}][search][value]", ""),
-            (f"columns[{index}][search][regex]", "false"),
-        ]
-    fields += [
-        ("order[0][column]", str(_SORT_COLUMN)),
-        ("order[0][dir]", "desc"),
-        ("start", str(start)),
-        ("length", str(length)),
-        ("search[value]", ""),
-        ("search[regex]", "false"),
-        ("Discriminator", _compact_json(_notices_search_model(window))),
-    ]
-    return urlencode(fields)
-
-
-def _notices_search_model(window: DateWindow) -> dict[str, object]:
-    return {
-        "ContractingInstitution": "",
-        "EauctionOnly": False,
-        "TypeOfPublicContract": "",
-        "Status": "",
-        "OngoingComplitedStatus": "",
-        "TypeOfProcedure": 0,
-        "ProcessNumber": "",
-        "IsSmallPublicProcurement": False,
-        "EprocurementOnly": False,
-        "PrivatePartnershipOnly": False,
-        "ContractingInstitutionName": "",
-        "Subject": "",
-        "PeriodFrom": window.first.strftime("%d.%m.%Y"),
-        "PeriodTo": window.last.strftime("%d.%m.%Y"),
-        "SmallOnly": False,
-        "BigOnly": False,
-        "LotSubject": "",
-        "OfferType": "",
-    }
-
-
-def _compact_json(value: object) -> str:
-    """JSON the way the portal's own scripts send it (JSON.stringify): no spaces."""
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))

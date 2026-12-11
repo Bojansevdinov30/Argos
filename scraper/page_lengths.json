@@ -1,0 +1,82 @@
+{
+  "notices": {
+    "length": 10000,
+    "seconds": 1.0,
+    "records": 2252,
+    "first_refused": null,
+    "refused_because": null,
+    "measured_on": "2026-12-11"
+  },
+  "award-decisions": {
+    "length": 5000,
+    "seconds": 9.6,
+    "records": 6460,
+    "first_refused": 10000,
+    "refused_because": "it took 12 s, more than 10",
+    "measured_on": "2026-12-11"
+  },
+  "completed-procedures": {
+    "length": 10000,
+    "seconds": 1.1,
+    "records": 1971,
+    "first_refused": null,
+    "refused_because": null,
+    "measured_on": "2026-12-11"
+  },
+  "contracts": {
+    "length": 10000,
+    "seconds": 1.3,
+    "records": 2569,
+    "first_refused": null,
+    "refused_because": null,
+    "measured_on": "2026-12-11"
+  },
+  "direct-purchases": {
+    "length": 10000,
+    "seconds": 0.9,
+    "records": 3449,
+    "first_refused": null,
+    "refused_because": null,
+    "measured_on": "2026-12-11"
+  },
+  "annexes": {
+    "length": 10000,
+    "seconds": 1.0,
+    "records": 210,
+    "first_refused": null,
+    "refused_because": null,
+    "measured_on": "2026-12-11"
+  },
+  "realized-contracts": {
+    "length": 10000,
+    "seconds": 0.9,
+    "records": 2019,
+    "first_refused": null,
+    "refused_because": null,
+    "measured_on": "2026-12-11"
+  },
+  "cancellations": {
+    "length": 10000,
+    "seconds": 1.1,
+    "records": 640,
+    "first_refused": null,
+    "refused_because": null,
+    "measured_on": "2026-12-11"
+  },
+  "appeals": {
+    "length": 10000,
+    "seconds": 1.0,
+    "records": 89,
+    "first_refused": null,
+    "refused_because": null,
+    "measured_on": "2026-12-11"
+  },
+  "negative-references": {
+    "length": 10000,
+    "seconds": 0.9,
+    "records": 26,
+    "first_refused": null,
+    "refused_because": null,
+    "measured_on": "2026-12-11"
+  }
+}

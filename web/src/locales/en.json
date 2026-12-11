@@ -1,0 +1,26 @@
+{
+  "app": {
+    "name": "Argos",
+    "title": "Argos – risk indicators in public procurement"
+  },
+  "banner": {
+    "demo": "Demo: indicators, not accusations"
+  },
+  "language": {
+    "label": "Language",
+    "name": "English"
+  },
+  "gate": {
+    "title": "Access to the demo",
+    "intro": "For now, Argos is available only with a shared access code.",
+    "codeLabel": "Access code",
+    "submit": "Enter",
+    "submitting": "Checking…",
+    "wrongCode": "That code is not right. Please try again.",
+    "unavailable": "Access is not working right now. Please try again later."
+  },
+  "shell": {
+    "title": "Risk indicators in public procurement",
+    "empty": "No data yet."
+  }
+}

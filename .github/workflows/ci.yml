@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # A disposable Postgres 17, the version Supabase runs. The tests create and drop
+    # their own throwaway database on it.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2  # setup-uv publishes no floating major tags
+        with:
+          enable-cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install Python dependencies
+        run: uv sync --locked
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Lint and type-check Python
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy
+
+      - name: Lint, type-check and build the web app
+        working-directory: web
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Install Chromium for the browser smoke tests
+        run: uv run playwright install --with-deps chromium
+
+      # Seams 1 and 2, the browser smoke tests with their accessibility checks, the
+      # wording guard and the catalogue check (Albanian gaps show as TranslationGap
+      # warnings in the summary).
+      - name: Test
+        run: uv run pytest -ra --screenshot only-on-failure --tracing retain-on-failure
+
+      - name: Check the tests left no databases behind
+        run: |
+          left=$(docker exec ${{ job.services.postgres.id }} psql -U postgres -tAc \
+            "select count(*) from pg_database where starts_with(datname, 'argos_test_')")
+          if [ "$left" != "0" ]; then
+            echo "::error::The tests left $left throwaway database(s) behind."
+            exit 1
+          fi
+
+      - name: Keep Playwright's screenshots and traces from failed browser tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results
+          path: test-results/
+          if-no-files-found: ignore

@@ -47,7 +47,15 @@ def sqlalchemy_url(url: str | URL) -> URL:
 
 
 def make_engine(url: str | URL, **options: Any) -> Engine:
-    return create_engine(sqlalchemy_url(url), pool_pre_ping=True, **options)
+    # psycopg prepares a query on its connection once the query has run five times.
+    # Supabase's transaction pooler (port 6543) passes connections between clients,
+    # which breaks prepared statements, so never prepare: every connection mode works.
+    return create_engine(
+        sqlalchemy_url(url),
+        pool_pre_ping=True,
+        connect_args={"prepare_threshold": None},
+        **options,
+    )
 
 
 @contextmanager

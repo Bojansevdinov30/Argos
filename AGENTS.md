@@ -13,3 +13,7 @@ Uses the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Domain docs
 
 Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Supabase
+
+The Supabase agent skills are pinned in `skills-lock.json`. Restore them with `npx skills install` on a fresh clone. The Supabase MCP server in `.mcp.json` is read-only, so change the database schema through Alembic migrations.

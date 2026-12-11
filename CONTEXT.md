@@ -74,6 +74,10 @@ _Avoid_: Match, connection (unqualified), relationship
 A connection between parties confirmed by an official registry record.
 _Avoid_: Confirmed match, proven connection
 
+**Name Key**:
+A stand-in for a person's name that shows when the same name appears in two places, without revealing the name. Equal Name Keys are only ever a Possible Link.
+_Avoid_: Name hash, person ID
+
 ### Parties
 
 **Buyer**:
@@ -103,6 +107,18 @@ _Avoid_: Owner (on its own), shareholder, founder
 **Public Official**:
 A person listed in the anti-corruption commission's register of elected and appointed persons. They appear only through Possible Links and never receive a Risk Score.
 _Avoid_: Politician, PEP, functionary
+
+**Contact Person**:
+The Buyer's employee named on a notice as the person to contact about a Tender. A natural person: kept only as a Name Key and never given a Risk Score.
+_Avoid_: Procurement officer (on its own), responsible person
+
+**Signer**:
+A person whose digital signature is on an Offer or a Contract, for a Supplier or a Buyer. Kept only as a Name Key and never given a Risk Score.
+_Avoid_: Representative, authorised person
+
+**Document Author**:
+The person a published document's file properties name as its author or last editor. Kept only as a Name Key and never given a Risk Score.
+_Avoid_: Creator, editor, uploader
 
 ### Audiences
 

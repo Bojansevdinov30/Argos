@@ -1,0 +1,588 @@
+{
+  "Id": "209a17a2-d20b-46d9-a977-769d6c3275a0",
+  "CftId": "0702a43a-a366-4a93-802b-b51700ba4cb8",
+  "EntityType": "AnnouncementForPublicProcurement",
+  "TypeOfProcedureId": 1,
+  "ProcedureType": "Open",
+  "DecisionNumber": "21619/2026",
+  "IsSmallPublicProcurement": false,
+  "IsPrivatePartnership": false,
+  "OfferTypeStr": "Најдобар однос помеѓу цената и квалитетот",
+  "OfferType": 5,
+  "StoreOnSameAddress": true,
+  "ShowEstimatedValueInAnnouncement": false,
+  "Categories": [
+    "Градежни работи, работи поврзани со животната средина, комунални услуги, ХТЗ опрема/производи и останати поврзани стоки/услуги"
+  ],
+  "ContactDetails": {
+    "Id": "7dcc3106-ea5d-4089-8b82-b346007e5db7",
+    "UserId": "00000000-0000-0000-0000-000000000000",
+    "CiId": "00000000-0000-0000-0000-000000000000",
+    "ContractingInstitutionName": "Акционерско друштво за вршење на енергетска дејност пренос на природен гас НОМАГАС Скопје во државна сопственост",
+    "ContractingInstitutionAddress": "Булевар Свети Климент Охридски бр. 54 Скопје, Центар, Центар",
+    "ContractingInstitutionCity": "Скопје",
+    "ContractingInstitutionPostalCode": "1000",
+    "ContractingInstitutionCategory": "Јавни претпријатија, акционерски друштва и друштва со ограничена одговорност од секторските дејности",
+    "ContractingInstitutionMainActivity": "Друго",
+    "ContactPerson": "Маскирано Лице",
+    "ContactPhone": "000 000 000",
+    "ContactEmail": "masked@example.invalid",
+    "ContactPage": null,
+    "ContactFax": null,
+    "WebPage": null,
+    "OrganizationLogo": null,
+    "AuthorizedPersonFullName": null,
+    "AuthorizedPersonEmail": null,
+    "AuthorizedPersonPhone": null,
+    "ContractingInstitutionEmail": null,
+    "ContractingInstitutionPhone": null
+  },
+  "AnnexA": null,
+  "ContractSubject": {
+    "Subject": "Изработка на проектна документација за магистрален гасовод Делница „Гостивар-Кичево“",
+    "EstimatedValue": null,
+    "ProcureType": "Services",
+    "ProcureItem": "Архитектонски услуги; инженерски услуги и интегрални инженерски услуги; услуги за просторно планирање и инженерски услуги за уредување на земјиштето; поврзани научни и технички советодавни услуги; услуги за технички испитувања и анализа",
+    "ProcureItemNumber": 12,
+    "ShipmentLocationDescription": "Детален опис на предметот на набавката е даден во техничките спецификации",
+    "SectorAgreement": "GasOrHeatEnergy",
+    "ProcedureIsUnderCentralAgency": false,
+    "GroupOfDos": false,
+    "GroupProcurement": false,
+    "SubjectDetailDescription": null,
+    "ReferentNomenclature": false,
+    "IsDividable": false,
+    "EntityLots": null,
+    "IsFrameworkAgreement": false,
+    "FrameworkAgreementDetails": null,
+    "AllowAlternativeOffers": false,
+    "AgreementDuration": {
+      "AgreementDurationMonths": 24,
+      "AgreementDurationYears": null,
+      "AgreementDurationDays": null,
+      "AgreementStartDate": null,
+      "AgreementEndDate": null
+    },
+    "Nomenclatures": {
+      "RefferentNomenclature": true,
+      "PrimaryMainNomenclatures": [
+        {
+          "Code": "71322000-1",
+          "Description": "Инженерски услуги за проектирање на изведбата на градежни работи"
+        },
+        {
+          "Code": "90712100-2",
+          "Description": "Планирање на развојот на урбана животна средина"
+        }
+      ],
+      "PrimaryAdditionalNomenclatures": [],
+      "SecondaryMainNomenclatures": [],
+      "SecondaryAdditionalNomenclatures": []
+    },
+    "PublishEstimatedValue": false,
+    "Consultant": false,
+    "CentralAgencyContractingInstitutions": [],
+    "GroupProcurementContractingInstitutions": [],
+    "DynamicPurchaseSystem": {
+      "IsDynamicPurchaseSystem": false,
+      "DynamicPurchaseSystemDurationYears": null,
+      "DynamicPurchaseSystemDurationMonths": null
+    },
+    "HasElectronicCatalog": false,
+    "BidLotSubmition": {
+      "BidLotSegmentsSubmitionStr": "",
+      "BidLotSegmentsSubmition": 0,
+      "MaxBidLotNumberForSubmition": null,
+      "HasMaxBidLotNumberAssignedPerEo": false,
+      "MaxBidLotNumberAssignedPerEo": null
+    },
+    "HasTechnicalDialog": false,
+    "GroupMemberWithEstimatedValue": false
+  },
+  "Procedure": {
+    "ProcedureType": "Services",
+    "UseShortcutedDeadline": false,
+    "AnnexV": null,
+    "Criterias": [
+      {
+        "Name": "Price",
+        "Points": "40",
+        "PointsDistribution": ""
+      },
+      {
+        "Name": "Урбанист / архитект",
+        "Points": "15",
+        "PointsDistribution": "-5 бода 1 релевантен проект во последните 5 години- -10 бода 2 релевантни проекти- -15 бода 3 или повеќе релевантни проекти 1. 1 (еден) дипл. инженер архитект- урбанист со Овластување за изработување на урбанистички планови односно планер – потписник на планска документација издадено од Комора на овластени архитекти и овластени инженери на РСМ Доказ: Копија од диплома; биографија на предложениот експерт; копија од доказ за вработување или соодветен доказ за ангажирање согласно важечкиот Закон за јавни набавки. Овластување за изработување на урбанистички планови односно планер – потписник на планска документација издадено од соодветен надлежен орган; копија од решение од правно лице со кое е назначен како планер на најмалку 1 проект за магистрални или високопритисни гасоводи со работен притисок P>16bar во последните 5 години Напомена: Стручните лица доставуваат копија од решение од правно лице со кое е назначен како проектант за секој проект што се пријавува за бодирање."
+      },
+      {
+        "Name": "Машински инженер",
+        "Points": "15",
+        "PointsDistribution": "-5 бода 1 релевантен проект во последните 5 години--10 бода 2 релевантни проекти--15 бода 3 или повеќе релевантни проекти 1. 1 (еден) дипл. машински инженер со Овластување А за изработка на проектна документација од област машинство, издадено од Комора на овластени архитекти и овластени инженери на РСМ Доказ: Копија од диплома; биографија на предложениот експерт; копија од доказ за вработување или соодветен доказ за ангажирање согласно важечкиот Закон за јавни набавки. Овластување А за изработка на проектна документација од област машинство, издадено од соодветен надлежен орган; копија од решение од правно лице со кое е назначен како проектант на најмалку 1 проект за магистрални или високопритисни гасоводи со работен притисок P>16bar во последните 5 години. Напомена: Стручните лица доставуваат копија од решение од правно лице со кое е назначен како проектант за секој проект што се пријавува за бодирање."
+      },
+      {
+        "Name": "Експерт за животна средина",
+        "Points": "10",
+        "PointsDistribution": "--3 бода најмалку 1 СОЖС + 1 ОВЖС во последните 5 години --7 бода најмалку 2 СОЖС + 1 ОВЖС или 1 СОЖС + 2 ОВЖС--10 бода најмалку 2 СОЖС + 3 ОВЖС или 3 СОЖС + 2 ОВЖС 1. 1 (еден) Експерт за животна средина со Уверение за изработка на СОЖС и уверение за изработка на ОВЖС издадени од Министерството за животна средина и просторно планирање (МЖСПП) Доказ: Копија од диплома; биографија на предложениот експерт; копија од доказ за вработување или соодветен доказ за ангажирање согласно важечкиот Закон за јавни набавки. Уверение за изработка на СОЖС и уверение за изработка на ОВЖС; најмалку едно решение за одобрена стратегиска оцена и најмалку едно решение за одобрена Студија/Елаборат за животна средина во последните 5 години Напомена: Стручните лица доставуваат копија од решение од правно лице со кое е назначен како проектант за секој проект што се пријавува за бодирање."
+      },
+      {
+        "Name": "Градежен инженер",
+        "Points": "10",
+        "PointsDistribution": "-3 бода 1 релевантен проект во последните 5 години---7 бода 2 релевантни проекти-- -10 бода 3 или повеќе релевантни проекти 1. 1 (еден) дипл. градежен инженер со Овластување А за изработка на проектна документација од област градежништво, издадено од Комора на овластени архитекти и овластени инженери на РСМ Доказ: Копија од диплома; биографија на предложениот експерт; копија од доказ за вработување или соодветен доказ за ангажирање согласно важечкиот Закон за јавни набавки. Овластување А за изработка на проектна документација од област градежништво, издадено од соодветен надлежен орган; копија од решение од правно лице со кое е назначен како проектант на најмалку 1 проект за магистрални или високопритисни гасоводи со работен притисок P>16bar во последните 5 години Напомена: Стручните лица доставуваат копија од решение од правно лице со кое е назначен како проектант за секој проект што се пријавува за бодирање."
+      },
+      {
+        "Name": "Електроинженер",
+        "Points": "10",
+        "PointsDistribution": "--3 бода 1 релевантен проект во последните 5 години---7 бода 2 релевантни проекти----10 бода 3 или повеќе релевантни проекти 1. 1 (еден) дипл. електро инженер со Овластување А за изработка на проектна документација од област електротехника, издадено од Комора на овластени архитекти и овластени инженери на РСМ Доказ: Копија од диплома; биографија на предложениот експерт; копија од доказ за вработување или соодветен доказ за ангажирање согласно важечкиот Закон за јавни набавки. Овластување А за изработка на проектна документација од област електротехника, издадено од соодветен надлежен орган; копија од решение од правно лице со кое е назначен како проектант на најмалку 1 проект за магистрални или високопритисни гасоводи со работен притисок P>16bar во последните 5 години. Напомена: Стручните лица доставуваат копија од решение од правно лице со кое е назначен како проектант за секој проект што се пријавува за бодирање."
+      }
+    ],
+    "UseElectronicTools": true,
+    "UseElectronicAuction": false,
+    "AuctionAdditionalInformation": null,
+    "MinNumberOfCandidates": "0",
+    "MaxNumberOfCandidates": "0",
+    "NumberOfAgreement": null,
+    "ElectronicToolsAdditionalInformation": null
+  },
+  "EconomicFinancialTechnicalInfo": {
+    "IndependentOffer": true,
+    "ProposeAssurance": true,
+    "ImportanceStatement": false,
+    "AssuranceOfQualityExecutionOfAgreement": true,
+    "ProposeAssurancePercentage": 2.0,
+    "AssuranceOfQualityExecutionOfAgreementPercentage": 10.0,
+    "AdvancePayment": false,
+    "VendorsUnion": false,
+    "RegisteredActivity": null,
+    "VendorEconomicFinancialState": null,
+    "VendorEconomicFinancialCriteria": null,
+    "VendorTechnicalProfessionalState": null,
+    "VendorTechnicalProfessionalCriteria": null,
+    "StandardsForQualitySystems": null,
+    "StandardsForLivingEnvironments": null,
+    "QualificationSystemConditions": null,
+    "QualificationSystemMethods": null,
+    "CompetitionPartOfQualification": null,
+    "ReservedContracts": false,
+    "LocationVisit": false,
+    "OtherGuaranteeTypes": false,
+    "OtherGuaranteeTypesAdditionalInformation": null,
+    "AnnouncementRequestedDocumentsViewModel": [
+      [
+        {
+          "DocumentTypeId": 6,
+          "CategoryId": 2,
+          "DocumentTypeName": "RegisteredActivity",
+          "CategoryName": "AbilityForPerformingProfessionalAnctivity",
+          "AdditionalInfo": null
+        },
+        {
+          "DocumentTypeId": 59,
+          "CategoryId": 2,
+          "DocumentTypeName": "LicencePermissionConfirmation",
+          "CategoryName": "AbilityForPerformingProfessionalAnctivity",
+          "AdditionalInfo": "\tЛиценца А за Проектирање на градби од прва категорија,  согласно Законот за градење, издадена од  Министерство за транспорт и врски на Република Северна Македонија, или потврда за странско правно лице согласно член 42 од Законот за градење\n\tЛиценца за изработување на урбанистички планови,  согласно  Законот за урбанистичко планирање, издадена од  Министерство за транспорт и врски на Република Северна Македонија \n\tПотврда за регистрирана дејност (образец ДРД) или друг соодветен доказ за професионална регистрација."
+        }
+      ],
+      [
+        {
+          "DocumentTypeId": 29,
+          "CategoryId": 5,
+          "DocumentTypeName": "StatementForAllProfits",
+          "CategoryName": "EconomicAndFinancialBalance",
+          "AdditionalInfo": "Економскиот оператор да има минимален годишен приход, во висина од 30.000.000,00 денари во секоја од последните три финансиски години (2025, 2024 и 2023 година), односно најмногу за последните три финансиски години за кои се расположливи ваквите информации во зависност од датумот на кој претпријатието е основано или започнало со работа и во зависност од достапноста на таквите информации."
+        }
+      ],
+      [
+        {
+          "DocumentTypeId": 30,
+          "CategoryId": 6,
+          "DocumentTypeName": "ListOfMainDelivery",
+          "CategoryName": "TehnicalOrProfessionalCapability",
+          "AdditionalInfo": "1.Најмалку 2 (два) реализирани договори за магистрални или високопритисни гасоводи со работен притисок P>16bar, во последните 5 години, со вклучена изработка на Урбанистички проект и Основен проект.\n2.\tНајмалку 1 (една) Оцена по влијанието за животната средина (Студија/Елаборат) за магистрален гасоводен систем во последните 5 години."
+        }
+      ],
+      [
+        {
+          "DocumentTypeId": 39,
+          "CategoryId": 13,
+          "DocumentTypeName": "QUALITYSYSTEMSTANDARDS1",
+          "CategoryName": "Standards",
+          "AdditionalInfo": "сертификат EN ISO 9001:2015 или еквивалентен"
+        },
+        {
+          "DocumentTypeId": 40,
+          "CategoryId": 13,
+          "DocumentTypeName": "ENVIRONMENTSTANDARDS1",
+          "CategoryName": "Standards",
+          "AdditionalInfo": "сертификат EN ISO 14001:2015 или еквивалентен.\nСтандарди за управување со континуитет на деловно работење-ЕN ISO 22301:2019 или еквивалентен\nСтандарди за здравје и безбедност при работа -ЕN ISO 45001:2023 или еквивалентен"
+        }
+      ]
+    ]
+  },
+  "AdministrativeInformations": {
+    "DurationType": 0,
+    "SubmitBidToDate": "/Date(1799053200000)/",
+    "SubmitBidToDateStr": "04.01.2027  година  во  10:00 часот",
+    "TenderSubmittingDays": 180,
+    "TenderSubmittingDate": "/Date(-62135596800000)/",
+    "QaFinalDate": "/Date(1798381800000)/",
+    "QaFinalDateStr": "27.12.2026 година  во  15:30 часот",
+    "PublicOpeningDate": "/Date(1799053200000)/",
+    "PublicOpeningDateStr": "04.01.2027 година  во  10:00 часот",
+    "DeliveryDate": "/Date(1796469497520)/",
+    "PublicOpeningPlace": "Булевар Свети Климент Охридски бр. 54 Скопје, Центар,",
+    "AdditionalAdministrativeInformation": null,
+    "AnnouncementDate": "/Date(1796469497520)/",
+    "AwardsIsDelivered": false,
+    "AwardsDeliveredPlans": null,
+    "CommissionMembersNames": [],
+    "CompetitionCommissionMember": [],
+    "RealizationPersonMembersNames": null,
+    "AnswersDeadlineDate": "/Date(1798554600000)/",
+    "AnswersDeadlineDateStr": "29.12.2026 година  во  15:30 часот",
+    "PaymentForTenderDocumentation": {
+      "ChargeTenderDocumentation": false,
+      "Fee": 0.0,
+      "Explanation": null,
+      "DenarCurrencyAccount": null,
+      "ForeignCurrencyAccount": null
+    }
+  },
+  "NotificationForAcpps": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "QuartalEvidences": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "NoificationsAndDocs": {
+    "AllowPreview": true,
+    "TenderDocuments": [
+      {
+        "FileId": "d8e01eb2-08dd-43af-bae3-c7f9a1cd55d5",
+        "EntityFileId": "d8e01eb2-08dd-43af-bae3-c7f9a1cd55d5",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=33&fname=Техничка спецификација (Проектна програма) Гостивар-Кичево.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "Техничка спецификација (Проектна програма) Гостивар-Кичево.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 33,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "ab57dacf-6a9d-435e-ae0b-2cc62ad136b5",
+        "EntityFileId": "ab57dacf-6a9d-435e-ae0b-2cc62ad136b5",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=45&fname=образец_техничка_понуда.docx&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "образец_техничка_понуда.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 45,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "55f940f0-ad32-42f9-a033-a17f6049afad",
+        "EntityFileId": "55f940f0-ad32-42f9-a033-a17f6049afad",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=34&fname=Model na dogovor Gostivar Kicevo nov 2026 в4.docx&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "Model na dogovor Gostivar Kicevo nov 2026 в4.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 34,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "3c951052-5fe3-4c37-bf8f-924f38103547",
+        "EntityFileId": "3c951052-5fe3-4c37-bf8f-924f38103547",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=P0020349-A1 Document request.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "P0020349-A1 Document request.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "0b7fa2b7-6345-41e0-a52d-26545d4f5561",
+        "EntityFileId": "0b7fa2b7-6345-41e0-a52d-26545d4f5561",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=Mandate Letter - EBRD NER - Regional Gasification Project North Macedonia.doc.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "Mandate Letter - EBRD NER - Regional Gasification Project North Macedonia.doc.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "63ee82c9-b452-45ca-bf2e-92ab6a17da1c",
+        "EntityFileId": "63ee82c9-b452-45ca-bf2e-92ab6a17da1c",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=20210831 Habitats A4 CH PBF so Hazmofitski Koregirano.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "20210831 Habitats A4 CH PBF so Hazmofitski Koregirano.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "233ee9c7-4f7b-4fb3-9cd5-61a998579203",
+        "EntityFileId": "233ee9c7-4f7b-4fb3-9cd5-61a998579203",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=20210831 Habitats A4 CH PBF Corrected.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "20210831 Habitats A4 CH PBF Corrected.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "4c290a1d-33ad-4fc6-8d5c-2667b1689386",
+        "EntityFileId": "4c290a1d-33ad-4fc6-8d5c-2667b1689386",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=20210831_CH_i_PBF_bez_Alternativi_kompresiran.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "20210831_CH_i_PBF_bez_Alternativi_kompresiran.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "ab1b9448-35ad-40cb-b980-4ec0836274f9",
+        "EntityFileId": "ab1b9448-35ad-40cb-b980-4ec0836274f9",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=20210831_CH_i_PBF_so_Alternativi_kompresiran.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "20210831_CH_i_PBF_so_Alternativi_kompresiran.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "14d51de6-b579-4b76-bf29-001a5ac0815d",
+        "EntityFileId": "14d51de6-b579-4b76-bf29-001a5ac0815d",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=Прилог бр. 2 – Техничка и професионална способност в4.docx&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "Прилог бр. 2 – Техничка и професионална способност в4.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "6b973fff-8bd2-4084-bf37-310c5a948d20",
+        "EntityFileId": "6b973fff-8bd2-4084-bf37-310c5a948d20",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=Прилог бр. 1 – Образец за економска и финасиска состојба.docx&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "Прилог бр. 1 – Образец за економска и финасиска состојба.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "5f3f81b4-b6de-49ce-af33-46a92e5d0c4e",
+        "EntityFileId": "5f3f81b4-b6de-49ce-af33-46a92e5d0c4e",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=Прилог бр. 3 - Izjava za angaziran strucen kadar в3.docx&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "Прилог бр. 3 - Izjava za angaziran strucen kadar в3.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "99f4c776-b41c-4278-a07c-58cc12e1e35f",
+        "EntityFileId": "99f4c776-b41c-4278-a07c-58cc12e1e35f",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=Прилог бр. 4 – Образец на податоци за Квалификации на персоналот в4.docx&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "Прилог бр. 4 – Образец на податоци за Квалификации на персоналот в4.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "b51d5700-9158-44f9-91f2-33b7eaad4e62",
+        "EntityFileId": "b51d5700-9158-44f9-91f2-33b7eaad4e62",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=најдобриот однос помеѓу цената и квалитетот -табели.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "најдобриот однос помеѓу цената и квалитетот -табели.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "99ac4fd7-5d64-4be4-9299-98041f641b32",
+        "EntityFileId": "99ac4fd7-5d64-4be4-9299-98041f641b32",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=Alternatives_CH___PBF_habitat_map_kompresiran.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "Alternatives_CH___PBF_habitat_map_kompresiran.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "9876fed3-137f-4bc5-9726-712bb70dc6ce",
+        "EntityFileId": "9876fed3-137f-4bc5-9726-712bb70dc6ce",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=CH___PBF_habitats_map_kompresiran.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "CH___PBF_habitats_map_kompresiran.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "bb8c9708-520f-4378-935d-a5c60f3cc6fa",
+        "EntityFileId": "bb8c9708-520f-4378-935d-a5c60f3cc6fa",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=Habitat_Map_corrected_kompresiran.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "Habitat_Map_corrected_kompresiran.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "d07ff03d-352a-4959-bd77-2a28cf2e7c9b",
+        "EntityFileId": "d07ff03d-352a-4959-bd77-2a28cf2e7c9b",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=20210831_Habitats_CH_PBF_so_Hazmofitski_-_Koregirano_kompresiran.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "20210831_Habitats_CH_PBF_so_Hazmofitski_-_Koregirano_kompresiran.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "71f82836-ed2e-4232-afc4-10d7afddb29c",
+        "EntityFileId": "71f82836-ed2e-4232-afc4-10d7afddb29c",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=35&fname=20210831_Habitats_CH_PBF-_Corrected_kompresiran.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "20210831_Habitats_CH_PBF-_Corrected_kompresiran.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 35,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "30c05183-d323-4dbb-a41d-d16e44ac44ba",
+        "EntityFileId": "30c05183-d323-4dbb-a41d-d16e44ac44ba",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=209a17a2-d20b-46d9-a977-769d6c3275a0&fileTypeID=7&fname=тендерска_документација_21619-2026_20261205121817.pdf&EntityID=209a17a2-d20b-46d9-a977-769d6c3275a0",
+        "DocumentName": "тендерска_документација_21619-2026_20261205121817.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 7,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      }
+    ],
+    "AttachmentTenderDocuments": [],
+    "QaOfflineProcurementDocuments": [],
+    "AttachmentDocuments": [],
+    "CancellationDocuments": [],
+    "EvidenceDocuments": [],
+    "NotificationAccpDocuments": [],
+    "NotificationBidDocuments": [],
+    "QABeforePublicOpening": [],
+    "TenderDocumentationLinks": [],
+    "ContractDocuments": [],
+    "CompliantDecisionDocuments": [],
+    "QuartalEvidenceDocuments": [],
+    "NotificationAccpChangeDocuments": [],
+    "TransparencyNotificationDocuments": [],
+    "ProcurementBureauOpinionDocuments": [],
+    "NotificationRealizedDocuments": [],
+    "TechnicalSpecificationDocuments": [],
+    "ContractTemplateDocuments": [],
+    "TenderAttachmentDocuments": [],
+    "TechnicalDialogDossieLink": null
+  },
+  "OfficialGazzeteNo": "288",
+  "OfficialGazzeteDate": "/Date(1796770800000)/",
+  "AnnouncementAnnualPlan": {
+    "AnnualPlanId": "0bfec729-97fb-404e-95a2-b3de0084f9f4",
+    "Year": 2026,
+    "AnnouncementDate": null,
+    "ContactDetails": null,
+    "PlansForAnnouncement": null,
+    "CurrentVersion": 4,
+    "DossieVersions": [],
+    "PlanStage": 3,
+    "AllPlanForAnnouncements": false
+  },
+  "LawVersion": 2,
+  "IsArchived": false,
+  "HasAnnouncedAttachment": false
+}

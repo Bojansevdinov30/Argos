@@ -1,0 +1,291 @@
+{
+  "Id": "2052b54b-569f-46c5-861b-a46139bfca4f",
+  "CftId": "7a993131-83cd-49e5-876a-b51300edb0b4",
+  "EntityType": "AnnouncementForPublicProcurement",
+  "TypeOfProcedureId": 14,
+  "ProcedureType": "SimplifiedOpenProcedure",
+  "DecisionNumber": "21300/2026",
+  "IsSmallPublicProcurement": false,
+  "IsPrivatePartnership": false,
+  "OfferTypeStr": "Најниска цена",
+  "OfferType": 1,
+  "StoreOnSameAddress": true,
+  "ShowEstimatedValueInAnnouncement": true,
+  "Categories": [
+    "Потрошен и канцелариски материјал, печатарски/издавачки услуги и средства за хигиена"
+  ],
+  "ContactDetails": {
+    "Id": "af098641-7b3a-464a-984e-a88800bbb49c",
+    "UserId": "00000000-0000-0000-0000-000000000000",
+    "CiId": "00000000-0000-0000-0000-000000000000",
+    "ContractingInstitutionName": "ЖРСМ Транспорт АД-Скопје",
+    "ContractingInstitutionAddress": "ул.Бул. 3-та Македонска бригада, бр.66",
+    "ContractingInstitutionCity": "Скопје",
+    "ContractingInstitutionPostalCode": "1000",
+    "ContractingInstitutionCategory": "Правни лица основани за задоволување на потребите од јавен интерес – Член 9 став 1 алинеја б) од Законот",
+    "ContractingInstitutionMainActivity": "Општи јавни услуги",
+    "ContactPerson": "Маскирано Лице",
+    "ContactPhone": "000 000 000",
+    "ContactEmail": "masked@example.invalid",
+    "ContactPage": null,
+    "ContactFax": null,
+    "WebPage": null,
+    "OrganizationLogo": null,
+    "AuthorizedPersonFullName": null,
+    "AuthorizedPersonEmail": null,
+    "AuthorizedPersonPhone": null,
+    "ContractingInstitutionEmail": null,
+    "ContractingInstitutionPhone": null
+  },
+  "AnnexA": null,
+  "ContractSubject": {
+    "Subject": "Канцелариски материјали",
+    "EstimatedValue": 1500000.0,
+    "ProcureType": "Goods",
+    "ProcureItem": "Купување со одложено плаќање",
+    "ProcureItemNumber": 2,
+    "ShipmentLocationDescription": "ЖРСМ Транспорт АД Скопје -франко магацин.",
+    "SectorAgreement": "False",
+    "ProcedureIsUnderCentralAgency": false,
+    "GroupOfDos": false,
+    "GroupProcurement": false,
+    "SubjectDetailDescription": "Подетален опис на предметот на договорот за јавна набавка даден е во техничката спецификација",
+    "ReferentNomenclature": false,
+    "IsDividable": false,
+    "EntityLots": null,
+    "IsFrameworkAgreement": true,
+    "FrameworkAgreementDetails": {
+      "IsFrameworkAgreementBetweenMoreInstitutions": false,
+      "AgreementType": "со еден економски оператор",
+      "Days": null,
+      "Months": null,
+      "StartDate": null,
+      "EndDate": null,
+      "VendorParticipantNames": null,
+      "CiParticipantNames": null,
+      "Years": 1,
+      "AdditionalInformation": "ефект на поединечен договор ќе има нарачка/налог/заклучница"
+    },
+    "AllowAlternativeOffers": false,
+    "AgreementDuration": {
+      "AgreementDurationMonths": 12,
+      "AgreementDurationYears": null,
+      "AgreementDurationDays": null,
+      "AgreementStartDate": null,
+      "AgreementEndDate": null
+    },
+    "Nomenclatures": {
+      "RefferentNomenclature": true,
+      "PrimaryMainNomenclatures": [
+        {
+          "Code": "30192000-1",
+          "Description": "Канцелариски материјали"
+        }
+      ],
+      "PrimaryAdditionalNomenclatures": [],
+      "SecondaryMainNomenclatures": [],
+      "SecondaryAdditionalNomenclatures": []
+    },
+    "PublishEstimatedValue": true,
+    "Consultant": false,
+    "CentralAgencyContractingInstitutions": [],
+    "GroupProcurementContractingInstitutions": [],
+    "DynamicPurchaseSystem": {
+      "IsDynamicPurchaseSystem": false,
+      "DynamicPurchaseSystemDurationYears": null,
+      "DynamicPurchaseSystemDurationMonths": null
+    },
+    "HasElectronicCatalog": false,
+    "BidLotSubmition": {
+      "BidLotSegmentsSubmitionStr": "",
+      "BidLotSegmentsSubmition": 0,
+      "MaxBidLotNumberForSubmition": null,
+      "HasMaxBidLotNumberAssignedPerEo": false,
+      "MaxBidLotNumberAssignedPerEo": null
+    },
+    "HasTechnicalDialog": false,
+    "GroupMemberWithEstimatedValue": false
+  },
+  "Procedure": {
+    "ProcedureType": "Goods",
+    "UseShortcutedDeadline": false,
+    "AnnexV": null,
+    "Criterias": [
+      {
+        "Name": "Price",
+        "Points": "100",
+        "PointsDistribution": ""
+      }
+    ],
+    "UseElectronicTools": true,
+    "UseElectronicAuction": false,
+    "AuctionAdditionalInformation": null,
+    "MinNumberOfCandidates": "0",
+    "MaxNumberOfCandidates": "0",
+    "NumberOfAgreement": null,
+    "ElectronicToolsAdditionalInformation": null
+  },
+  "EconomicFinancialTechnicalInfo": {
+    "IndependentOffer": true,
+    "ProposeAssurance": false,
+    "ImportanceStatement": true,
+    "AssuranceOfQualityExecutionOfAgreement": false,
+    "ProposeAssurancePercentage": 0.0,
+    "AssuranceOfQualityExecutionOfAgreementPercentage": 0.0,
+    "AdvancePayment": false,
+    "VendorsUnion": false,
+    "RegisteredActivity": null,
+    "VendorEconomicFinancialState": null,
+    "VendorEconomicFinancialCriteria": null,
+    "VendorTechnicalProfessionalState": null,
+    "VendorTechnicalProfessionalCriteria": null,
+    "StandardsForQualitySystems": null,
+    "StandardsForLivingEnvironments": null,
+    "QualificationSystemConditions": null,
+    "QualificationSystemMethods": null,
+    "CompetitionPartOfQualification": null,
+    "ReservedContracts": false,
+    "LocationVisit": false,
+    "OtherGuaranteeTypes": false,
+    "OtherGuaranteeTypesAdditionalInformation": null,
+    "AnnouncementRequestedDocumentsViewModel": [
+      [
+        {
+          "DocumentTypeId": 6,
+          "CategoryId": 2,
+          "DocumentTypeName": "RegisteredActivity",
+          "CategoryName": "AbilityForPerformingProfessionalAnctivity",
+          "AdditionalInfo": null
+        }
+      ]
+    ]
+  },
+  "AdministrativeInformations": {
+    "DurationType": 0,
+    "SubmitBidToDate": "/Date(1797843600000)/",
+    "SubmitBidToDateStr": "21.12.2026  година  во  10:00 часот",
+    "TenderSubmittingDays": 90,
+    "TenderSubmittingDate": "/Date(-62135596800000)/",
+    "QaFinalDate": "/Date(1797345000000)/",
+    "QaFinalDateStr": "15.12.2026 година  во  15:30 часот",
+    "PublicOpeningDate": "/Date(1797843600000)/",
+    "PublicOpeningDateStr": "21.12.2026 година  во  10:00 часот",
+    "DeliveryDate": "/Date(1796135123850)/",
+    "PublicOpeningPlace": "Во просториите на оделението за набавка во ЖРСМ Транспорт АД Скопје",
+    "AdditionalAdministrativeInformation": null,
+    "AnnouncementDate": "/Date(1796135123863)/",
+    "AwardsIsDelivered": false,
+    "AwardsDeliveredPlans": null,
+    "CommissionMembersNames": [],
+    "CompetitionCommissionMember": [],
+    "RealizationPersonMembersNames": null,
+    "AnswersDeadlineDate": "/Date(1797517800000)/",
+    "AnswersDeadlineDateStr": "17.12.2026 година  во  15:30 часот",
+    "PaymentForTenderDocumentation": {
+      "ChargeTenderDocumentation": false,
+      "Fee": 0.0,
+      "Explanation": null,
+      "DenarCurrencyAccount": null,
+      "ForeignCurrencyAccount": null
+    }
+  },
+  "NotificationForAcpps": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "QuartalEvidences": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "NoificationsAndDocs": {
+    "AllowPreview": true,
+    "TenderDocuments": [
+      {
+        "FileId": "05a96efd-1849-46dd-96ac-b02af77c7320",
+        "EntityFileId": "05a96efd-1849-46dd-96ac-b02af77c7320",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=2052b54b-569f-46c5-861b-a46139bfca4f&fileTypeID=45&fname=образец_техничка_понуда (39).docx&EntityID=2052b54b-569f-46c5-861b-a46139bfca4f",
+        "DocumentName": "образец_техничка_понуда (39).docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 45,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "9f374ef7-e36e-4b89-8ba8-455b16233a26",
+        "EntityFileId": "9f374ef7-e36e-4b89-8ba8-455b16233a26",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=2052b54b-569f-46c5-861b-a46139bfca4f&fileTypeID=33&fname=ТЕХНИЧКИ СПЕЦИФИКАЦИИ - Канцалариски материјали и хартија (003).pdf&EntityID=2052b54b-569f-46c5-861b-a46139bfca4f",
+        "DocumentName": "ТЕХНИЧКИ СПЕЦИФИКАЦИИ - Канцалариски материјали и хартија (003).pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 33,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "5e57c03b-5e42-4591-b625-41fe7431cde1",
+        "EntityFileId": "5e57c03b-5e42-4591-b625-41fe7431cde1",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=2052b54b-569f-46c5-861b-a46139bfca4f&fileTypeID=7&fname=тендерска_документација_21300-2026_20261201152523.pdf&EntityID=2052b54b-569f-46c5-861b-a46139bfca4f",
+        "DocumentName": "тендерска_документација_21300-2026_20261201152523.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 7,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      }
+    ],
+    "AttachmentTenderDocuments": [],
+    "QaOfflineProcurementDocuments": [],
+    "AttachmentDocuments": [],
+    "CancellationDocuments": [],
+    "EvidenceDocuments": [],
+    "NotificationAccpDocuments": [],
+    "NotificationBidDocuments": [],
+    "QABeforePublicOpening": [],
+    "TenderDocumentationLinks": [],
+    "ContractDocuments": [],
+    "CompliantDecisionDocuments": [],
+    "QuartalEvidenceDocuments": [],
+    "NotificationAccpChangeDocuments": [],
+    "TransparencyNotificationDocuments": [],
+    "ProcurementBureauOpinionDocuments": [],
+    "NotificationRealizedDocuments": [],
+    "TechnicalSpecificationDocuments": [],
+    "ContractTemplateDocuments": [],
+    "TenderAttachmentDocuments": [],
+    "TechnicalDialogDossieLink": null
+  },
+  "OfficialGazzeteNo": "284",
+  "OfficialGazzeteDate": "/Date(1796252400000)/",
+  "AnnouncementAnnualPlan": {
+    "AnnualPlanId": "c9c71899-0a77-4d6f-bc7a-b3da00cb8312",
+    "Year": 2026,
+    "AnnouncementDate": null,
+    "ContactDetails": null,
+    "PlansForAnnouncement": null,
+    "CurrentVersion": 4,
+    "DossieVersions": [],
+    "PlanStage": 3,
+    "AllPlanForAnnouncements": false
+  },
+  "LawVersion": 2,
+  "IsArchived": false,
+  "HasAnnouncedAttachment": false
+}

@@ -1,0 +1,61 @@
+import { useTranslation } from 'react-i18next'
+
+// Chromium, and so Chrome, has no locale data for Macedonian or Albanian: Intl would
+// format their amounts and dates in English. So the catalogues carry the separators,
+// month names and patterns, and Intl is used only to find the time in Skopje, which
+// needs no locale data.
+
+// Dates are shown in the portal's own time zone, wherever the visitor is.
+const PORTAL_TIME_ZONE = 'Europe/Skopje'
+const MONTHS = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+] as const
+
+const inSkopje = new Intl.DateTimeFormat('en-US', {
+  timeZone: PORTAL_TIME_ZONE,
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** Amounts and dates written the way the visitor's language writes them. */
+export function useFormat() {
+  const { t } = useTranslation()
+
+  /** An amount in denars, e.g. "1.500.000,00 ден." in Macedonian. */
+  function denars(value: number): string {
+    const [whole, cents] = Math.abs(value).toFixed(2).split('.')
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, t('format.thousandsSeparator'))
+    const amount = `${value < 0 ? '−' : ''}${grouped}${t('format.decimalSeparator')}${cents}`
+    return t('format.denars', { amount })
+  }
+
+  /** A moment, as the date and time in Skopje, e.g. "5 декември 2026 во 12:03". */
+  function dateTime(iso: string): string {
+    const parts = Object.fromEntries(
+      inSkopje.formatToParts(new Date(iso)).map((part) => [part.type, part.value]),
+    )
+    return t('format.dateTime', {
+      day: parts.day,
+      month: t(`month.${MONTHS[Number(parts.month) - 1]}`),
+      year: parts.year,
+      time: `${parts.hour}:${parts.minute}`,
+    })
+  }
+
+  return { denars, dateTime }
+}

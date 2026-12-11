@@ -1,8 +1,8 @@
 """Seam 1, the pipeline: what a run leaves in the database.
 
-Pattern for every Seam 1 test: feed the pipeline its input (recorded raw responses,
-from fixtures, once there are any), run it through its public entry point, then
-check the database state it leaves behind.
+Pattern for every Seam 1 test: feed the pipeline its input (recorded raw responses
+from tests/fixtures, through tests/support/portal.py), run it through its public entry
+point, then check the database state it leaves behind.
 """
 
 from datetime import UTC, datetime

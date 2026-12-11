@@ -57,6 +57,25 @@ Open <http://localhost:8000>. The gate asks for the access code, then shows the 
 
 To work on the UI with hot reload, keep uvicorn running, also run `npm run dev --prefix web`, and open <http://localhost:5173/gate>. The Vite dev server passes `/api` requests on to uvicorn. It doesn't guard pages the way the real service does, so check the gate itself on port 8000.
 
+## Fetch data from e-nabavki
+
+```sh
+uv run python -m scraper notices 2026-12-01 2026-12-07   # fetch a window, then run the pipeline
+uv run python -m scraper check-chain                     # verify the snapshot log's hash chain
+```
+
+`notices` fetches the notices (Tenders) published in the window, both days included. It stores every list page and every notice's detail record, unchanged, in the snapshot log (ADR-0002), then runs the pipeline, which turns them into Buyers, Tenders and Lots. A Tender's page is then at `/tenders/<the portal's id for it>`. The portal filters its notices list by publication date only. So a notice that changes later, for example when its deadline is extended, is fetched again only when a window containing its publication date is fetched again.
+
+The snapshot log is append-only: the database refuses to change or delete an entry. A response that differs from the one already stored for the same request becomes a new entry that supersedes the old one. A response that says the same is not stored again. For JSON, "the same" means the same values in any order of keys and list items, because the portal reorders a notice's criteria between requests. `check-chain` recomputes every entry's hashes and links, and names the first broken link.
+
+The client is polite to the portal:
+
+- It makes one request at a time, under a rate ceiling: `--max-rate`, in requests per second, default 5. This replaces the spec's limit of one request every 2 seconds, so the data is ready for the demo on 13 December 2026.
+- Its client name is generic, and nothing it sends identifies a person.
+- It stops without retrying on a Cloudflare challenge, a 403, a 429 or any other unexpected answer. It also stops after repeated errors (5xx or network): three in a row, or ten in one run. It never works around a block: no proxies, no IP rotation.
+
+When it stops, it says where. What it fetched before then stays in the log, and the pipeline doesn't run.
+
 ## Test
 
 ```sh
@@ -68,9 +87,12 @@ uv run pytest tests/seam2          # one area
 The full run needs the local Postgres, the built web app (`npm run build --prefix web`) and Chromium. Each run creates a throwaway database named `argos_test_…` on the Postgres server, migrates it, and drops it at the end. Runs never share state or leave databases behind. Tests never mock the database and never hit live websites.
 
 - **Seam 1, the pipeline** (`tests/seam1/`, `tests/test_migrations.py`): run the pipeline, then check the database state it leaves. The migrations must build an empty database and take it down again, match `db/schema.py`, and enable row level security on every table.
-- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header and the meta endpoints.
+- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header, the meta endpoints and the Tender detail.
 - **Browser smoke tests** (`tests/browser/`): Chromium against the built app. Every test runs at phone and desktop size. The screen it ends on must pass an axe accessibility check (no serious violations) and fit the screen without sideways scrolling.
+- **The portal client** (`tests/test_portal_client.py`): the rate ceiling and the stop rules, against a fake portal and a fake clock.
 - **Guards**: the wording guard (`tests/test_wording.py`) and the catalogue check (`tests/test_catalogues.py`).
+
+The pipeline, API and browser tests fill the database from recorded portal responses in `tests/fixtures/e_nabavki/`. These are real responses with contact persons and other personal data masked, and tests replay them through `tests/support/portal.py`. To re-record them on purpose, which takes six requests to the live portal, run `uv run python -m tests.fixtures.record_e_nabavki`. The recorder masks every personal field and refuses to write a file in which a personal value survived. Then update the tests' expected values.
 
 CI runs the tests and these lint and type checks on every pull request. Run them before you push:
 

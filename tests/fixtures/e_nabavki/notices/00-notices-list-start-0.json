@@ -1,0 +1,47 @@
+{
+  "draw": 1,
+  "data": [
+    {
+      "Id": "209a17a2-d20b-46d9-a977-769d6c3275a0",
+      "ProcessNumber": "21619/2026",
+      "ContractingInstitutionName": "Акционерско друштво за вршење на енергетска дејност пренос на природен гас НОМАГАС Скопје во државна сопственост",
+      "Subject": "Изработка на проектна документација за магистрален гасовод Делница „Гостивар-Кичево“",
+      "GoodsWorksServices": "Services",
+      "EntityProcedureType": "Open",
+      "ProcedureType": 1,
+      "AnnouncementDate": "2026-12-05T12:18:17.52",
+      "Status": "Announced",
+      "FinalDay": "2027-01-04T10:00:00",
+      "ElectronicAuction": false,
+      "IsDevided": false,
+      "IsSmallPublicProcurement": false,
+      "OfferTypeId": 5,
+      "FrameworkType": 0,
+      "ElectronicTools": true,
+      "IsComplained": false,
+      "HasTechnicalDialog": false
+    },
+    {
+      "Id": "04032da8-b939-4932-b8e7-c92c4c9e93fc",
+      "ProcessNumber": "21618/2026",
+      "ContractingInstitutionName": "ЈЗУ Градска општа болница „8-ми Септември“ Скопје",
+      "Subject": "Информатички системи и компјутерска опрема",
+      "GoodsWorksServices": "Goods",
+      "EntityProcedureType": "SimplifiedOpenProcedure",
+      "ProcedureType": 14,
+      "AnnouncementDate": "2026-12-05T12:17:44.97",
+      "Status": "Announced",
+      "FinalDay": "2026-12-22T09:00:00",
+      "ElectronicAuction": false,
+      "IsDevided": false,
+      "IsSmallPublicProcurement": false,
+      "OfferTypeId": 1,
+      "FrameworkType": 0,
+      "ElectronicTools": true,
+      "IsComplained": false,
+      "HasTechnicalDialog": false
+    }
+  ],
+  "recordsTotal": 3,
+  "recordsFiltered": 3
+}

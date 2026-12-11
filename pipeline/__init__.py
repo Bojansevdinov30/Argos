@@ -1,8 +1,8 @@
 """The pipeline: raw snapshots to core tables, Risk Indicators and Risk Scores.
 
-`run` is its public entry point. It has no steps yet: later tickets add the
-normaliser, entity resolver, indicator engine and scorer, each writing its results
-under the run's id.
+`run` is its public entry point. Its one step so far is the normaliser, which turns
+the snapshots of notices into Buyers, Tenders and Lots. Later tickets add the entity
+resolver, indicator engine and scorer, each writing its results under the run's id.
 """
 
 from datetime import UTC, datetime
@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from sqlalchemy import Engine, insert, update
 
 from db.schema import pipeline_run
+from pipeline.normaliser import normalise
 
 
 def run(engine: Engine) -> int:
@@ -21,6 +22,9 @@ def run(engine: Engine) -> int:
         run_id: int = connection.execute(
             insert(pipeline_run).values(started_at=datetime.now(UTC)).returning(pipeline_run.c.id)
         ).scalar_one()
+
+    with engine.begin() as connection:
+        normalise(connection)
 
     with engine.begin() as connection:
         connection.execute(

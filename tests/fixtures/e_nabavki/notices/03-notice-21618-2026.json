@@ -1,0 +1,312 @@
+{
+  "Id": "04032da8-b939-4932-b8e7-c92c4c9e93fc",
+  "CftId": "df46cc01-4dd9-44c6-8d13-b51700ba26a1",
+  "EntityType": "AnnouncementForPublicProcurement",
+  "TypeOfProcedureId": 14,
+  "ProcedureType": "SimplifiedOpenProcedure",
+  "DecisionNumber": "21618/2026",
+  "IsSmallPublicProcurement": false,
+  "IsPrivatePartnership": false,
+  "OfferTypeStr": "Најниска цена",
+  "OfferType": 1,
+  "StoreOnSameAddress": true,
+  "ShowEstimatedValueInAnnouncement": false,
+  "Categories": [
+    "Информатички и телекомуникациски производи (хардвер и софтвер), компјутерски потрошен материјал и поврзани услуги"
+  ],
+  "ContactDetails": {
+    "Id": "07508328-60b0-4743-ab45-a6d00107df64",
+    "UserId": "00000000-0000-0000-0000-000000000000",
+    "CiId": "00000000-0000-0000-0000-000000000000",
+    "ContractingInstitutionName": "ЈЗУ Градска општа болница „8-ми Септември“ Скопје",
+    "ContractingInstitutionAddress": "ул.„Бледски договор“ бб Скопје",
+    "ContractingInstitutionCity": "Скопје",
+    "ContractingInstitutionPostalCode": "1000",
+    "ContractingInstitutionCategory": "Правни лица основани за задоволување на потребите од јавен интерес – Член 9 став 1 алинеја б) од Законот",
+    "ContractingInstitutionMainActivity": "Здравство",
+    "ContactPerson": "Маскирано Лице",
+    "ContactPhone": "000 000 000",
+    "ContactEmail": "masked@example.invalid",
+    "ContactPage": null,
+    "ContactFax": null,
+    "WebPage": null,
+    "OrganizationLogo": null,
+    "AuthorizedPersonFullName": null,
+    "AuthorizedPersonEmail": null,
+    "AuthorizedPersonPhone": null,
+    "ContractingInstitutionEmail": null,
+    "ContractingInstitutionPhone": null
+  },
+  "AnnexA": null,
+  "ContractSubject": {
+    "Subject": "Информатички системи и компјутерска опрема",
+    "EstimatedValue": null,
+    "ProcureType": "Goods",
+    "ProcureItem": "Купување",
+    "ProcureItemNumber": 1,
+    "ShipmentLocationDescription": "",
+    "SectorAgreement": "False",
+    "ProcedureIsUnderCentralAgency": false,
+    "GroupOfDos": false,
+    "GroupProcurement": false,
+    "SubjectDetailDescription": null,
+    "ReferentNomenclature": false,
+    "IsDividable": false,
+    "EntityLots": null,
+    "IsFrameworkAgreement": false,
+    "FrameworkAgreementDetails": null,
+    "AllowAlternativeOffers": false,
+    "AgreementDuration": {
+      "AgreementDurationMonths": 12,
+      "AgreementDurationYears": null,
+      "AgreementDurationDays": null,
+      "AgreementStartDate": null,
+      "AgreementEndDate": null
+    },
+    "Nomenclatures": {
+      "RefferentNomenclature": true,
+      "PrimaryMainNomenclatures": [
+        {
+          "Code": "30200000-1",
+          "Description": "Компјутерска опрема и материјал"
+        }
+      ],
+      "PrimaryAdditionalNomenclatures": [],
+      "SecondaryMainNomenclatures": [],
+      "SecondaryAdditionalNomenclatures": []
+    },
+    "PublishEstimatedValue": false,
+    "Consultant": false,
+    "CentralAgencyContractingInstitutions": [],
+    "GroupProcurementContractingInstitutions": [],
+    "DynamicPurchaseSystem": {
+      "IsDynamicPurchaseSystem": false,
+      "DynamicPurchaseSystemDurationYears": null,
+      "DynamicPurchaseSystemDurationMonths": null
+    },
+    "HasElectronicCatalog": false,
+    "BidLotSubmition": {
+      "BidLotSegmentsSubmitionStr": "",
+      "BidLotSegmentsSubmition": 0,
+      "MaxBidLotNumberForSubmition": null,
+      "HasMaxBidLotNumberAssignedPerEo": false,
+      "MaxBidLotNumberAssignedPerEo": null
+    },
+    "HasTechnicalDialog": false,
+    "GroupMemberWithEstimatedValue": false
+  },
+  "Procedure": {
+    "ProcedureType": "Goods",
+    "UseShortcutedDeadline": false,
+    "AnnexV": null,
+    "Criterias": [
+      {
+        "Name": "Price",
+        "Points": "100",
+        "PointsDistribution": ""
+      }
+    ],
+    "UseElectronicTools": true,
+    "UseElectronicAuction": false,
+    "AuctionAdditionalInformation": null,
+    "MinNumberOfCandidates": "0",
+    "MaxNumberOfCandidates": "0",
+    "NumberOfAgreement": null,
+    "ElectronicToolsAdditionalInformation": null
+  },
+  "EconomicFinancialTechnicalInfo": {
+    "IndependentOffer": true,
+    "ProposeAssurance": false,
+    "ImportanceStatement": true,
+    "AssuranceOfQualityExecutionOfAgreement": false,
+    "ProposeAssurancePercentage": 0.0,
+    "AssuranceOfQualityExecutionOfAgreementPercentage": 0.0,
+    "AdvancePayment": false,
+    "VendorsUnion": false,
+    "RegisteredActivity": null,
+    "VendorEconomicFinancialState": null,
+    "VendorEconomicFinancialCriteria": null,
+    "VendorTechnicalProfessionalState": null,
+    "VendorTechnicalProfessionalCriteria": null,
+    "StandardsForQualitySystems": null,
+    "StandardsForLivingEnvironments": null,
+    "QualificationSystemConditions": null,
+    "QualificationSystemMethods": null,
+    "CompetitionPartOfQualification": null,
+    "ReservedContracts": false,
+    "LocationVisit": false,
+    "OtherGuaranteeTypes": false,
+    "OtherGuaranteeTypesAdditionalInformation": null,
+    "AnnouncementRequestedDocumentsViewModel": [
+      [
+        {
+          "DocumentTypeId": 6,
+          "CategoryId": 2,
+          "DocumentTypeName": "RegisteredActivity",
+          "CategoryName": "AbilityForPerformingProfessionalAnctivity",
+          "AdditionalInfo": null
+        }
+      ],
+      [
+        {
+          "DocumentTypeId": 35,
+          "CategoryId": 6,
+          "DocumentTypeName": "EducationalAndProfessionalQualifications",
+          "CategoryName": "TehnicalOrProfessionalCapability",
+          "AdditionalInfo": "Економскиот оператор да има најмалку едно вработено или ангажирано лице, кое кај производителот на опремата која се нуди, поминало обука за сервис и техничка поддршка за услуги од ист или сличен вид со предметот на набавката, издаден од страна на производителот на опремата"
+        }
+      ],
+      [
+        {
+          "DocumentTypeId": 39,
+          "CategoryId": 13,
+          "DocumentTypeName": "QUALITYSYSTEMSTANDARDS1",
+          "CategoryName": "Standards",
+          "AdditionalInfo": "- Да има имплементирано стандард за Безбедност на информации, кибербезбедност и заштита на приватноста\n- Да има имплементирано стандард за Безбедност и отпорност"
+        }
+      ]
+    ]
+  },
+  "AdministrativeInformations": {
+    "DurationType": 0,
+    "SubmitBidToDate": "/Date(1797926400000)/",
+    "SubmitBidToDateStr": "22.12.2026  година  во  09:00 часот",
+    "TenderSubmittingDays": 90,
+    "TenderSubmittingDate": "/Date(-62135596800000)/",
+    "QaFinalDate": "/Date(1797431400000)/",
+    "QaFinalDateStr": "16.12.2026 година  во  15:30 часот",
+    "PublicOpeningDate": "/Date(1797926400000)/",
+    "PublicOpeningDateStr": "22.12.2026 година  во  09:00 часот",
+    "DeliveryDate": "/Date(1796469464970)/",
+    "PublicOpeningPlace": "ЈЗУ Градска општа болница „8-ми Септември“ Скопје, ул. Бледски договор бб Скопје",
+    "AdditionalAdministrativeInformation": null,
+    "AnnouncementDate": "/Date(1796469464970)/",
+    "AwardsIsDelivered": false,
+    "AwardsDeliveredPlans": null,
+    "CommissionMembersNames": [],
+    "CompetitionCommissionMember": [],
+    "RealizationPersonMembersNames": null,
+    "AnswersDeadlineDate": "/Date(1797604200000)/",
+    "AnswersDeadlineDateStr": "18.12.2026 година  во  15:30 часот",
+    "PaymentForTenderDocumentation": {
+      "ChargeTenderDocumentation": false,
+      "Fee": 0.0,
+      "Explanation": null,
+      "DenarCurrencyAccount": null,
+      "ForeignCurrencyAccount": null
+    }
+  },
+  "NotificationForAcpps": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "QuartalEvidences": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "NoificationsAndDocs": {
+    "AllowPreview": true,
+    "TenderDocuments": [
+      {
+        "FileId": "136cbf47-ecbe-4465-b17c-b2f042379509",
+        "EntityFileId": "136cbf47-ecbe-4465-b17c-b2f042379509",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=04032da8-b939-4932-b8e7-c92c4c9e93fc&fileTypeID=33&fname=Tехничка спецификација - Компјутерска опрема.pdf&EntityID=04032da8-b939-4932-b8e7-c92c4c9e93fc",
+        "DocumentName": "Tехничка спецификација - Компјутерска опрема.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 33,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "747ef04b-4f86-4133-bc28-358a93711c94",
+        "EntityFileId": "747ef04b-4f86-4133-bc28-358a93711c94",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=04032da8-b939-4932-b8e7-c92c4c9e93fc&fileTypeID=45&fname=Образец техничка понуда - Компјутерска опрема.docx&EntityID=04032da8-b939-4932-b8e7-c92c4c9e93fc",
+        "DocumentName": "Образец техничка понуда - Компјутерска опрема.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 45,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "d6f524d2-4bb1-4478-9a8b-3e51c368fb84",
+        "EntityFileId": "d6f524d2-4bb1-4478-9a8b-3e51c368fb84",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=04032da8-b939-4932-b8e7-c92c4c9e93fc&fileTypeID=34&fname=Модел Договор за ЈН - Компјутерска опрема.pdf&EntityID=04032da8-b939-4932-b8e7-c92c4c9e93fc",
+        "DocumentName": "Модел Договор за ЈН - Компјутерска опрема.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 34,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "c7bfa4f7-81f5-48bf-9ce1-14aa126cf2a7",
+        "EntityFileId": "c7bfa4f7-81f5-48bf-9ce1-14aa126cf2a7",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=04032da8-b939-4932-b8e7-c92c4c9e93fc&fileTypeID=7&fname=тендерска_документација_21618-2026_20261205121744.pdf&EntityID=04032da8-b939-4932-b8e7-c92c4c9e93fc",
+        "DocumentName": "тендерска_документација_21618-2026_20261205121744.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 7,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      }
+    ],
+    "AttachmentTenderDocuments": [],
+    "QaOfflineProcurementDocuments": [],
+    "AttachmentDocuments": [],
+    "CancellationDocuments": [],
+    "EvidenceDocuments": [],
+    "NotificationAccpDocuments": [],
+    "NotificationBidDocuments": [],
+    "QABeforePublicOpening": [],
+    "TenderDocumentationLinks": [],
+    "ContractDocuments": [],
+    "CompliantDecisionDocuments": [],
+    "QuartalEvidenceDocuments": [],
+    "NotificationAccpChangeDocuments": [],
+    "TransparencyNotificationDocuments": [],
+    "ProcurementBureauOpinionDocuments": [],
+    "NotificationRealizedDocuments": [],
+    "TechnicalSpecificationDocuments": [],
+    "ContractTemplateDocuments": [],
+    "TenderAttachmentDocuments": [],
+    "TechnicalDialogDossieLink": null
+  },
+  "OfficialGazzeteNo": "288",
+  "OfficialGazzeteDate": "/Date(1796770800000)/",
+  "AnnouncementAnnualPlan": {
+    "AnnualPlanId": "598361a5-eeef-49ba-a9bd-b3df014ae274",
+    "Year": 2026,
+    "AnnouncementDate": null,
+    "ContactDetails": null,
+    "PlansForAnnouncement": null,
+    "CurrentVersion": 4,
+    "DossieVersions": [],
+    "PlanStage": 3,
+    "AllPlanForAnnouncements": false
+  },
+  "LawVersion": 2,
+  "IsArchived": false,
+  "HasAnnouncedAttachment": false
+}

@@ -1,0 +1,338 @@
+{
+  "Id": "51f7a0fc-6be6-469e-9511-41d740d9df76",
+  "CftId": "3e1c2bf3-cdab-4b07-978a-b51700b628be",
+  "EntityType": "AnnouncementForPublicProcurement",
+  "TypeOfProcedureId": 14,
+  "ProcedureType": "SimplifiedOpenProcedure",
+  "DecisionNumber": "21617/2026",
+  "IsSmallPublicProcurement": false,
+  "IsPrivatePartnership": false,
+  "OfferTypeStr": "Најниска цена",
+  "OfferType": 1,
+  "StoreOnSameAddress": true,
+  "ShowEstimatedValueInAnnouncement": false,
+  "Categories": [
+    "Лекови, медицински/санитетски потрошен материјал, опрема, помагала и поврзани здравствени услуги"
+  ],
+  "ContactDetails": {
+    "Id": "93c7d36b-a588-4445-b632-f07385f4804d",
+    "UserId": "00000000-0000-0000-0000-000000000000",
+    "CiId": "00000000-0000-0000-0000-000000000000",
+    "ContractingInstitutionName": "ЈЗУ Градска општа болница „8-ми Септември“ Скопје",
+    "ContractingInstitutionAddress": "ул.„Бледски договор“ бб Скопје",
+    "ContractingInstitutionCity": "Скопје",
+    "ContractingInstitutionPostalCode": "1000",
+    "ContractingInstitutionCategory": "Правни лица основани за задоволување на потребите од јавен интерес – Член 9 став 1 алинеја б) од Законот",
+    "ContractingInstitutionMainActivity": "Здравство",
+    "ContactPerson": "Маскирано Лице",
+    "ContactPhone": "000 000 000",
+    "ContactEmail": "masked@example.invalid",
+    "ContactPage": null,
+    "ContactFax": null,
+    "WebPage": null,
+    "OrganizationLogo": null,
+    "AuthorizedPersonFullName": null,
+    "AuthorizedPersonEmail": null,
+    "AuthorizedPersonPhone": null,
+    "ContractingInstitutionEmail": null,
+    "ContractingInstitutionPhone": null
+  },
+  "AnnexA": null,
+  "ContractSubject": {
+    "Subject": "Потрошен материјал за РТГ",
+    "EstimatedValue": null,
+    "ProcureType": "Goods",
+    "ProcureItem": "Купување",
+    "ProcureItemNumber": 1,
+    "ShipmentLocationDescription": "",
+    "SectorAgreement": "False",
+    "ProcedureIsUnderCentralAgency": false,
+    "GroupOfDos": false,
+    "GroupProcurement": false,
+    "SubjectDetailDescription": null,
+    "ReferentNomenclature": false,
+    "IsDividable": true,
+    "EntityLots": [
+      {
+        "Number": 1,
+        "EntitySubject": "Потрошен материјал за РТГ",
+        "LotSubject": "1\tСамо-експандирачки васкуларен стент-систем"
+      },
+      {
+        "Number": 2,
+        "EntitySubject": "Потрошен материјал за РТГ",
+        "LotSubject": "2\tСистем со одвојливи спирали во варијанти Fibered, Packing и Soft"
+      },
+      {
+        "Number": 3,
+        "EntitySubject": "Потрошен материјал за РТГ",
+        "LotSubject": "3\tБилијарен дренажен катетерски систем"
+      },
+      {
+        "Number": 4,
+        "EntitySubject": "Потрошен материјал за РТГ",
+        "LotSubject": "4\tКаротиден самоекспандирачки стент"
+      },
+      {
+        "Number": 5,
+        "EntitySubject": "Потрошен материјал за РТГ",
+        "LotSubject": "5\tСтерилни антени за еднократна употреба"
+      }
+    ],
+    "IsFrameworkAgreement": true,
+    "FrameworkAgreementDetails": {
+      "IsFrameworkAgreementBetweenMoreInstitutions": false,
+      "AgreementType": "со еден економски оператор",
+      "Days": null,
+      "Months": null,
+      "StartDate": null,
+      "EndDate": null,
+      "VendorParticipantNames": null,
+      "CiParticipantNames": null,
+      "Years": 1,
+      "AdditionalInformation": "ефект на поединечен договор ќе има нарачка/налог/заклучница"
+    },
+    "AllowAlternativeOffers": false,
+    "AgreementDuration": {
+      "AgreementDurationMonths": 12,
+      "AgreementDurationYears": null,
+      "AgreementDurationDays": null,
+      "AgreementStartDate": null,
+      "AgreementEndDate": null
+    },
+    "Nomenclatures": {
+      "RefferentNomenclature": true,
+      "PrimaryMainNomenclatures": [
+        {
+          "Code": "32354110-3",
+          "Description": "Рендгенски филм"
+        }
+      ],
+      "PrimaryAdditionalNomenclatures": [],
+      "SecondaryMainNomenclatures": [],
+      "SecondaryAdditionalNomenclatures": []
+    },
+    "PublishEstimatedValue": false,
+    "Consultant": false,
+    "CentralAgencyContractingInstitutions": [],
+    "GroupProcurementContractingInstitutions": [],
+    "DynamicPurchaseSystem": {
+      "IsDynamicPurchaseSystem": false,
+      "DynamicPurchaseSystemDurationYears": null,
+      "DynamicPurchaseSystemDurationMonths": null
+    },
+    "HasElectronicCatalog": false,
+    "BidLotSubmition": {
+      "BidLotSegmentsSubmitionStr": "Сите делови",
+      "BidLotSegmentsSubmition": 2,
+      "MaxBidLotNumberForSubmition": null,
+      "HasMaxBidLotNumberAssignedPerEo": false,
+      "MaxBidLotNumberAssignedPerEo": null
+    },
+    "HasTechnicalDialog": false,
+    "GroupMemberWithEstimatedValue": false
+  },
+  "Procedure": {
+    "ProcedureType": "Goods",
+    "UseShortcutedDeadline": false,
+    "AnnexV": null,
+    "Criterias": [
+      {
+        "Name": "Price",
+        "Points": "100",
+        "PointsDistribution": ""
+      }
+    ],
+    "UseElectronicTools": true,
+    "UseElectronicAuction": false,
+    "AuctionAdditionalInformation": null,
+    "MinNumberOfCandidates": "0",
+    "MaxNumberOfCandidates": "0",
+    "NumberOfAgreement": null,
+    "ElectronicToolsAdditionalInformation": null
+  },
+  "EconomicFinancialTechnicalInfo": {
+    "IndependentOffer": true,
+    "ProposeAssurance": false,
+    "ImportanceStatement": true,
+    "AssuranceOfQualityExecutionOfAgreement": false,
+    "ProposeAssurancePercentage": 0.0,
+    "AssuranceOfQualityExecutionOfAgreementPercentage": 0.0,
+    "AdvancePayment": false,
+    "VendorsUnion": false,
+    "RegisteredActivity": null,
+    "VendorEconomicFinancialState": null,
+    "VendorEconomicFinancialCriteria": null,
+    "VendorTechnicalProfessionalState": null,
+    "VendorTechnicalProfessionalCriteria": null,
+    "StandardsForQualitySystems": null,
+    "StandardsForLivingEnvironments": null,
+    "QualificationSystemConditions": null,
+    "QualificationSystemMethods": null,
+    "CompetitionPartOfQualification": null,
+    "ReservedContracts": false,
+    "LocationVisit": false,
+    "OtherGuaranteeTypes": false,
+    "OtherGuaranteeTypesAdditionalInformation": null,
+    "AnnouncementRequestedDocumentsViewModel": [
+      [
+        {
+          "DocumentTypeId": 6,
+          "CategoryId": 2,
+          "DocumentTypeName": "RegisteredActivity",
+          "CategoryName": "AbilityForPerformingProfessionalAnctivity",
+          "AdditionalInfo": null
+        },
+        {
+          "DocumentTypeId": 59,
+          "CategoryId": 2,
+          "DocumentTypeName": "LicencePermissionConfirmation",
+          "CategoryName": "AbilityForPerformingProfessionalAnctivity",
+          "AdditionalInfo": "Да поседува одобрение за промет на големо со медицински средства и да е запишан во регистарот на правни лица за промет на големо со медицински средства согласно одредбите од Законот за лековите и медицински средства."
+        }
+      ]
+    ]
+  },
+  "AdministrativeInformations": {
+    "DurationType": 0,
+    "SubmitBidToDate": "/Date(1797840000000)/",
+    "SubmitBidToDateStr": "21.12.2026  година  во  09:00 часот",
+    "TenderSubmittingDays": 90,
+    "TenderSubmittingDate": "/Date(-62135596800000)/",
+    "QaFinalDate": "/Date(1797345000000)/",
+    "QaFinalDateStr": "15.12.2026 година  во  15:30 часот",
+    "PublicOpeningDate": "/Date(1797840000000)/",
+    "PublicOpeningDateStr": "21.12.2026 година  во  09:00 часот",
+    "DeliveryDate": "/Date(1796468592460)/",
+    "PublicOpeningPlace": "ЈЗУ Градска општа болница „8-ми Септември“ Скопје, ул. Бледски договор бб Скопје",
+    "AdditionalAdministrativeInformation": null,
+    "AnnouncementDate": "/Date(1796468592537)/",
+    "AwardsIsDelivered": false,
+    "AwardsDeliveredPlans": null,
+    "CommissionMembersNames": [],
+    "CompetitionCommissionMember": [],
+    "RealizationPersonMembersNames": null,
+    "AnswersDeadlineDate": "/Date(1797517800000)/",
+    "AnswersDeadlineDateStr": "17.12.2026 година  во  15:30 часот",
+    "PaymentForTenderDocumentation": {
+      "ChargeTenderDocumentation": false,
+      "Fee": 0.0,
+      "Explanation": null,
+      "DenarCurrencyAccount": null,
+      "ForeignCurrencyAccount": null
+    }
+  },
+  "NotificationForAcpps": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "QuartalEvidences": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": true,
+    "ContractingInstitutionName": null
+  },
+  "NoificationsAndDocs": {
+    "AllowPreview": true,
+    "TenderDocuments": [
+      {
+        "FileId": "86e28fb8-228a-4178-a878-2c29eb42d17b",
+        "EntityFileId": "86e28fb8-228a-4178-a878-2c29eb42d17b",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=51f7a0fc-6be6-469e-9511-41d740d9df76&fileTypeID=33&fname=Tехничка спецификација - Мед. пот.мат. за радиологија.pdf&EntityID=51f7a0fc-6be6-469e-9511-41d740d9df76",
+        "DocumentName": "Tехничка спецификација - Мед. пот.мат. за радиологија.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 33,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "2c702ca8-d5e7-4085-a447-a0f7fd9533de",
+        "EntityFileId": "2c702ca8-d5e7-4085-a447-a0f7fd9533de",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=51f7a0fc-6be6-469e-9511-41d740d9df76&fileTypeID=45&fname=Образец техничка понуда - Мед. пот.мат. за радиологија.docx&EntityID=51f7a0fc-6be6-469e-9511-41d740d9df76",
+        "DocumentName": "Образец техничка понуда - Мед. пот.мат. за радиологија.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 45,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "b0554205-96bc-4c4d-a766-93ed5315ddf5",
+        "EntityFileId": "b0554205-96bc-4c4d-a766-93ed5315ddf5",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=51f7a0fc-6be6-469e-9511-41d740d9df76&fileTypeID=34&fname=Модел Рамковна Спогодба - Мед. пот.мат. за радиологија.pdf&EntityID=51f7a0fc-6be6-469e-9511-41d740d9df76",
+        "DocumentName": "Модел Рамковна Спогодба - Мед. пот.мат. за радиологија.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 34,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "aea93aa2-95c5-4538-a747-a93cdbf652b0",
+        "EntityFileId": "aea93aa2-95c5-4538-a747-a93cdbf652b0",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "DownloadDoc.aspx?cftID=51f7a0fc-6be6-469e-9511-41d740d9df76&fileTypeID=7&fname=тендерска_документација_21617-2026_20261205120312.pdf&EntityID=51f7a0fc-6be6-469e-9511-41d740d9df76",
+        "DocumentName": "тендерска_документација_21617-2026_20261205120312.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 7,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      }
+    ],
+    "AttachmentTenderDocuments": [],
+    "QaOfflineProcurementDocuments": [],
+    "AttachmentDocuments": [],
+    "CancellationDocuments": [],
+    "EvidenceDocuments": [],
+    "NotificationAccpDocuments": [],
+    "NotificationBidDocuments": [],
+    "QABeforePublicOpening": [],
+    "TenderDocumentationLinks": [],
+    "ContractDocuments": [],
+    "CompliantDecisionDocuments": [],
+    "QuartalEvidenceDocuments": [],
+    "NotificationAccpChangeDocuments": [],
+    "TransparencyNotificationDocuments": [],
+    "ProcurementBureauOpinionDocuments": [],
+    "NotificationRealizedDocuments": [],
+    "TechnicalSpecificationDocuments": [],
+    "ContractTemplateDocuments": [],
+    "TenderAttachmentDocuments": [],
+    "TechnicalDialogDossieLink": null
+  },
+  "OfficialGazzeteNo": "288",
+  "OfficialGazzeteDate": "/Date(1796770800000)/",
+  "AnnouncementAnnualPlan": {
+    "AnnualPlanId": "598361a5-eeef-49ba-a9bd-b3df014ae274",
+    "Year": 2026,
+    "AnnouncementDate": null,
+    "ContactDetails": null,
+    "PlansForAnnouncement": null,
+    "CurrentVersion": 4,
+    "DossieVersions": [],
+    "PlanStage": 3,
+    "AllPlanForAnnouncements": false
+  },
+  "LawVersion": 2,
+  "IsArchived": false,
+  "HasAnnouncedAttachment": false
+}

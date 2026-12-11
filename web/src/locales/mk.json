@@ -22,5 +22,69 @@
   "shell": {
     "title": "Индикатори за ризик во јавните набавки",
     "empty": "Сѐ уште нема податоци."
+  },
+  "tender": {
+    "loading": "Се вчитува тендерот…",
+    "notFound": "Тендерот не е пронајден",
+    "notFoundHelp": "Во Argos нема тендер на оваа адреса. Можеби сѐ уште не е преземен од е-набавки.",
+    "failed": "Тендерот не може да се вчита",
+    "failedHelp": "Обидете се повторно подоцна.",
+    "noticeNumber": "Број на оглас",
+    "buyer": "Договорен орган",
+    "procedureType": "Вид на постапка",
+    "contractType": "Вид на договор",
+    "cpvCodes": "CPV кодови",
+    "estimatedValue": "Проценета вредност без ДДВ",
+    "estimateNotPublished": "Не е објавена",
+    "publishedAt": "Објавен",
+    "bidDeadline": "Краен рок за понуди",
+    "noDate": "Нема податок",
+    "lots": "Делови ({{total}})",
+    "lot": "Дел {{number}}",
+    "source": "Извор",
+    "portalLink": "Огласот на е-набавки",
+    "snapshotFetched": "Преземено на",
+    "snapshotHash": "SHA-256 на снимката"
+  },
+  "procedureType": {
+    "Open": "Отворена постапка",
+    "Restricted": "Ограничена постапка",
+    "ProcedureForTalkingWithPreviousAnnouncement": "Постапка со преговарање со претходно објавување оглас",
+    "CompetitiveDialogue": "Конкурентен дијалог",
+    "BidForChoosingIdealSolution": "Конкурс за избор на идејно решение",
+    "ProcedureForTalkingWithoutPreviousAnnouncement": "Постапка со преговарање без претходно објавување оглас",
+    "QualificationSystem": "Систем за квалификација",
+    "ProcedureWithoutPreviousAnnouncement": "Постапка без претходно објавување оглас",
+    "LowEstimatedValueProcedure": "Набавка од мала вредност",
+    "SimplifiedOpenProcedure": "Поедноставена отворена постапка",
+    "ConcurrentNegotiation": "Конкурентна постапка со преговарање",
+    "InovationalPartnership": "Партнерство за иновации",
+    "SpecialServices": "Набавка на посебни услуги",
+    "LowEstimatedValueProcedureEMarket": "Набавка од мала вредност преку е-пазар"
+  },
+  "contractType": {
+    "Goods": "Стоки",
+    "Services": "Услуги",
+    "Works": "Работи"
+  },
+  "format": {
+    "denars": "{{amount}} ден.",
+    "dateTime": "{{day}} {{month}} {{year}} во {{time}}",
+    "thousandsSeparator": ".",
+    "decimalSeparator": ","
+  },
+  "month": {
+    "january": "јануари",
+    "february": "февруари",
+    "march": "март",
+    "april": "април",
+    "may": "мај",
+    "june": "јуни",
+    "july": "јули",
+    "august": "август",
+    "september": "септември",
+    "october": "октомври",
+    "november": "ноември",
+    "december": "декември"
   }
 }

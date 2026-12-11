@@ -22,5 +22,69 @@
   "shell": {
     "title": "Risk indicators in public procurement",
     "empty": "No data yet."
+  },
+  "tender": {
+    "loading": "Loading the Tender…",
+    "notFound": "Tender not found",
+    "notFoundHelp": "Argos has no Tender at this address. It may not have been fetched from e-nabavki yet.",
+    "failed": "The Tender could not be loaded",
+    "failedHelp": "Please try again later.",
+    "noticeNumber": "Notice number",
+    "buyer": "Buyer",
+    "procedureType": "Procedure Type",
+    "contractType": "Type of contract",
+    "cpvCodes": "CPV codes",
+    "estimatedValue": "Estimated value without VAT",
+    "estimateNotPublished": "Not published",
+    "publishedAt": "Published",
+    "bidDeadline": "Bid deadline",
+    "noDate": "Not given",
+    "lots": "Lots ({{total}})",
+    "lot": "Lot {{number}}",
+    "source": "Source",
+    "portalLink": "The notice on e-nabavki",
+    "snapshotFetched": "Fetched on",
+    "snapshotHash": "SHA-256 of the snapshot"
+  },
+  "procedureType": {
+    "Open": "Open procedure",
+    "Restricted": "Restricted procedure",
+    "ProcedureForTalkingWithPreviousAnnouncement": "Negotiated procedure with prior publication",
+    "CompetitiveDialogue": "Competitive dialogue",
+    "BidForChoosingIdealSolution": "Design contest",
+    "ProcedureForTalkingWithoutPreviousAnnouncement": "Negotiated procedure without prior publication",
+    "QualificationSystem": "Qualification system",
+    "ProcedureWithoutPreviousAnnouncement": "Procedure without prior publication",
+    "LowEstimatedValueProcedure": "Small-value procurement",
+    "SimplifiedOpenProcedure": "Simplified open procedure",
+    "ConcurrentNegotiation": "Competitive procedure with negotiation",
+    "InovationalPartnership": "Innovation partnership",
+    "SpecialServices": "Procurement of special services",
+    "LowEstimatedValueProcedureEMarket": "Small-value procurement on the e-market"
+  },
+  "contractType": {
+    "Goods": "Goods",
+    "Services": "Services",
+    "Works": "Works"
+  },
+  "format": {
+    "denars": "MKD {{amount}}",
+    "dateTime": "{{day}} {{month}} {{year}}, {{time}}",
+    "thousandsSeparator": ",",
+    "decimalSeparator": "."
+  },
+  "month": {
+    "january": "January",
+    "february": "February",
+    "march": "March",
+    "april": "April",
+    "may": "May",
+    "june": "June",
+    "july": "July",
+    "august": "August",
+    "september": "September",
+    "october": "October",
+    "november": "November",
+    "december": "December"
   }
 }

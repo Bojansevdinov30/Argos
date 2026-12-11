@@ -64,12 +64,21 @@ def table_names(engine: Engine) -> set[str]:
 
 
 def empty_all_tables(engine: Engine) -> None:
-    """Delete every row the tests wrote, keeping the schema and Alembic's bookkeeping."""
-    tables = sorted(table_names(engine) - {"alembic_version"})
+    """Delete every row the tests wrote, keeping the schema and Alembic's bookkeeping.
+
+    The snapshot log refuses TRUNCATE through a trigger (ADR-0002), so user triggers
+    are off for the length of this transaction. Only a throwaway database gets this.
+    """
+    tables = [quote(engine, t) for t in sorted(table_names(engine) - {"alembic_version"})]
     if not tables:
         return
-    quote = engine.dialect.identifier_preparer.quote
     with engine.begin() as connection:
-        connection.execute(
-            text(f"truncate {', '.join(quote(t) for t in tables)} restart identity cascade")
-        )
+        for table in tables:
+            connection.execute(text(f"alter table {table} disable trigger user"))
+        connection.execute(text(f"truncate {', '.join(tables)} restart identity cascade"))
+        for table in tables:
+            connection.execute(text(f"alter table {table} enable trigger user"))
+
+
+def quote(engine: Engine, identifier: str) -> str:
+    return engine.dialect.identifier_preparer.quote(identifier)

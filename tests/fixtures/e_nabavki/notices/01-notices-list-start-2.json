@@ -1,0 +1,27 @@
+{
+  "draw": 1,
+  "data": [
+    {
+      "Id": "51f7a0fc-6be6-469e-9511-41d740d9df76",
+      "ProcessNumber": "21617/2026",
+      "ContractingInstitutionName": "ЈЗУ Градска општа болница „8-ми Септември“ Скопје",
+      "Subject": "Потрошен материјал за РТГ",
+      "GoodsWorksServices": "Goods",
+      "EntityProcedureType": "SimplifiedOpenProcedure",
+      "ProcedureType": 14,
+      "AnnouncementDate": "2026-12-05T12:03:12.537",
+      "Status": "Announced",
+      "FinalDay": "2026-12-21T09:00:00",
+      "ElectronicAuction": false,
+      "IsDevided": true,
+      "IsSmallPublicProcurement": false,
+      "OfferTypeId": 1,
+      "FrameworkType": 1,
+      "ElectronicTools": true,
+      "IsComplained": true,
+      "HasTechnicalDialog": false
+    }
+  ],
+  "recordsTotal": 3,
+  "recordsFiltered": 3
+}

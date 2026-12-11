@@ -108,4 +108,20 @@ Every lane shares the schema, so change it only through a migration.
 
 ## Deploy
 
-Deployment to Render and Supabase is #3. The service needs `DATABASE_URL`, `ARGOS_ACCESS_CODE` and `ARGOS_SESSION_SECRET`, and it starts with `uv run alembic upgrade head && uv run uvicorn --factory api.app:create_app --host 0.0.0.0 --port $PORT`, after `npm run build --prefix web`. Behind a proxy that terminates TLS, like Render's, set `FORWARDED_ALLOW_IPS=*` too. Then uvicorn sees HTTPS and marks the session cookie `Secure`.
+Deployment to Render and Supabase is #3. On Render, Argos is a Python web service with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `uv sync --locked --no-dev && npm ci --prefix web && npm run build --prefix web` |
+| Start command | `.venv/bin/alembic upgrade head && .venv/bin/uvicorn --factory api.app:create_app --host 0.0.0.0 --port $PORT` |
+| Health check path | `/gate` |
+
+Render installs uv by itself, because the repo has `uv.lock`. It takes the Python version from `.python-version` and the Node version from `.node-version`. The start command runs the virtual environment's programs directly, because `uv run` would install the dev dependencies on every start.
+
+Set these environment variables on the service:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | The Session pooler connection string from Supabase's Connect dialog. Supabase's direct connection is IPv6 only, unless you pay for its IPv4 add-on. The transaction pooler works too, because Argos never prepares statements. |
+| `ARGOS_ACCESS_CODE`, `ARGOS_SESSION_SECRET` | New values for production. Don't reuse your local ones. |
+| `FORWARDED_ALLOW_IPS` | `*`. Render's proxy terminates TLS, and this setting lets uvicorn see that the request came over HTTPS. Then the session cookie is marked `Secure`. |

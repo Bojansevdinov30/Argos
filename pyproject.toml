@@ -1,0 +1,63 @@
+[project]
+name = "argos"
+version = "0.1.0"
+description = "Risk Indicators for public procurement in North Macedonia"
+readme = "README.md"
+# Pinned to 3.12: the ML stack (PyTorch Geometric, scikit-learn) supports it.
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.167.0",
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+    "sqlalchemy>=2.1.10",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-playwright>=0.10.0",
+    "ruff>=0.17.7",
+    "time-machine>=3.6.0",
+]
+
+[tool.uv]
+# An application, not a library: the top-level areas (api, db, pipeline, scraper)
+# are imported from the repo root rather than installed as a package.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["--strict-markers"]
+markers = [
+    "browser: drives a real browser against the built web app (needs `npm run build` in web/ and `uv run playwright install chromium`)",
+]
+filterwarnings = [
+    # pytest-base-url (which pytest-playwright pulls in) still defines its fixture the old way.
+    "ignore:Session-scoped fixtures defined as instance methods:pytest.PytestRemovedIn10Warning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+# Macedonian text is expected everywhere: Cyrillic letters are not "ambiguous" here.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["api", "db", "pipeline", "scraper", "tests"]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false

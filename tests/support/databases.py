@@ -1,0 +1,75 @@
+"""Throwaway Postgres databases and migrations, for the test harness."""
+
+import uuid
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+
+from alembic import command
+from alembic.config import Config
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
+from sqlalchemy import URL, Engine, inspect, text
+
+from db import REPO_ROOT, open_engine
+
+# Every database the harness creates starts with this, so CI can check that none are left behind.
+THROWAWAY_PREFIX = "argos_test_"
+
+
+@contextmanager
+def throwaway_database(server: URL) -> Iterator[URL]:
+    """Create an empty database on the server, yield its URL, and drop it afterwards."""
+    name = f"{THROWAWAY_PREFIX}{uuid.uuid4().hex[:12]}"
+    with open_engine(server.set(database="postgres"), isolation_level="AUTOCOMMIT") as admin:
+        with admin.connect() as connection:
+            connection.execute(text(f'create database "{name}"'))
+        try:
+            yield server.set(database=name)
+        finally:
+            with admin.connect() as connection:
+                connection.execute(text(f'drop database if exists "{name}" with (force)'))
+
+
+def _alembic_config() -> Config:
+    return Config(REPO_ROOT / "alembic.ini")
+
+
+def upgrade(engine: Engine) -> None:
+    """Migrate the database to the newest revision."""
+    _migrate(engine, command.upgrade, "head")
+
+
+def downgrade(engine: Engine, revision: str) -> None:
+    _migrate(engine, command.downgrade, revision)
+
+
+def _migrate(engine: Engine, step: Callable[[Config, str], None], revision: str) -> None:
+    with engine.begin() as connection:
+        config = _alembic_config()
+        config.attributes["connection"] = connection
+        step(config, revision)
+
+
+def head_revision() -> str | None:
+    return ScriptDirectory.from_config(_alembic_config()).get_current_head()
+
+
+def current_revision(engine: Engine) -> str | None:
+    with engine.connect() as connection:
+        return MigrationContext.configure(connection).get_current_revision()
+
+
+def table_names(engine: Engine) -> set[str]:
+    return set(inspect(engine).get_table_names())
+
+
+def empty_all_tables(engine: Engine) -> None:
+    """Delete every row the tests wrote, keeping the schema and Alembic's bookkeeping."""
+    tables = sorted(table_names(engine) - {"alembic_version"})
+    if not tables:
+        return
+    quote = engine.dialect.identifier_preparer.quote
+    with engine.begin() as connection:
+        connection.execute(
+            text(f"truncate {', '.join(quote(t) for t in tables)} restart identity cascade")
+        )

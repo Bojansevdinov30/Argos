@@ -13,6 +13,8 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+# Screenshots and traces Playwright keeps from failed browser tests
+test-results/
 .mypy_cache/
 .ruff_cache/
 

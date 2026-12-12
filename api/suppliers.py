@@ -1,6 +1,5 @@
 """Suppliers: one Supplier or Bidder in detail, with the Awards it won."""
 
-import re
 from datetime import date, datetime
 from uuid import UUID
 
@@ -9,18 +8,12 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from api import paths
+from api.contracts import BuyerRef
 from api.database import DatabaseConnection
-from api.values import amount, utc
+from api.values import amount, embs, utc
 from db.schema import award, buyer, contract, supplier, supplier_alias
 
 router = APIRouter(prefix=f"{paths.API}/suppliers")
-
-_EMBS = re.compile(r"\d{7}")  # A Supplier's id is its ЕМБС when it has one (db/schema.py)
-
-
-class BuyerRef(BaseModel):
-    id: str
-    name: str
 
 
 class AwardedLot(BaseModel):
@@ -74,7 +67,7 @@ def supplier_detail(supplier_id: str, connection: DatabaseConnection) -> Supplie
     ).scalars()
     return Supplier(
         id=row.id,
-        embs=row.id if _EMBS.fullmatch(row.id) else None,
+        embs=embs(row.id),
         name=row.name,
         aliases=list(aliases),
         edb=row.edb,

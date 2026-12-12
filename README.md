@@ -105,7 +105,7 @@ uv run pytest tests/seam2          # one area
 The full run needs the local Postgres, the built web app (`npm run build --prefix web`) and Chromium. Each run creates a throwaway database named `argos_test_…` on the Postgres server, migrates it, and drops it at the end. Runs never share state or leave databases behind. Tests never mock the database and never hit live websites.
 
 - **Seam 1, the pipeline** (`tests/seam1/`, `tests/test_migrations.py`): run the pipeline, then check the database state it leaves. The migrations must build an empty database and take it down again, match `db/schema.py`, and enable row level security on every table.
-- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header, the meta endpoints, the Tender detail, the Supplier detail and the Buyer detail.
+- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header, the meta endpoints, the Tender detail, the Supplier detail, the Buyer detail and search.
 - **Browser smoke tests** (`tests/browser/`): Chromium against the built app. Every test runs at phone and desktop size. The screen it ends on must pass an axe accessibility check (no serious violations) and fit the screen without sideways scrolling.
 - **The portal client** (`tests/test_portal_client.py`, `tests/test_page_lengths.py`): the rate ceiling, the adaptive rate, the stop rules and the archive years, against a fake portal on a virtual clock.
 - **The backfill** (`tests/seam1/test_backfill*.py`): newest-first order, resuming, progress, the time limit and the database budget, against a fake portal on a virtual clock.

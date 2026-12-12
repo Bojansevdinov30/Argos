@@ -58,6 +58,7 @@ body {
 
 .header__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -70,6 +71,51 @@ body {
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+/* The search box: a row of its own on a phone, between the name and the language on wider
+   screens. */
+.header__search {
+  flex: 1 1 100%;
+  order: 1;
+  min-width: 0;
+}
+
+.header__search form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.header__search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  color: var(--text);
+  background: #ffffff;
+  border: 1px solid #8aa0bd;
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.header__search button {
+  min-height: 44px;
+  padding: 0.25rem 1rem;
+  color: var(--header);
+  background: #ffffff;
+  border: 0;
+  border-radius: 0.375rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (min-width: 40rem) {
+  .header__search {
+    flex: 0 1 32rem;
+    order: 0;
+    margin-left: auto;
+  }
 }
 
 .header__language {

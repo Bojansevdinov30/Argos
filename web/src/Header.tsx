@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES, nameOf } from './i18n.ts'
 
-/** The demo banner (ADR-0001), the app's name and the language switcher, on every screen. */
-export function Header() {
+/**
+ * The demo banner (ADR-0001), the app's name, the search box and the language switcher, on
+ * every screen. The gate has no search box: nothing can be searched before it.
+ */
+export function Header({ searchQuery }: { searchQuery?: string }) {
   const { t, i18n } = useTranslation()
 
   return (
@@ -10,6 +13,23 @@ export function Header() {
       <p className="header__banner">{t('banner.demo')}</p>
       <div className="header__bar">
         <span className="header__brand">{t('app.name')}</span>
+        {searchQuery !== undefined && (
+          <search className="header__search">
+            <form action="/search" method="get">
+              <label htmlFor="search" className="visually-hidden">
+                {t('search.label')}
+              </label>
+              <input
+                id="search"
+                name="q"
+                type="search"
+                defaultValue={searchQuery}
+                placeholder={t('search.placeholder')}
+              />
+              <button type="submit">{t('search.submit')}</button>
+            </form>
+          </search>
+        )}
         <label htmlFor="language" className="visually-hidden">
           {t('language.label')}
         </label>

@@ -23,6 +23,27 @@
     "title": "Risk indicators in public procurement",
     "empty": "No data yet."
   },
+  "search": {
+    "label": "Search Tenders, Buyers, Suppliers and Bidders",
+    "placeholder": "Notice number, name or ЕМБС",
+    "submit": "Search",
+    "title": "Search",
+    "resultsFor": "Results for “{{query}}”",
+    "loading": "Searching…",
+    "failed": "The search failed",
+    "failedHelp": "Please try again later.",
+    "tooShort": "Type at least {{min}} characters.",
+    "help": "Search for a Tender by its notice number (for example 16185/2026, or just 16185), for a Buyer, Supplier or Bidder by its name, or for a Supplier or Bidder by its ЕМБС.",
+    "nothingFound": "Nothing found for “{{query}}”.",
+    "tenders": "Tenders",
+    "buyers": "Buyers",
+    "suppliers": "Suppliers and Bidders",
+    "more": "Only the first {{shown}} are shown. Make the search more specific to see the others.",
+    "noticeNumber": "Notice number {{number}}",
+    "embs": "ЕМБС {{embs}}",
+    "noEmbs": "No ЕМБС",
+    "alias": "Found as: {{alias}}"
+  },
   "common": {
     "notKnown": "Not known",
     "noDate": "Not given"

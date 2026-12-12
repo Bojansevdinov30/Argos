@@ -27,9 +27,12 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 # Dates before this are placeholders, such as .NET's DateTime.MinValue (year 1).
 _EARLIEST_YEAR = 1900
 _CENTS = Decimal("0.01")
-# Latin letters that look like Cyrillic ones, as they turn up inside Cyrillic words.
-# Lower case, because names are case-folded first.
-_LATIN_LOOKALIKES = str.maketrans("abcehjkmopstxy", "авсенјкморѕтху")
+# Latin letters that look like Cyrillic ones, as they turn up inside Cyrillic words (as in
+# "AСУЦ" with a Latin A), and the Cyrillic letters they look like. Lower case, because
+# names are case-folded first. API search folds names with the same letters.
+LOOKALIKE_LATIN = "abcehjkmopstxy"
+LOOKALIKE_CYRILLIC = "авсенјкморѕтху"
+_LATIN_LOOKALIKES = str.maketrans(LOOKALIKE_LATIN, LOOKALIKE_CYRILLIC)
 _CYRILLIC = re.compile(r"[Ѐ-ӿ]")
 # A person's ЕМБГ: 13 digits, the first seven the date of birth as DDMMYYY. A company's
 # 13-digit ЕДБ starts with 4 or 5, as no day of the month does.

@@ -14,6 +14,13 @@ from api.values import amount, utc
 from db.schema import award, bidder, contract, offer, supplier
 
 
+class BuyerRef(BaseModel):
+    """A Buyer as a Contract or a Tender names it: enough to show it and link to its page."""
+
+    id: str
+    name: str
+
+
 class SupplierRef(BaseModel):
     """A Supplier or Bidder as a Tender names it: enough to show it and link to its page."""
 

@@ -463,7 +463,7 @@
     "title": "Institutional view: the network of people",
     "synthetic": "Synthetic data",
     "banner": "Every institution, company, person, address, school and ID number on this page is made up. No record is attached to a real Buyer, Supplier or person, and every ID number has a deliberately wrong check digit.",
-    "intro": "Argos joins the registries oversight institutions already keep, and for every Tender shows the people who stand between the Buyer and its Bidders. An inspector sees relatives, shared addresses and classmates in seconds, each record with its source.",
+    "intro": "Argos joins the registries oversight institutions already keep, and for every Tender shows the people who stand between the Buyer and its Bidders. The user sees relatives, shared addresses and classmates in seconds, each record with its source.",
     "stats": {
       "label": "The network at a glance",
       "companies": "Companies",
@@ -475,7 +475,7 @@
       "label": "How it works",
       "join": {
         "title": "Joins the registries",
-        "text": "Central Registry, Employment Agency, civil registry, the Interior and Education ministries and DKSK, joined by personal ID number (ЕМБГ), never by name."
+        "text": "Central Registry, Employment Agency, civil registry, the Interior and Education ministries and DKSK, joined by personal ID number (ЕМБГ)."
       },
       "find": {
         "title": "Finds the ties",

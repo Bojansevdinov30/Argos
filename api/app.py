@@ -1,4 +1,4 @@
-"""The Argos web service: the JSON API under /api and the built web app, behind the access gate.
+"""The Argos web service: the JSON API under /api and the built web app, open to every visitor.
 
 Run it with `uv run uvicorn --factory api.app:create_app` (see README.md).
 """
@@ -7,12 +7,12 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse
 from starlette.types import ASGIApp
 
-from api import buyers, meta, paths, rankings, search, suppliers, tenders
-from api.gate import AccessGate, Sessions, session_routes
+from api import buyers, meta, models, paths, rankings, search, suppliers, tenders
 from api.noindex import ROBOTS_META, NoIndex
 from api.settings import Settings
 from api.web import serve_web_app
@@ -32,7 +32,6 @@ class _NoIndexFastAPI(FastAPI):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
-    sessions = Sessions(settings.access_code, settings.session_secret)
     engine = make_engine(settings.database_url)
 
     @asynccontextmanager
@@ -49,18 +48,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.engine = engine
 
-    app.include_router(session_routes(sessions))
     app.include_router(meta.router)
     app.include_router(tenders.router)
     app.include_router(suppliers.router)
     app.include_router(buyers.router)
     app.include_router(search.router)
     app.include_router(rankings.router)
+    app.include_router(models.router)
     app.add_api_route(DOCS_URL, _api_docs_page, include_in_schema=False)
     # Last: the web app's catch-all route would otherwise shadow API routes.
     serve_web_app(app, settings.web_dist)
 
-    app.add_middleware(AccessGate, sessions=sessions)
+    # The graph of Awards is about a megabyte of JSON; compressed, about a tenth of that.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     return app
 
 

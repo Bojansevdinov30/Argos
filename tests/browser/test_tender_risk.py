@@ -13,8 +13,10 @@ import pytest
 from playwright.sync_api import Locator, Page, expect
 from sqlalchemy import Engine
 
+import pipeline
+from pipeline import generated
 from tests.support import contracts
-from tests.support.browser import MK, coverage_text, fact, region, score_text, sign_in
+from tests.support.browser import MK, coverage_text, fact, region, score_text
 from tests.support.contracts import relabelled
 from tests.support.portal import RECORDING, load_recorded_notices
 
@@ -45,7 +47,6 @@ def test_a_visitor_sees_a_tenders_risk_scores_and_opens_an_evidence_card(
     records = [relabelled(record, "21617/2026") for record in contracts.recorded_contracts()]
     contracts.load(database, *records)
     page.goto(f"/tenders/{X_RAY_SUPPLIES}")
-    sign_in(page)
 
     scores = region(page, "risk.scores")
     # Lots 1-3 had one offer each; Lots 4 and 5 have no Contract record yet. Its two
@@ -79,7 +80,6 @@ def test_a_visitor_sees_a_tenders_risk_scores_and_opens_an_evidence_card(
 def test_a_tender_without_data_shows_no_data_in_words_never_0(page: Page, database: Engine) -> None:
     load_recorded_notices(database)
     page.goto(f"/tenders/{COMPUTERS}")
-    sign_in(page)
 
     scores = region(page, "risk.scores")
     expect(fact(scores, "risk.composite")).to_have_text(f"{MK['risk.noData']}{coverage_text(0)}")
@@ -98,3 +98,29 @@ def test_a_tender_without_data_shows_no_data_in_words_never_0(page: Page, databa
     expect(card.locator("code.hash")).to_have_text(
         hashlib.sha256(RECORDING.notice("21618/2026").content).hexdigest()
     )
+
+
+def test_generated_signals_show_a_badge_on_their_scores_and_their_evidence_cards(
+    page: Page, database: Engine
+) -> None:
+    load_recorded_notices(database)
+    contracts.load(
+        database, *(relabelled(record, "21617/2026") for record in contracts.recorded_contracts())
+    )
+    with database.begin() as connection:
+        generated.generate(connection)
+    pipeline.rescore(database)
+    page.goto(f"/tenders/{X_RAY_SUPPLIES}")
+
+    scores = region(page, "risk.scores")
+    for family in ("restrictive_specification", "collusion", "price_anomaly"):
+        expect(fact(scores, f"schemeFamily.{family}")).to_contain_text(MK["generated.includes"])
+    expect(fact(scores, "schemeFamily.procedural_abuse")).not_to_contain_text(
+        MK["generated.includes"]
+    )
+
+    heading = re.escape(MK["risk.results"].split("{{")[0])
+    results = page.get_by_role("region", name=re.compile(f"^{heading}"))
+    item = results.get_by_role("listitem").filter(has_text="(генерирано)").first
+    item.locator("summary").click()
+    expect(item.locator(".badge--generated")).to_have_text(MK["generated.badge"])

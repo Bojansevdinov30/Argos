@@ -5,4 +5,4 @@ Argos outputs Risk Indicators and Risk Scores that rank subjects for human revie
 ## Consequences
 
 - All UI and export wording says "indicator" or "risk", never "corruption", "violation" or "fraud".
-- For the first demo, everything is visible behind one shared access code and hidden from search engines. The split between the Public View and the Institutional View stays in the code as a switch. Get legal advice before opening company scores or natural-person links to the public.
+- For the first demo, everything is open to every visitor and hidden from search engines. The demo first sat behind one shared access code; on 2026-12-12 the team removed it so the hackathon jury can open the link directly. The split between the Public View and the Institutional View stays in the code as a switch. Get legal advice before opening company scores or natural-person links to the public.

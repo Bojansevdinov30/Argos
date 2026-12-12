@@ -18,14 +18,18 @@ from pipeline.gnn import train
 from pipeline.gnn.graph import (
     AWARDED,
     BUYER,
+    BUYS_IN,
     CO_BID,
     DIRECT_PURCHASE,
     EDGE_DIMS,
     LOST_BID,
     SUPPLIER,
+    _settlement,
+    _street,
     award_pairs,
     build_graph,
     reverse,
+    vocabulary,
 )
 from tests.support import contracts, direct_purchases
 from tests.support.databases import rows
@@ -136,3 +140,69 @@ def test_cross_fitting_scores_every_award_pair_the_same_way_twice(
     assert all(0 <= s.score <= 1 for s in first.scores)
     assert [s.score for s in first.scores] == [s.score for s in second.scores]
     assert 0 <= first.metrics["auc"] <= 1
+
+
+def test_negatives_take_both_ends_from_the_batchs_positives_and_are_never_awards(
+    loaded: gnn_data.Procurement,
+) -> None:
+    """In-batch negatives: a Supplier known only from held-out Contracts is as common among
+    negatives as among positives, so the traces of a hold-out don't give the label away."""
+    import numpy as np
+
+    vocab = vocabulary(loaded)
+    pairs = award_pairs(loaded)
+    settings = train.Settings()
+
+    batch = train._with_negatives(
+        pairs, vocab, frozenset(pairs), np.random.default_rng(1), settings
+    )
+
+    positives = batch.labels == 1
+    assert positives.sum() == len(pairs)
+    negatives = ~positives
+    assert negatives.any()
+    assert set(batch.buyers[negatives]) <= set(batch.buyers[positives])
+    assert set(batch.suppliers[negatives]) <= set(batch.suppliers[positives])
+    names = {
+        (vocab.buyer_ids[b], vocab.supplier_ids[s])
+        for b, s in zip(batch.buyers[negatives], batch.suppliers[negatives], strict=True)
+    }
+    assert not names & set(pairs)
+
+
+def test_a_city_names_its_settlement_and_a_placeholder_address_links_no_one() -> None:
+    assert _settlement("Скопје - Карпош") == _settlement("СКОПЈЕ ЦЕНТАР") == "скопје"
+    assert _settlement("Ченто-Скопје") == "скопје"
+    assert _settlement("с. Умин Дол - Куманово") == "умин дол"
+    assert _settlement("Битола") == "битола"
+    assert _settlement(None) == ""
+    assert _street("ул. Партизанска бб") == ""
+    assert _street("без уличен систем") == ""
+    assert _street("бул. Партизански одреди 70") == _street("Партизански одреди 70")
+
+
+def test_a_tender_whose_every_contract_is_held_out_leaves_the_buyers_markets(
+    loaded: gnn_data.Procurement,
+) -> None:
+    from dataclasses import replace
+
+    contract = loaded.contracts[0]
+    pair = (contract.buyer_id, contract.supplier_id)
+    market = gnn_data.TenderMarket(contract.notice_number, contract.buyer_id, "99", "Goods")
+    data = replace(loaded, tenders=(*loaded.tenders, market))
+    vocab = vocabulary(data)
+
+    def buyer_market_edges(graph: object) -> set[tuple[str, str]]:
+        g = graph.data  # type: ignore[attr-defined]
+        src, dst = g[BUYS_IN].edge_index.tolist()
+        return {(vocab.buyer_ids[s], vocab.markets[d]) for s, d in zip(src, dst, strict=True)}
+
+    assert (contract.buyer_id, "99") in buyer_market_edges(build_graph(data, vocab=vocab))
+    held = frozenset(
+        (c.buyer_id, c.supplier_id)
+        for c in data.contracts
+        if c.notice_number == contract.notice_number
+    ) | {pair}
+    assert (contract.buyer_id, "99") not in buyer_market_edges(
+        build_graph(data, held_out=held, vocab=vocab)
+    )

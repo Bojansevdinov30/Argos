@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { type EvidenceCard, type IndicatorView, SourceFacts } from './Evidence.tsx'
 import { Fact } from './Facts.tsx'
+import { GeneratedBadge, GeneratedFigures, GeneratedTitle } from './GeneratedEvidence.tsx'
+import { GENERATED_FAMILIES } from './generatedFamilies.ts'
 import { useFormat } from './format.ts'
 import { useInLanguage } from './inLanguage.ts'
 import {
@@ -25,6 +27,9 @@ export type RiskScores = {
   run_id: number | null
 }
 
+// Every generated signal (docs/indicator-catalogue.md, "Generated signals") shares one view.
+const GENERATED_VIEW: IndicatorView = { Title: GeneratedTitle, Figures: GeneratedFigures }
+
 /** Each indicator's view of its own evidence fields, by its ID: a new indicator with fields
  * of its own adds its module and one line here. One without a view shows its name and the
  * fields every card has. */
@@ -35,6 +40,11 @@ const VIEWS: Partial<Record<string, IndicatorView>> = {
     Title: RepeatedSingleBidderTitle,
     Figures: RepeatedSingleBidderFigures,
   },
+  generated_restrictive_requirements: GENERATED_VIEW,
+  generated_tight_offer_spread: GENERATED_VIEW,
+  generated_bidders_stayed_away: GENERATED_VIEW,
+  generated_price_deviation: GENERATED_VIEW,
+  generated_possible_link: GENERATED_VIEW,
 }
 
 /** The Risk Scores of a subject: the composite and each Scheme Family, each with its
@@ -51,11 +61,19 @@ export function RiskScoresSection({ scores }: { scores: RiskScores }) {
         <Fact label={t('risk.composite')}>
           <ScoreText score={scores.composite} />
         </Fact>
-        {scores.families.map((family) => (
-          <Fact key={family.family} label={names.schemeFamily(family.family)}>
-            <ScoreText score={family} />
-          </Fact>
-        ))}
+        {scores.families.map((family) => {
+          const generated = GENERATED_FAMILIES.has(family.family)
+          return (
+            <Fact key={family.family} label={names.schemeFamily(family.family)}>
+              <ScoreText score={family} />
+              {generated && family.score !== null && (
+                <span className="facts__line">
+                  <GeneratedBadge text={t('generated.includes')} />
+                </span>
+              )}
+            </Fact>
+          )
+        })}
       </dl>
     </section>
   )

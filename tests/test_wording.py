@@ -9,7 +9,6 @@ from fastapi.testclient import TestClient
 from starlette.routing import Route
 
 from tests.support import catalogues
-from tests.support.app import ACCESS_CODE
 from tests.support.wording import verdict_words
 
 
@@ -64,11 +63,7 @@ def test_no_message_catalogue_uses_a_verdict_word() -> None:
 
 
 def test_no_api_text_uses_a_verdict_word(client: TestClient) -> None:
-    texts = {
-        "refusal": client.get("/api/meta/freshness").text,
-        "wrong code": client.post("/api/session", json={"code": "wrong"}).text,
-    }
-    client.post("/api/session", json={"code": ACCESS_CODE})
+    texts: dict[str, str] = {}
     for path in parameterless_api_routes(client):
         texts[path] = client.get(path).text
     assert "/api/openapi.json" in texts, "the guard must reach the API's own documentation"

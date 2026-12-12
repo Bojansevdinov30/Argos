@@ -4,6 +4,7 @@ import { useApi } from './api.ts'
 import { BuyerLink, type BuyerRef } from './BuyerLink.tsx'
 import type { Texts } from './Evidence.tsx'
 import { Fact } from './Facts.tsx'
+import { GeneratedBadge } from './GeneratedEvidence.tsx'
 import { useInLanguage } from './inLanguage.ts'
 import {
   BuyerSummary,
@@ -89,6 +90,9 @@ export function HomePage({ search }: { search: string }) {
     <main className="page">
       <h1>{t('home.title')}</h1>
       <p className="note">{t('home.note')}</p>
+      <p className="note">
+        <GeneratedBadge text={t('generated.homeNote')} />
+      </p>
       <nav className="lists" aria-label={t('home.listsLabel')}>
         <ul>
           {LISTS.map((list) => (

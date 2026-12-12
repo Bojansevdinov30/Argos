@@ -9,7 +9,6 @@ from playwright.sync_api import Locator, Page
 
 from db import REPO_ROOT
 from tests.support import catalogues
-from tests.support.app import ACCESS_CODE
 
 AXE = REPO_ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js"
 FAILING_IMPACTS = {"serious", "critical"}
@@ -33,12 +32,6 @@ def coverage_text(percent: int) -> str:
     """A coverage, in whole percent, as the page shows it."""
     share = MK["format.percent"].replace("{{value}}", str(percent))
     return MK["risk.coverage"].replace("{{coverage}}", share)
-
-
-def sign_in(page: Page) -> None:
-    """Pass the access gate the page is showing."""
-    page.get_by_label(MK["gate.codeLabel"]).fill(ACCESS_CODE)
-    page.get_by_role("button", name=MK["gate.submit"]).click()
 
 
 def fact(page: Page | Locator, label_key: str) -> Locator:

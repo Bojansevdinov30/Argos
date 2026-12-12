@@ -83,9 +83,9 @@ def dental_clinic(database: Engine) -> str:
 
 
 def test_a_buyer_has_its_spending_procedure_types_top_suppliers_and_direct_purchases(
-    signed_in: TestClient, dental_clinic: str
+    client: TestClient, dental_clinic: str
 ) -> None:
-    response = signed_in.get(f"/api/buyers/{dental_clinic}?from=2026-01-01&to=2026-12-31")
+    response = client.get(f"/api/buyers/{dental_clinic}?from=2026-01-01&to=2026-12-31")
 
     assert response.status_code == 200
     buyer = response.json()
@@ -158,9 +158,9 @@ def test_a_buyer_has_its_spending_procedure_types_top_suppliers_and_direct_purch
 
 
 def test_only_what_was_signed_or_bought_in_the_period_counts_both_days_included(
-    signed_in: TestClient, dental_clinic: str
+    client: TestClient, dental_clinic: str
 ) -> None:
-    buyer = signed_in.get(f"/api/buyers/{dental_clinic}?from=2026-11-12&to=2026-11-19").json()
+    buyer = client.get(f"/api/buyers/{dental_clinic}?from=2026-11-12&to=2026-11-19").json()
 
     assert buyer["period"] == {"from": "2026-11-12", "to": "2026-11-19"}
     assert buyer["spending"] == {
@@ -181,7 +181,7 @@ def test_only_what_was_signed_or_bought_in_the_period_counts_both_days_included(
 
 
 def test_a_buyer_only_direct_purchases_name_has_them_summed_for_every_year(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     direct_purchases.load(
         database,
@@ -189,7 +189,7 @@ def test_a_buyer_only_direct_purchases_name_has_them_summed_for_every_year(
     )
     [(buyer_id,)] = rows(database, "select id from buyer")
 
-    buyer = signed_in.get(f"/api/buyers/{buyer_id}?from=2026-01-01&to=2026-12-31").json()
+    buyer = client.get(f"/api/buyers/{buyer_id}?from=2026-01-01&to=2026-12-31").json()
 
     assert {key: buyer[key] for key in ("name", "address", "city", "category")} == {
         "name": "ЈП ЕКО СТРУГА",
@@ -220,12 +220,12 @@ def test_a_buyer_only_direct_purchases_name_has_them_summed_for_every_year(
 
 
 def test_a_direct_purchase_without_a_supplier_is_spending_with_no_top_supplier(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     direct_purchases.load(database, *direct_purchases.case_pages("special-services", "no-embs"))
     [(buyer_id,)] = rows(database, "select id from buyer")
 
-    buyer = signed_in.get(f"/api/buyers/{buyer_id}?from=2026-01-01&to=2026-12-31").json()
+    buyer = client.get(f"/api/buyers/{buyer_id}?from=2026-01-01&to=2026-12-31").json()
 
     assert buyer["spending"]["direct_purchases"] == {"count": 2, "value_with_vat": 6755.0}
     assert [
@@ -235,14 +235,14 @@ def test_a_direct_purchase_without_a_supplier_is_spending_with_no_top_supplier(
 
 
 def test_direct_purchases_of_special_services_are_also_summed_by_their_category(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     """Of the deposit insurance fund's two Direct Purchases of services in 2026, one names
     its category of special services; the other, insurance, names none."""
     direct_purchases.load(database, *direct_purchases.case_pages("special-services", "no-embs"))
     [(buyer_id,)] = rows(database, "select id from buyer")
 
-    buyer = signed_in.get(f"/api/buyers/{buyer_id}").json()
+    buyer = client.get(f"/api/buyers/{buyer_id}").json()
 
     assert buyer["direct_purchases_by_year"] == [
         {
@@ -262,7 +262,7 @@ def test_direct_purchases_of_special_services_are_also_summed_by_their_category(
 
 
 def test_the_top_suppliers_are_the_ten_with_the_most_spending(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     eleven_suppliers: list[dict[str, Any]] = [
         {
@@ -276,7 +276,7 @@ def test_the_top_suppliers_are_the_ten_with_the_most_spending(
     direct_purchases.load(database, direct_purchases.page(eleven_suppliers))
     [(buyer_id,)] = rows(database, "select id from buyer")
 
-    buyer = signed_in.get(f"/api/buyers/{buyer_id}?from=2026-01-01&to=2026-12-31").json()
+    buyer = client.get(f"/api/buyers/{buyer_id}?from=2026-01-01&to=2026-12-31").json()
 
     assert [top["supplier"]["id"] for top in buyer["top_suppliers"]] == [
         f"10000{number:02}" for number in range(11, 1, -1)
@@ -301,9 +301,9 @@ def hospital(database: Engine) -> str:
 
 
 def test_a_framework_agreement_is_counted_apart_and_what_was_bought_under_it_is_spending(
-    signed_in: TestClient, hospital: str
+    client: TestClient, hospital: str
 ) -> None:
-    buyer = signed_in.get(f"/api/buyers/{hospital}?from=2026-01-01&to=2026-12-31").json()
+    buyer = client.get(f"/api/buyers/{hospital}?from=2026-01-01&to=2026-12-31").json()
 
     assert buyer["spending"] == {
         "value_with_vat": 1017040.9,
@@ -335,9 +335,9 @@ def test_a_framework_agreement_is_counted_apart_and_what_was_bought_under_it_is_
 
 
 def test_a_contract_under_a_framework_agreement_counts_on_the_day_it_was_concluded(
-    signed_in: TestClient, hospital: str
+    client: TestClient, hospital: str
 ) -> None:
-    buyer = signed_in.get(f"/api/buyers/{hospital}?from=2026-11-17&to=2026-11-24").json()
+    buyer = client.get(f"/api/buyers/{hospital}?from=2026-11-17&to=2026-11-24").json()
 
     assert buyer["spending"]["call_offs"] == {"count": 1, "value_with_vat": 500910.0}
     assert buyer["spending"]["framework_agreements"] == NONE
@@ -353,12 +353,12 @@ def test_a_contract_under_a_framework_agreement_counts_on_the_day_it_was_conclud
     ],
 )
 def test_tenders_count_in_the_period_they_were_published_in(
-    database: Engine, signed_in: TestClient, first_day: str, last_day: str, tenders: list[int]
+    database: Engine, client: TestClient, first_day: str, last_day: str, tenders: list[int]
 ) -> None:
     load_recorded_notices(database)
     hospital = _buyer_of(database, "21617/2026")
 
-    buyer = signed_in.get(f"/api/buyers/{hospital}?from={first_day}&to={last_day}").json()
+    buyer = client.get(f"/api/buyers/{hospital}?from={first_day}&to={last_day}").json()
 
     assert [share["tenders"] for share in buyer["procedure_types"]] == tenders
 
@@ -372,19 +372,19 @@ def test_tenders_count_in_the_period_they_were_published_in(
     ],
 )
 def test_a_period_starts_a_year_before_it_ends_unless_chosen(
-    signed_in: TestClient, dental_clinic: str, query: str, period: dict[str, str]
+    client: TestClient, dental_clinic: str, query: str, period: dict[str, str]
 ) -> None:
-    assert signed_in.get(f"/api/buyers/{dental_clinic}?{query}").json()["period"] == period
+    assert client.get(f"/api/buyers/{dental_clinic}?{query}").json()["period"] == period
 
 
 def test_without_an_end_a_period_ends_today_in_skopje(
-    signed_in: TestClient, dental_clinic: str
+    client: TestClient, dental_clinic: str
 ) -> None:
     today = datetime.now(PORTAL_TIME_ZONE).date().isoformat()
 
-    period = signed_in.get(f"/api/buyers/{dental_clinic}").json()["period"]
+    period = client.get(f"/api/buyers/{dental_clinic}").json()["period"]
 
-    assert period == signed_in.get(f"/api/buyers/{dental_clinic}?to={today}").json()["period"]
+    assert period == client.get(f"/api/buyers/{dental_clinic}?to={today}").json()["period"]
     assert period["to"] == today
 
 
@@ -392,23 +392,19 @@ def test_without_an_end_a_period_ends_today_in_skopje(
     "query", ["from=2026-12-02&to=2026-12-01", "from=yesterday", "to=2026-13-01"]
 )
 def test_a_period_that_is_no_period_is_refused(
-    signed_in: TestClient, dental_clinic: str, query: str
+    client: TestClient, dental_clinic: str, query: str
 ) -> None:
-    assert signed_in.get(f"/api/buyers/{dental_clinic}?{query}").status_code == 422
+    assert client.get(f"/api/buyers/{dental_clinic}?{query}").status_code == 422
 
 
 @pytest.mark.parametrize("buyer_id", ["b-0000000000000000", "x-NOBODY", "%20"])
 def test_an_unknown_buyer_is_a_json_404(
-    signed_in: TestClient, dental_clinic: str, buyer_id: str
+    client: TestClient, dental_clinic: str, buyer_id: str
 ) -> None:
-    response = signed_in.get(f"/api/buyers/{buyer_id}")
+    response = client.get(f"/api/buyers/{buyer_id}")
 
     assert response.status_code == 404
     assert response.json() == {"detail": "buyer_not_found"}
-
-
-def test_without_a_session_a_buyer_is_refused(client: TestClient, dental_clinic: str) -> None:
-    assert client.get(f"/api/buyers/{dental_clinic}").status_code == 401
 
 
 def _buyer_of(database: Engine, notice_number: str) -> str:

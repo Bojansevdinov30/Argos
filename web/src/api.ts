@@ -22,16 +22,10 @@ export function useApi<T>(path: string): Loading<T> {
   return state
 }
 
-/** Fetch the path. Undefined when the request was abandoned or the visitor sent away. */
+/** Fetch the path. Undefined when the request was abandoned. */
 async function load<T>(path: string, signal: AbortSignal): Promise<Loading<T> | undefined> {
   try {
     const response = await fetch(path, { signal })
-    if (response.status === 401) {
-      // The session ended: back through the gate, then back here.
-      const here = window.location.pathname + window.location.search
-      window.location.assign(`/gate?next=${encodeURIComponent(here)}`)
-      return undefined
-    }
     if (response.status === 404) return { status: 'notFound' }
     if (!response.ok) return { status: 'failed' }
     return { status: 'loaded', data: (await response.json()) as T }

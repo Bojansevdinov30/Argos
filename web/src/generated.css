@@ -1,0 +1,11 @@
+/* The badge on every Risk Indicator and score that rests on generated demo data. */
+.badge--generated {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--banner-text);
+  border-radius: 0.25rem;
+  background: var(--banner);
+  color: var(--banner-text);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

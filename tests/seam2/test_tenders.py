@@ -64,9 +64,9 @@ def recorded_tenders(database: Engine) -> Engine:
 
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_tender_has_its_buyer_procedure_lots_portal_link_and_snapshot(
-    signed_in: TestClient,
+    client: TestClient,
 ) -> None:
-    response = signed_in.get(f"/api/tenders/{X_RAY_SUPPLIES}")
+    response = client.get(f"/api/tenders/{X_RAY_SUPPLIES}")
 
     assert response.status_code == 200
     tender = response.json()
@@ -119,8 +119,8 @@ def test_a_tender_has_its_buyer_procedure_lots_portal_link_and_snapshot(
 
 
 @pytest.mark.usefixtures("recorded_tenders")
-def test_a_published_estimate_is_in_denars_without_vat(signed_in: TestClient) -> None:
-    tender = signed_in.get(f"/api/tenders/{OFFICE_SUPPLIES}").json()
+def test_a_published_estimate_is_in_denars_without_vat(client: TestClient) -> None:
+    tender = client.get(f"/api/tenders/{OFFICE_SUPPLIES}").json()
 
     assert tender["estimated_value"] == 1_500_000
     assert tender["lots"] == [{"number": 1, "subject": "Канцелариски материјали"}]
@@ -128,22 +128,18 @@ def test_a_published_estimate_is_in_denars_without_vat(signed_in: TestClient) ->
 
 @pytest.mark.usefixtures("recorded_tenders")
 @pytest.mark.parametrize("tender_id", ["9b2d8e4a-0000-4000-8000-000000000000", "42", "21617-2026"])
-def test_an_unknown_tender_is_a_json_404(signed_in: TestClient, tender_id: str) -> None:
-    response = signed_in.get(f"/api/tenders/{tender_id}")
+def test_an_unknown_tender_is_a_json_404(client: TestClient, tender_id: str) -> None:
+    response = client.get(f"/api/tenders/{tender_id}")
 
     assert response.status_code == 404
     assert response.json() == {"detail": "tender_not_found"}
 
 
-def test_without_a_session_a_tender_is_refused(client: TestClient) -> None:
-    assert client.get(f"/api/tenders/{X_RAY_SUPPLIES}").status_code == 401
-
-
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_tender_without_contracts_has_no_bidders_awards_or_contracts_yet(
-    signed_in: TestClient,
+    client: TestClient,
 ) -> None:
-    tender = signed_in.get(f"/api/tenders/{COMPUTERS}").json()
+    tender = client.get(f"/api/tenders/{COMPUTERS}").json()
 
     assert (tender["bidders"], tender["awards"], tender["contracts"]) == ([], [], [])
     assert tender["bidders_exact_per_lot"] is None
@@ -151,11 +147,11 @@ def test_a_tender_without_contracts_has_no_bidders_awards_or_contracts_yet(
 
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_tender_has_its_bidders_awards_with_known_offers_and_contracts(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     contracts.load(database, relabelled(case("awarded-the-higher-of-two-offers"), "21618/2026"))
 
-    tender = signed_in.get(f"/api/tenders/{COMPUTERS}").json()
+    tender = client.get(f"/api/tenders/{COMPUTERS}").json()
 
     assert tender["bidders"] == [DIGIT_EXPRESS, DE_NI_KOMPANI]
     assert tender["bidders_exact_per_lot"] is True
@@ -197,7 +193,7 @@ def test_a_tender_has_its_bidders_awards_with_known_offers_and_contracts(
 
 
 @pytest.mark.usefixtures("recorded_tenders")
-def test_a_contract_has_its_annexes_oldest_first(database: Engine, signed_in: TestClient) -> None:
+def test_a_contract_has_its_annexes_oldest_first(database: Engine, client: TestClient) -> None:
     furniture = case("awarded-the-higher-of-two-offers")  # 12 months, to 1 November 2027
     contracts.load(database, relabelled(furniture, "21618/2026"))
     annexes.load(
@@ -206,7 +202,7 @@ def test_a_contract_has_its_annexes_oldest_first(database: Engine, signed_in: Te
         annexing(annexes.case("duration-with-dates"), furniture),
     )
 
-    [contract] = signed_in.get(f"/api/tenders/{COMPUTERS}").json()["contracts"]
+    [contract] = client.get(f"/api/tenders/{COMPUTERS}").json()["contracts"]
 
     first, second = contract["annexes"]
     assert (first["id"], first["duration"], first["duration_change"]) == (
@@ -232,7 +228,7 @@ def test_a_contract_has_its_annexes_oldest_first(database: Engine, signed_in: Te
 
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_contract_has_the_latest_report_of_how_far_it_was_realized_and_paid(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     furniture = relabelled(case("awarded-the-higher-of-two-offers"), "21618/2026")
     contracts.load(database, furniture)
@@ -242,7 +238,7 @@ def test_a_contract_has_the_latest_report_of_how_far_it_was_realized_and_paid(
         realizing(realized_contracts.case("realized-in-part"), furniture),  # 7 December
     )
 
-    [contract] = signed_in.get(f"/api/tenders/{COMPUTERS}").json()["contracts"]
+    [contract] = client.get(f"/api/tenders/{COMPUTERS}").json()["contracts"]
 
     published_at = contract["realization"].pop("published_at")
     assert contract["realization"] == {
@@ -257,14 +253,14 @@ def test_a_contract_has_the_latest_report_of_how_far_it_was_realized_and_paid(
 
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_cancelled_tender_has_its_cancellation_with_its_reason(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     laptops, _ = cancellations.recorded_rows()
     cancellations.load(
         database, cancellations.page([cancelling(laptops, RECORDING.notice("21618/2026"))])
     )
 
-    tender = signed_in.get(f"/api/tenders/{COMPUTERS}").json()
+    tender = client.get(f"/api/tenders/{COMPUTERS}").json()
 
     assert tender["cancelled"] == "whole"
     [cancellation] = tender["cancellations"]
@@ -283,7 +279,7 @@ def test_a_cancelled_tender_has_its_cancellation_with_its_reason(
 
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_contract_names_the_suppliers_group_members_and_subcontractors(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     contracts.load(
         database,
@@ -291,7 +287,7 @@ def test_a_contract_names_the_suppliers_group_members_and_subcontractors(
         relabelled(case("subcontractor"), "21619/2026"),
     )
 
-    tender = signed_in.get(f"/api/tenders/{GAS_PIPELINE_DESIGN}").json()
+    tender = client.get(f"/api/tenders/{GAS_PIPELINE_DESIGN}").json()
 
     members = {
         contract["supplier"]["id"]: (
@@ -310,11 +306,11 @@ def test_a_contract_names_the_suppliers_group_members_and_subcontractors(
 
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_divided_tenders_bidders_are_not_exact_per_lot(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     contracts.load(database, relabelled(case("several-lots"), "21617/2026"))
 
-    tender = signed_in.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
+    tender = client.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
 
     assert tender["bidders_exact_per_lot"] is False
     assert len(tender["bidders"]) == 7
@@ -323,10 +319,10 @@ def test_a_divided_tenders_bidders_are_not_exact_per_lot(
 
 
 @pytest.mark.usefixtures("recorded_tenders")
-def test_offers_that_are_unit_prices_are_flagged(database: Engine, signed_in: TestClient) -> None:
+def test_offers_that_are_unit_prices_are_flagged(database: Engine, client: TestClient) -> None:
     contracts.load(database, relabelled(case("unit-prices"), "21618/2026"))
 
-    [award] = signed_in.get(f"/api/tenders/{COMPUTERS}").json()["awards"]
+    [award] = client.get(f"/api/tenders/{COMPUTERS}").json()["awards"]
 
     assert (award["highest_offer"], award["offers_are_unit_prices"], award["offers"]) == (
         6.38,
@@ -337,12 +333,12 @@ def test_offers_that_are_unit_prices_are_flagged(database: Engine, signed_in: Te
 
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_tender_cancelled_in_some_lots_is_flagged_as_such(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     some_lots = cancelling(cancellations.case("some-lots"), RECORDING.notice("21617/2026"))
     cancellations.load(database, cancellations.page([some_lots]))
 
-    tender = signed_in.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
+    tender = client.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
 
     assert tender["cancelled"] == "some_lots"
     assert [c["cancels_some_lots"] for c in tender["cancellations"]] == [True]
@@ -350,7 +346,7 @@ def test_a_tender_cancelled_in_some_lots_is_flagged_as_such(
 
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_tender_cancelled_as_a_whole_and_in_some_lots_is_flagged_as_cancelled_whole(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     """Made-up: both rows pointed at one notice. The whole Tender is cancelled."""
     notice = RECORDING.notice("21617/2026")
@@ -362,7 +358,7 @@ def test_a_tender_cancelled_as_a_whole_and_in_some_lots_is_flagged_as_cancelled_
         ),
     )
 
-    tender = signed_in.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
+    tender = client.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
 
     assert tender["cancelled"] == "whole"
     assert len(tender["cancellations"]) == 2

@@ -17,11 +17,11 @@ CONTRACT_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-acpp/"
 
 
 def test_a_supplier_has_its_embs_aliases_details_and_awards(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     contracts.load(database, case("several-lots"), case("another-spelling"))
 
-    response = signed_in.get(f"/api/suppliers/{TOZ_MK}")
+    response = client.get(f"/api/suppliers/{TOZ_MK}")
 
     assert response.status_code == 200
     supplier = response.json()
@@ -62,11 +62,11 @@ def test_a_supplier_has_its_embs_aliases_details_and_awards(
 
 
 def test_a_supplier_of_several_lots_has_them_in_one_award(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     contracts.load(database, case("several-lots"))
 
-    [award] = signed_in.get("/api/suppliers/6115144").json()["awards"]
+    [award] = client.get("/api/suppliers/6115144").json()["awards"]
 
     assert award["lots"] == [
         {"number": 1, "subject": "Производи од хартија"},
@@ -76,32 +76,32 @@ def test_a_supplier_of_several_lots_has_them_in_one_award(
 
 
 def test_an_award_links_to_its_tender_once_argos_has_it(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     load_recorded_notices(database)
     contracts.load(database, relabelled(case("awarded-the-higher-of-two-offers"), "21618/2026"))
 
-    [award] = signed_in.get("/api/suppliers/6110428").json()["awards"]
+    [award] = client.get("/api/suppliers/6110428").json()["awards"]
 
     assert award["tender_id"] == COMPUTERS
 
 
-def test_a_bidder_that_won_nothing_has_no_awards(database: Engine, signed_in: TestClient) -> None:
+def test_a_bidder_that_won_nothing_has_no_awards(database: Engine, client: TestClient) -> None:
     contracts.load(database, case("awarded-the-higher-of-two-offers"))
 
-    bidder = signed_in.get("/api/suppliers/4736915").json()
+    bidder = client.get("/api/suppliers/4736915").json()
 
     assert bidder["awards"] == []
     assert bidder["aliases"] == []
 
 
 def test_a_sole_trader_and_a_foreign_supplier_are_flagged(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     contracts.load(database, case("sole-trader"), case("group-bid-with-a-foreign-bidder"))
 
-    sole_trader = signed_in.get("/api/suppliers/7075839").json()
-    foreign = signed_in.get("/api/suppliers/x-080739007").json()
+    sole_trader = client.get("/api/suppliers/7075839").json()
+    foreign = client.get("/api/suppliers/x-080739007").json()
 
     assert (sole_trader["is_sole_trader"], sole_trader["is_foreign"]) == (True, False)
     assert (foreign["embs"], foreign["is_foreign"], foreign["name"]) == (
@@ -113,15 +113,11 @@ def test_a_sole_trader_and_a_foreign_supplier_are_flagged(
 
 @pytest.mark.parametrize("supplier_id", ["0000000", "x-NOBODY", "%20"])
 def test_an_unknown_supplier_is_a_json_404(
-    database: Engine, signed_in: TestClient, supplier_id: str
+    database: Engine, client: TestClient, supplier_id: str
 ) -> None:
     contracts.load(database, case("sole-trader"))
 
-    response = signed_in.get(f"/api/suppliers/{supplier_id}")
+    response = client.get(f"/api/suppliers/{supplier_id}")
 
     assert response.status_code == 404
     assert response.json() == {"detail": "supplier_not_found"}
-
-
-def test_without_a_session_a_supplier_is_refused(client: TestClient) -> None:
-    assert client.get(f"/api/suppliers/{TOZ_MK}").status_code == 401

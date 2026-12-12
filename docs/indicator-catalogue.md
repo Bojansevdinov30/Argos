@@ -1,6 +1,6 @@
 # Risk Indicator catalogue
 
-Catalogue version: **1** (2026-12-12). It covers the first three Risk Indicators only. Issue #51 stays open until this document covers the whole catalogue (see [Later](#later)).
+Catalogue version: **2** (2026-12-12). It covers the first three Risk Indicators, and five generated signals that stand in for the data Argos lacks (see [Generated signals](#generated-signals)). Issue #51 stays open until this document covers the whole catalogue (see [Later](#later)).
 
 This document fixes, for every Risk Indicator Argos computes, its exact formula, parameters, weight, coverage rule, evidence and wording. The code catalogue (from #14 on) is built from this document and must match it: the same IDs, Scheme Families, levels, weights, parameter names and defaults, and template placeholders. To change any of them, change this document first and raise the catalogue version, then change the code. The methodology page is generated from the code.
 
@@ -94,7 +94,7 @@ The evidence-card payload of every result has these fields, plus the indicator's
 | Field | Meaning |
 |---|---|
 | `indicator_id` | The indicator's ID. |
-| `catalogue_version` | This document's version, `1`. It is also the weights version stored with each Risk Score. |
+| `catalogue_version` | This document's version, `2`. It is also the weights version stored with each Risk Score. |
 | `run_id` | The `pipeline_run.id` that computed the result. |
 | `level`, `subject_key` | The level ID and the [subject key](#subject-keys). |
 | `state` | `triggered`, `not_triggered` or `no_data`. |
@@ -408,6 +408,335 @@ Risk Indicator for review: from {window_start} to {window_end}, Supplier {suppli
 
 Placeholders: `{window_start}`, `{window_end}`, `{supplier_name}`, `{buyer_name}`, `{single_offer_tenders}` from the evidence fields, and `{min_tenders}` from the parameters. The Macedonian templates say "договорен орган" for Buyer, as the web catalogue does today. CONTEXT.md lists "contracting authority" under _Avoid_, so this needs a glossary decision.
 
+### Generated signals
+
+The five entries below read **generated demo data**, not data from e-nabavki. The organisers of the AJ HACK allow generated data where the real data isn't available or would take too long to fetch. Restrictive Specification, Collusion, Price Anomaly and most of Connected Supplier need tender documents, every offer, peer prices and ownership records that Argos doesn't have yet. These stand-ins let every Scheme Family be shown and scored until the real indicators of [Later](#later) replace them.
+
+- **Stored apart.** `pipeline/generated.py` writes them to `generated_signal` only, never to a table read from e-nabavki. `uv run python -m pipeline.generated` replaces them and recomputes every result and Risk Score; `--clear` removes them.
+- **Labelled.** Each name ends in "(generated)", each sentence says "on generated demo data", each evidence card has `generated` true, and the web app shows a badge on each such card and on the family scores they count for.
+- **Conditioned on the real data.** Each figure is drawn from a distribution that leans on the subject's real figures, so that about 5–10% of subjects are marked.
+- **Reproducible.** Each subject's figures come from its own random stream, seeded by the run's seed (default `20261212`), the signal and the subject key.
+- **The same rules.** Nothing is generated about a Supplier that may not receive a Risk Score (ADR-0001), and a Possible Link is between name keys only (ADR-0004).
+
+### generated_restrictive_requirements
+
+| Field | Value |
+|---|---|
+| ID | `generated_restrictive_requirements` |
+| Name (en) | Narrow technical requirements (generated) |
+| Name (mk) | Тесни технички барања (генерирано) |
+| Scheme Family | Restrictive Specification (`restrictive_specification`) |
+| Level | Lot (`lot`) |
+| Absolute or peer-relative | Absolute |
+| Weight in family | `1` |
+| Subject and key | A Lot of a Tender Argos has (`lot` row), keyed `{notice_number}:{lot_number}`. |
+| Value | `requirement_score`: a generated score from 0 to 100 for how far the Lot's technical requirements narrow the field of Bidders (brand names, unusual certificates, references only a few can give). |
+| Triggered when | `requirement_score` >= `min_requirement_score`. |
+| Applies to | Every Lot of a Tender Argos has. |
+| Data needed | `generated_signal` rows of this signal; `lot.tender_id`, `lot.number`, `lot.subject`; `tender.id`, `tender.notice_number`, `tender.portal_url`, `tender.snapshot_id`. To condition the draw: `tender.published_at`, `tender.bid_deadline`, `award.number_of_offers`. |
+| Rolls up to | Its Tender, as the share of the Tender's Lots with data that are triggered. Not to its Buyer or Supplier. |
+
+#### Formula
+
+1. Draw `requirement_score` = 50 + 15 × a standard normal draw, plus 10 when the real bid period (`tender.bid_deadline` − `tender.published_at`) is under 8 days, plus 8 when the Lot's real offer count is exactly 1. Round it and keep it between 0 and 100.
+2. Draw `brand_name_requirements` from a Poisson distribution with mean max(`requirement_score` − 40, 0) ÷ 15, and `unusual_certificates` with mean max(`requirement_score` − 50, 0) ÷ 20.
+3. **Triggered** when `requirement_score` >= `min_requirement_score`, else `not_triggered`.
+
+`source` is the Tender's notice page and its snapshot: it proves the Lot exists, not the generated figures.
+
+#### Parameters
+
+| Parameter | Default | Reason |
+|---|---|---|
+| `min_requirement_score` | `75` | Marks about 8% of Lots on the local copy of 2026-12-12: the believable share the generator aims for. |
+
+#### No data
+
+None: every generated signal has a value, so a result is `triggered` or `not_triggered`.
+
+| Reason | en | mk |
+|---|---|---|
+
+#### Evidence
+
+| Field | Meaning |
+|---|---|
+| `generated` | Always `true`: the result reads generated demo data. |
+| `seed`, `generator_version` | The seed and the generator's version that drew the figures. |
+| `notice_number`, `lot_number` | The Lot's Tender's `tender.notice_number`, and `lot.number`. |
+| `lot_subject`, `tender_id` | `lot.subject` and `tender.id`, read from e-nabavki. |
+| `requirement_score` | The value. Generated. |
+| `brand_name_requirements`, `unusual_certificates` | Generated counts that explain the score. |
+| `bid_days` | The real bid period in days, from the notice, or null. |
+| `offer_count` | The Lot's real number of offers from its Contract records, or null. |
+
+#### Wording
+
+```text
+Индикатор за ризик за преглед, врз генерирани демо податоци: техничките барања за дел {lot_number} („{lot_subject}“) од тендерот со број на оглас {notice_number} имаат оценка {requirement_score} од 100 за тоа колку го стеснуваат кругот на понудувачи. Argos ја означува оценката од {min_requirement_score} нагоре. Тоа е повод за преглед, а не заклучок.
+```
+
+```text
+Risk Indicator for review, on generated demo data: the technical requirements of Lot {lot_number} (“{lot_subject}”) of the Tender with notice number {notice_number} score {requirement_score} of 100 for how far they narrow the field of Bidders. Argos marks a score from {min_requirement_score} up. This is a prompt for review, not a conclusion.
+```
+
+Placeholders: `{lot_number}`, `{lot_subject}`, `{notice_number}`, `{requirement_score}` from the evidence fields, and `{min_requirement_score}` from the parameters.
+
+### generated_tight_offer_spread
+
+| Field | Value |
+|---|---|
+| ID | `generated_tight_offer_spread` |
+| Name (en) | Tight offer spread (generated) |
+| Name (mk) | Мала разлика меѓу понудите (генерирано) |
+| Scheme Family | Collusion (`collusion`) |
+| Level | Lot (`lot`) |
+| Absolute or peer-relative | Absolute |
+| Weight in family | `1` |
+| Subject and key | A Lot of a Tender Argos has (`lot` row), keyed `{notice_number}:{lot_number}`. |
+| Value | `offer_spread_percent`: the generated gap between the Lot's two lowest offers, in percent of the lowest. |
+| Triggered when | `offer_spread_percent` <= `max_spread_percent`. |
+| Applies to | Every Lot of a Tender Argos has whose real offer count is not exactly 1: 2 or more, or not known. |
+| Data needed | `generated_signal` rows of this signal; `lot.tender_id`, `lot.number`, `lot.subject`; `tender.id`, `tender.notice_number`, `tender.portal_url`, `tender.snapshot_id`. To condition the draw: `award.number_of_offers`. |
+| Rolls up to | Its Tender, as the share of the Tender's Lots with data that are triggered. Not to its Buyer or Supplier. |
+
+#### Formula
+
+1. `offer_count` is the Lot's real number of offers when its Contract records give one. Otherwise it is generated: 2 plus a Poisson draw with mean 1.5, and `offer_count_is_generated` is true.
+2. Draw `offer_spread_percent` from a log-normal distribution with median 6% and log-scale 1.1, divided by √(`offer_count` ÷ 2) so that more offers sit closer together. Round it to two decimals.
+3. **Triggered** when `offer_spread_percent` <= `max_spread_percent`, else `not_triggered`.
+
+`source` is the Tender's notice page and its snapshot: it proves the Lot exists, not the generated figures.
+
+#### Parameters
+
+| Parameter | Default | Reason |
+|---|---|---|
+| `max_spread_percent` | `1.0` | Offers within 1% of each other are unusually close for independent pricing. Marks about 8% of Lots on the local copy of 2026-12-12. |
+
+#### No data
+
+None: every generated signal has a value, so a result is `triggered` or `not_triggered`.
+
+| Reason | en | mk |
+|---|---|---|
+
+#### Evidence
+
+| Field | Meaning |
+|---|---|
+| `generated` | Always `true`: the result reads generated demo data. |
+| `seed`, `generator_version` | The seed and the generator's version that drew the figures. |
+| `notice_number`, `lot_number` | The Lot's Tender's `tender.notice_number`, and `lot.number`. |
+| `lot_subject`, `tender_id` | `lot.subject` and `tender.id`, read from e-nabavki. |
+| `offer_spread_percent` | The value. Generated. |
+| `offer_count` | The real number of offers, or a generated one. |
+| `offer_count_is_generated` | Whether `offer_count` is generated. |
+
+#### Wording
+
+```text
+Индикатор за ризик за преглед, врз генерирани демо податоци: за дел {lot_number} („{lot_subject}“) од тендерот со број на оглас {notice_number}, двете најниски од {offer_count} понуди се разликуваат само за {offer_spread_percent}%. Argos ја означува разликата до {max_spread_percent}%. Тоа е повод за преглед, а не заклучок.
+```
+
+```text
+Risk Indicator for review, on generated demo data: for Lot {lot_number} (“{lot_subject}”) of the Tender with notice number {notice_number}, the two lowest of {offer_count} offers differ by only {offer_spread_percent}%. Argos marks a difference of up to {max_spread_percent}%. This is a prompt for review, not a conclusion.
+```
+
+Placeholders: `{lot_number}`, `{lot_subject}`, `{notice_number}`, `{offer_count}`, `{offer_spread_percent}` from the evidence fields, and `{max_spread_percent}` from the parameters.
+
+### generated_bidders_stayed_away
+
+| Field | Value |
+|---|---|
+| ID | `generated_bidders_stayed_away` |
+| Name (en) | Regular Bidders stayed away (generated) |
+| Name (mk) | Редовните понудувачи изостанаа (генерирано) |
+| Scheme Family | Collusion (`collusion`) |
+| Level | Lot (`lot`) |
+| Absolute or peer-relative | Absolute |
+| Weight in family | `1` |
+| Subject and key | A Lot of a Tender Argos has (`lot` row), keyed `{notice_number}:{lot_number}`. |
+| Value | `regular_bidders_absent`: the generated number of Suppliers that regularly bid in the Lot's market (its CPV division) and did not bid for it. |
+| Triggered when | `regular_bidders_absent` >= `min_absent_bidders`. |
+| Applies to | Every Lot of a Tender Argos has whose real offer count is exactly 1. |
+| Data needed | `generated_signal` rows of this signal; `lot.tender_id`, `lot.number`, `lot.subject`; `tender.id`, `tender.notice_number`, `tender.portal_url`, `tender.snapshot_id`. To condition the draw: `award.number_of_offers`, `tender.cpv_codes`. |
+| Rolls up to | Its Tender, as the share of the Tender's Lots with data that are triggered. Not to its Buyer or Supplier. |
+
+#### Formula
+
+1. Draw `regular_bidders_absent` from a Poisson distribution with mean 1, and `regular_bidders` as that plus a Poisson draw with mean 2.
+2. **Triggered** when `regular_bidders_absent` >= `min_absent_bidders`, else `not_triggered`.
+
+`source` is the Tender's notice page and its snapshot: it proves the Lot exists, not the generated figures.
+
+#### Parameters
+
+| Parameter | Default | Reason |
+|---|---|---|
+| `min_absent_bidders` | `3` | One or two absent Bidders is ordinary; three that all stay away from a single-offer Lot hints at bid suppression. Marks about 8% of the single-offer Lots on the local copy of 2026-12-12. |
+
+#### No data
+
+None: every generated signal has a value, so a result is `triggered` or `not_triggered`.
+
+| Reason | en | mk |
+|---|---|---|
+
+#### Evidence
+
+| Field | Meaning |
+|---|---|
+| `generated` | Always `true`: the result reads generated demo data. |
+| `seed`, `generator_version` | The seed and the generator's version that drew the figures. |
+| `notice_number`, `lot_number` | The Lot's Tender's `tender.notice_number`, and `lot.number`. |
+| `lot_subject`, `tender_id` | `lot.subject` and `tender.id`, read from e-nabavki. |
+| `regular_bidders`, `regular_bidders_absent` | Generated counts. `regular_bidders_absent` is the value. |
+| `cpv_division` | The first two digits of the Tender's main CPV code, read from e-nabavki. |
+
+#### Wording
+
+```text
+Индикатор за ризик за преглед, врз генерирани демо податоци: за дел {lot_number} („{lot_subject}“) од тендерот со број на оглас {notice_number} е поднесена само една понуда, а {regular_bidders_absent} од {regular_bidders} понудувачи што редовно нудат на овој пазар не понудија. Argos го означува ова од {min_absent_bidders} понудувачи нагоре. Тоа е повод за преглед, а не заклучок.
+```
+
+```text
+Risk Indicator for review, on generated demo data: Lot {lot_number} (“{lot_subject}”) of the Tender with notice number {notice_number} received one offer, and {regular_bidders_absent} of {regular_bidders} Bidders that regularly bid in this market did not bid. Argos marks this from {min_absent_bidders} Bidders up. This is a prompt for review, not a conclusion.
+```
+
+Placeholders: `{lot_number}`, `{lot_subject}`, `{notice_number}`, `{regular_bidders_absent}`, `{regular_bidders}` from the evidence fields, and `{min_absent_bidders}` from the parameters.
+
+### generated_price_deviation
+
+| Field | Value |
+|---|---|
+| ID | `generated_price_deviation` |
+| Name (en) | Price far above peers (generated) |
+| Name (mk) | Цена многу над споредливите (генерирано) |
+| Scheme Family | Price Anomaly (`price_anomaly`) |
+| Level | Lot (`lot`) |
+| Absolute or peer-relative | Peer-relative, against a generated peer group of the same CPV division. |
+| Weight in family | `1` |
+| Subject and key | A Lot of a Tender Argos has (`lot` row), keyed `{notice_number}:{lot_number}`. |
+| Value | `deviation_percent`: how far the Lot's price is above a generated median of comparable purchases, in percent. |
+| Triggered when | `deviation_percent` >= `min_deviation_percent`. |
+| Applies to | Every Lot of a Tender Argos has. |
+| Data needed | `generated_signal` rows of this signal; `lot.tender_id`, `lot.number`, `lot.subject`; `tender.id`, `tender.notice_number`, `tender.portal_url`, `tender.snapshot_id`. To condition the draw: `award.lowest_offer`, `award.number_of_offers`, `tender.estimated_value`, `tender.cpv_codes`. |
+| Rolls up to | Its Tender, as the share of the Tender's Lots with data that are triggered. Not to its Buyer or Supplier. |
+
+#### Formula
+
+1. `price` is the Lot's real lowest offer from its Contract records when known (`price_basis` `lowest_offer`), else the Tender's estimated value divided by its number of Lots (`estimate`), else null.
+2. Draw a ratio from a log-normal distribution with median 1 (1.05 when the real offer count is exactly 1) and log-scale 0.28. `deviation_percent` = (ratio − 1) × 100, rounded to two decimals, and `peer_median_price` = `price` ÷ ratio.
+3. Draw `peer_count` as 8 plus a Poisson draw with mean 20.
+4. **Triggered** when `deviation_percent` >= `min_deviation_percent`, else `not_triggered`.
+
+`source` is the Tender's notice page and its snapshot: it proves the Lot exists, not the generated figures.
+
+#### Parameters
+
+| Parameter | Default | Reason |
+|---|---|---|
+| `min_deviation_percent` | `50.0` | Half again above the peer median is far outside ordinary price spread. Marks about 8% of Lots on the local copy of 2026-12-12. |
+
+#### No data
+
+None: every generated signal has a value, so a result is `triggered` or `not_triggered`.
+
+| Reason | en | mk |
+|---|---|---|
+
+#### Evidence
+
+| Field | Meaning |
+|---|---|
+| `generated` | Always `true`: the result reads generated demo data. |
+| `seed`, `generator_version` | The seed and the generator's version that drew the figures. |
+| `notice_number`, `lot_number` | The Lot's Tender's `tender.notice_number`, and `lot.number`. |
+| `lot_subject`, `tender_id` | `lot.subject` and `tender.id`, read from e-nabavki. |
+| `deviation_percent` | The value. Generated. |
+| `price`, `price_basis` | The real price the deviation is applied to, and where it comes from, or null. |
+| `peer_median_price`, `peer_count` | The generated peer group. |
+| `cpv_division` | The first two digits of the Tender's main CPV code, read from e-nabavki. |
+
+#### Wording
+
+```text
+Индикатор за ризик за преглед, врз генерирани демо податоци: цената на дел {lot_number} („{lot_subject}“) од тендерот со број на оглас {notice_number} е за {deviation_percent}% над медијаната на {peer_count} споредливи набавки. Argos ја означува разликата од {min_deviation_percent}% нагоре. Тоа е повод за преглед, а не заклучок.
+```
+
+```text
+Risk Indicator for review, on generated demo data: the price of Lot {lot_number} (“{lot_subject}”) of the Tender with notice number {notice_number} is {deviation_percent}% above the median of {peer_count} comparable purchases. Argos marks a difference from {min_deviation_percent}% up. This is a prompt for review, not a conclusion.
+```
+
+Placeholders: `{lot_number}`, `{lot_subject}`, `{notice_number}`, `{deviation_percent}`, `{peer_count}` from the evidence fields, and `{min_deviation_percent}` from the parameters.
+
+### generated_possible_link
+
+| Field | Value |
+|---|---|
+| ID | `generated_possible_link` |
+| Name (en) | Possible Link between Buyer and Supplier (generated) |
+| Name (mk) | Можна врска меѓу договорниот орган и добавувачот (генерирано) |
+| Scheme Family | Connected Supplier (`connected_supplier`) |
+| Level | Contract (`contract`) |
+| Absolute or peer-relative | Absolute |
+| Weight in family | `1` |
+| Subject and key | A Contract Argos has (`contract` row), keyed by `contract.id`, whose pair has a generated signal. |
+| Value | `name_key_match`: 1 when a generated name key on the Buyer's side (a Contact Person or Signer) matches one on the Supplier's side (an owner or manager), else 0. The signal belongs to the Buyer–Supplier pair, so every Contract of the pair has the same value. |
+| Triggered when | the value is 1. |
+| Applies to | Contracts whose Supplier [may receive a Risk Score](#suppliers-that-may-receive-a-risk-score). |
+| Data needed | `generated_signal` rows of this signal, keyed `{buyer_id}:{supplier_id}`; `contract.id`, `contract.buyer_id`, `contract.supplier_id`, `contract.notice_number`, `contract.contract_number`, `contract.subject`, `contract.tender_id`, `contract.portal_url`, `contract.snapshot_id`; `buyer.name`; `supplier.name`, `supplier.is_sole_trader`. To condition the draw: each Supplier's number of Buyers and each pair's number of Contracts. |
+| Rolls up to | Its Tender (`contract.tender_id`, or the Tender with its notice number), as the share of the Tender's Contracts with data that are triggered; and its Buyer and its Supplier, 1 if any of their Contracts with data is triggered, else 0. |
+
+#### Formula
+
+1. For each Buyer–Supplier pair whose Supplier may receive a Risk Score, draw a match with chance 2%, plus 3% when the Supplier has no other Buyer, plus 0.6% per Contract of the pair up to 5.
+2. A match gets a generated `name_key` (`nk-` and 8 hex digits), a `buyer_side_role` (`contact_person` or `signer`) and a `supplier_side_role` (`owner` or `manager`). Name keys only, never names (ADR-0004), and only ever a Possible Link.
+3. Every Contract of the pair gets a result: **triggered** when the pair has a match, else `not_triggered`.
+
+`source` is the Contract's page and its snapshot: it proves the Contract exists, not the generated match.
+
+#### Parameters
+
+None.
+
+| Parameter | Default | Reason |
+|---|---|---|
+
+#### No data
+
+None: every generated signal has a value, so a result is `triggered` or `not_triggered`.
+
+| Reason | en | mk |
+|---|---|---|
+
+#### Evidence
+
+| Field | Meaning |
+|---|---|
+| `generated` | Always `true`: the result reads generated demo data. |
+| `seed`, `generator_version` | The seed and the generator's version that drew the figures. |
+| `contract_id`, `contract_label` | `contract.id`; `contract.contract_number`, or else `contract.subject` in quotation marks. |
+| `notice_number` | `contract.notice_number`. |
+| `buyer_id`, `buyer_name` | `buyer.id`, `buyer.name`. |
+| `supplier_id`, `supplier_name` | `supplier.id`, `supplier.name`. The Supplier may receive a Risk Score, so it can be named. |
+| `name_key_match` | Whether the pair has a generated match. |
+| `buyer_side_role`, `supplier_side_role`, `name_key` | The generated match, or null. |
+| `pair_contracts` | The pair's real number of Contracts. |
+
+#### Wording
+
+```text
+Индикатор за ризик за преглед, врз генерирани демо податоци: клуч на име од страната на договорниот орган {buyer_name} се совпаѓа со клуч на име од страната на добавувачот {supplier_name}, кој го склучи договорот {contract_label} од тендерот со број на оглас {notice_number}. Тоа е само можна врска и повод за преглед на овој пар договорен орган–добавувач, а не заклучок.
+```
+
+```text
+Risk Indicator for review, on generated demo data: a name key on the side of Buyer {buyer_name} matches a name key on the side of Supplier {supplier_name}, which signed Contract {contract_label} of the Tender with notice number {notice_number}. This is only a Possible Link, and a prompt to review this Buyer–Supplier pair, not a conclusion.
+```
+
+Placeholders: `{buyer_name}`, `{supplier_name}`, `{contract_label}`, `{notice_number}` from the evidence fields.
+
 ## Scoring
 
 This section is #14's scorer for absolute indicators, and every indicator in this version is absolute. The spec builds family scores from the indicators' peer percentiles and lets absolute indicators contribute fixed weights. Peer percentiles, and how they enter the formula, come with #15.
@@ -421,6 +750,8 @@ Risk Scores are given to Tenders, Buyers and Suppliers only (#1, "Unit of analys
 | `single_offer` | Lot | its Tender (see the entry's "Its Tender") | triggered Lots ÷ Lots with data | the Tender has at least one Lot that `single_offer` applies to (its Formula step 2). Each Lot result counts only where the indicator applies to that Lot. |
 | `large_annex_increase` | Contract | its Tender: `contract.tender_id` | triggered Contracts ÷ Contracts with data | always |
 | `repeated_single_bidder` | pair | its Buyer, and its Supplier | 1 if any pair with data is triggered, else 0 | Buyer: always. Supplier: when it may receive a Risk Score |
+| `generated_restrictive_requirements`, `generated_tight_offer_spread`, `generated_bidders_stayed_away`, `generated_price_deviation` | Lot | its Tender | triggered Lots ÷ Lots with data | the Tender has at least one result of it |
+| `generated_possible_link` | Contract | its Tender; its Buyer, and its Supplier | Tender: triggered Contracts ÷ Contracts with data. Buyer and Supplier: 1 if any is triggered, else 0 | it has at least one result there |
 
 - **Results without a Tender.** A Contract result whose Contract links to no Tender keeps its result, and so does a Lot result whose Lot has no Tender. Neither counts for any Risk Score until a later run links the Contract to a Tender.
 - **No direct roll-up to Buyers or Suppliers.** Lot and Contract results count only for their Tender. A Buyer or Supplier gets a Procedural Abuse score only once a Buyer- or Supplier-level Procedural Abuse indicator exists, such as a peer-relative single-offer rate.
@@ -465,15 +796,15 @@ A family with no data is left out of the composite's mean, not counted as 0. It 
 
 In this version:
 
-- a Tender can only have a Procedural Abuse score;
-- a Buyer or a Supplier can only have a Connected Supplier score;
-- so every composite equals its one family score, with a composite coverage of at most 0.2.
+- a Tender can have a score in all five families, four of them from [generated signals](#generated-signals);
+- a Buyer or a Supplier can only have a Connected Supplier score, from `repeated_single_bidder` and `generated_possible_link`;
+- every score that a generated signal counts for is labelled as resting on generated demo data.
 
 Show the family scores and the coverage next to the composite, never the composite alone.
 
 Until the 24-month window of `repeated_single_bidder` is fetched completely, a Buyer or Supplier has a Connected Supplier score only when one of its pairs is triggered, and that score is 100. Every other Buyer and Supplier shows "no data".
 
-Each `risk_score` row stores its subject, the family or `composite`, the score (null for no data), the coverage, the weights version (`catalogue_version`, `1`) and the run ID.
+Each `risk_score` row stores its subject, the family or `composite`, the score (null for no data), the coverage, the weights version (`catalogue_version`, `2`) and the run ID.
 
 ## Data-quality checks (never scored)
 

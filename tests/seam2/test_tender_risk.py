@@ -57,29 +57,29 @@ def card(tender: dict[str, Any], subject_key: str) -> dict[str, Any]:
 
 
 def test_a_tender_without_data_shows_every_family_and_the_composite_as_no_data(
-    recorded_tenders: Engine, signed_in: TestClient
+    recorded_tenders: Engine, client: TestClient
 ) -> None:
-    tender = signed_in.get(f"/api/tenders/{COMPUTERS}").json()
+    tender = client.get(f"/api/tenders/{COMPUTERS}").json()
 
     [(run_id,)] = rows(recorded_tenders, "select max(id) from pipeline_run")
     assert list(families(tender)) == FAMILIES
     assert tender["risk_scores"] == {
         "families": [NO_FAMILY_DATA] * 5,
         "composite": NO_FAMILY_DATA,
-        "weights_version": 1,
+        "weights_version": 2,
         "run_id": run_id,
     }
 
 
 def test_a_tender_has_its_family_scores_and_the_composite_with_their_coverage(
-    recorded_tenders: Engine, signed_in: TestClient
+    recorded_tenders: Engine, client: TestClient
 ) -> None:
     load_contracts(
         recorded_tenders,
         *(relabelled(record, "21617/2026") for record in contracts.recorded_contracts()),
     )
 
-    tender = signed_in.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
+    tender = client.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
 
     # Lots 1-3 with one offer each, Lots 4 and 5 without a Contract record. Its two
     # Contracts have no data for large_annex_increase (no Annexes fetched): coverage 0.
@@ -108,7 +108,7 @@ def test_a_tender_has_its_family_scores_and_the_composite_with_their_coverage(
 
 
 def test_a_triggered_result_has_a_complete_evidence_card(
-    recorded_tenders: Engine, signed_in: TestClient
+    recorded_tenders: Engine, client: TestClient
 ) -> None:
     relabelled_record = relabelled(case("sole-trader"), "21618/2026")
     load_contracts(recorded_tenders, relabelled_record)
@@ -124,14 +124,14 @@ def test_a_triggered_result_has_a_complete_evidence_card(
         "content_hash": hashlib.sha256(relabelled_record.content).hexdigest(),
     }
 
-    found = card(signed_in.get(f"/api/tenders/{COMPUTERS}").json(), "21618/2026:1")
+    found = card(client.get(f"/api/tenders/{COMPUTERS}").json(), "21618/2026:1")
 
     published_at = found["contracts"][0].pop("published_at")
     assert found == {
         "indicator_id": "single_offer",
         "indicator_name": {"mk": "Само една понуда", "en": "Single offer", "sq": None},
         "family": "procedural_abuse",
-        "catalogue_version": 1,
+        "catalogue_version": 2,
         "run_id": run_id,
         "level": "lot",
         "subject_key": "21618/2026:1",
@@ -174,9 +174,9 @@ def test_a_triggered_result_has_a_complete_evidence_card(
 
 
 def test_a_result_without_data_says_why_and_points_at_the_tenders_page(
-    recorded_tenders: Engine, signed_in: TestClient
+    recorded_tenders: Engine, client: TestClient
 ) -> None:
-    found = card(signed_in.get(f"/api/tenders/{COMPUTERS}").json(), "21618/2026:1")
+    found = card(client.get(f"/api/tenders/{COMPUTERS}").json(), "21618/2026:1")
 
     assert (found["state"], found["coverage"], found["no_data_reason"], found["value"]) == (
         "no_data",
@@ -203,13 +203,13 @@ def test_a_result_without_data_says_why_and_points_at_the_tenders_page(
 
 
 def test_a_result_that_is_not_triggered_says_so_without_a_verdict(
-    recorded_tenders: Engine, signed_in: TestClient
+    recorded_tenders: Engine, client: TestClient
 ) -> None:
     load_contracts(
         recorded_tenders, relabelled(case("awarded-the-higher-of-two-offers"), "21618/2026")
     )
 
-    found = card(signed_in.get(f"/api/tenders/{COMPUTERS}").json(), "21618/2026:1")
+    found = card(client.get(f"/api/tenders/{COMPUTERS}").json(), "21618/2026:1")
 
     assert (found["state"], found["coverage"], found["value"]) == ("not_triggered", "data", 2.0)
     assert found["sentence"] == {
@@ -221,7 +221,7 @@ def test_a_result_that_is_not_triggered_says_so_without_a_verdict(
 
 
 def test_a_tender_with_indicator_results_uses_no_verdict_word(
-    recorded_tenders: Engine, signed_in: TestClient
+    recorded_tenders: Engine, client: TestClient
 ) -> None:
     load_contracts(
         recorded_tenders,
@@ -230,6 +230,6 @@ def test_a_tender_with_indicator_results_uses_no_verdict_word(
     )
 
     for tender_id in (COMPUTERS, X_RAY_SUPPLIES):
-        response = signed_in.get(f"/api/tenders/{tender_id}")
+        response = client.get(f"/api/tenders/{tender_id}")
         assert response.json()["indicator_results"]
         assert verdict_words(response.text) == []

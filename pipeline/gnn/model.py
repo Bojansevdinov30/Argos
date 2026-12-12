@@ -1,10 +1,12 @@
-"""The GNN: an edge-aware heterogeneous graph attention encoder and a pair decoder.
+"""The GNN: an edge-aware heterogeneous graph transformer encoder and a pair decoder.
 
 GraphSAGE ignores edge features, so an Award of one small Contract and a relationship of
-forty would weigh the same. Each relation here gets its own GATv2 convolution that reads
-that relation's edge features (`edge_dim`) into its attention, so the encoder learns how
-much a co-bid, a joint Offer or a large Award should count. A self-transform and a
-residual keep each node's own features, which matters for Suppliers with one Contract.
+forty would weigh the same. Each relation here gets its own graph transformer convolution
+(TransformerConv with `edge_dim`), which adds the relation's projected edge features both
+to the attention keys and to the messages themselves, so the encoder learns how much a
+co-bid, a joint Offer or a large Award should count and what it says. A self-transform
+and a residual keep each node's own features, which matters for Suppliers with one
+Contract.
 
 The decoder scores a Buyer-Supplier pair from both embeddings and the pair's own features
 (graph.PAIR_FEATURES: same city, Direct Purchases, lost bids, market overlap, co-bidders
@@ -15,7 +17,7 @@ from typing import cast
 
 import torch
 from torch import Tensor, nn
-from torch_geometric.nn import GATv2Conv, HeteroConv
+from torch_geometric.nn import HeteroConv, TransformerConv
 
 from pipeline.gnn.graph import BUYER, EDGE_DIMS, PAIR_FEATURES, SUPPLIER, EdgeType
 
@@ -36,13 +38,13 @@ class Encoder(nn.Module):
         self.convs = nn.ModuleList(
             HeteroConv(
                 {
-                    t: GATv2Conv(
+                    t: TransformerConv(
                         (hidden, hidden),
                         hidden,
                         heads=heads,
                         concat=False,
                         edge_dim=EDGE_DIMS[t],
-                        add_self_loops=False,
+                        root_weight=False,
                         dropout=dropout,
                     )
                     for t in edge_types

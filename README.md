@@ -2,7 +2,7 @@
 
 Argos ranks public procurement in North Macedonia for review. It computes Risk Indicators and Risk Scores from the e-nabavki portal's data, with evidence for each. It reports risk, never corruption. [CONTEXT.md](CONTEXT.md) has the vocabulary and [docs/adr/](docs/adr/) the decisions every change must respect.
 
-The first demo runs behind one shared access code and is hidden from search engines.
+The first demo is open to every visitor, with no sign-in, and is hidden from search engines.
 
 ## Repository layout
 
@@ -10,7 +10,7 @@ The first demo runs behind one shared access code and is hidden from search engi
 |---|---|
 | `scraper/` | Fetches raw responses from e-nabavki and the other public sources into the snapshot log. |
 | `pipeline/` | Turns snapshots into core tables, Risk Indicators and Risk Scores, the ML included. |
-| `api/` | The FastAPI web service: the JSON API under `/api`, the access gate, and the built web app. |
+| `api/` | The FastAPI web service: the JSON API under `/api` and the built web app. |
 | `web/` | The React (Vite) app. Its UI text lives in `web/src/locales/`. |
 | `db/` | The shared Postgres schema (`db/schema.py`) and its Alembic migrations (`db/migrations/`). |
 | `tests/` | Seam 1 (pipeline → database), Seam 2 (API → JSON), browser smoke tests and the guards. |
@@ -39,11 +39,7 @@ cp .env.example .env                 # then fill it in
 | Variable | What it is |
 |---|---|
 | `DATABASE_URL` | The app's database, e.g. `postgresql://postgres:<password>@localhost:5432/argos`. Create it once with `createdb argos`. |
-| `ARGOS_ACCESS_CODE` | The code visitors type at the gate. Share it outside git. |
-| `ARGOS_SESSION_SECRET` | Signs the session cookies: at least 32 random characters, e.g. from `uv run python -c "import secrets; print(secrets.token_urlsafe(32))"`. |
 | `TEST_DATABASE_URL` | Optional. The Postgres server the tests create their throwaway databases on. It defaults to `DATABASE_URL`'s server. |
-
-Changing the access code or the session secret ends every session.
 
 ## Run the app
 
@@ -53,9 +49,9 @@ npm run build --prefix web       # build the web app into web/dist
 uv run uvicorn --factory api.app:create_app --reload
 ```
 
-Open <http://localhost:8000>. The gate asks for the access code, then shows the home page: the Tenders, Buyers and Suppliers with the highest Risk Scores. Once you're past the gate, the API's interactive docs are at <http://localhost:8000/api/docs>. Run the pipeline once with `uv run python -m pipeline`.
+Open <http://localhost:8000> for the home page: the Tenders, Buyers and Suppliers with the highest Risk Scores. The API's interactive docs are at <http://localhost:8000/api/docs>. Run the pipeline once with `uv run python -m pipeline`.
 
-To work on the UI with hot reload, keep uvicorn running, also run `npm run dev --prefix web`, and open <http://localhost:5173/gate>. The Vite dev server passes `/api` requests on to uvicorn. It doesn't guard pages the way the real service does, so check the gate itself on port 8000.
+To work on the UI with hot reload, keep uvicorn running, also run `npm run dev --prefix web`, and open <http://localhost:5173>. The Vite dev server passes `/api` requests on to uvicorn.
 
 ## Fetch data from e-nabavki
 
@@ -107,8 +103,8 @@ uv run pytest tests/seam2          # one area
 The full run needs the local Postgres, the built web app (`npm run build --prefix web`) and Chromium. Each run creates a throwaway database named `argos_test_…` on the Postgres server, migrates it, and drops it at the end. Runs never share state or leave databases behind. Tests never mock the database and never hit live websites.
 
 - **Seam 1, the pipeline** (`tests/seam1/`, `tests/test_migrations.py`): run the pipeline, then check the database state it leaves. The migrations must build an empty database and take it down again, match `db/schema.py`, and enable row level security on every table.
-- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header, the meta endpoints, the Tender, Supplier and Buyer details with their Risk Scores and evidence cards, search, and the ranked lists (`/api/rankings/tenders`, `buyers` and `suppliers`): their order and its tie-breaks, the family sort, paging, and the Risk Indicator counts that explain each score.
-- **Browser smoke tests** (`tests/browser/`): Chromium against the built app. Every test runs at phone and desktop size. The screen it ends on must pass an axe accessibility check (no serious violations) and fit the screen without sideways scrolling. They cover the gate, the language switcher, the home page's ranked lists (switching lists, paging, sorting by a Scheme Family), search, and the Tender, Supplier and Buyer pages with their evidence cards.
+- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the pages, the noindex header, the meta endpoints, the Tender, Supplier and Buyer details with their Risk Scores and evidence cards, search, and the ranked lists (`/api/rankings/tenders`, `buyers` and `suppliers`): their order and its tie-breaks, the family sort, paging, and the Risk Indicator counts that explain each score.
+- **Browser smoke tests** (`tests/browser/`): Chromium against the built app. Every test runs at phone and desktop size. The screen it ends on must pass an axe accessibility check (no serious violations) and fit the screen without sideways scrolling. They cover the language switcher, the home page's ranked lists (switching lists, paging, sorting by a Scheme Family), search, and the Tender, Supplier and Buyer pages with their evidence cards.
 - **The portal client** (`tests/test_portal_client.py`, `tests/test_page_lengths.py`): the rate ceiling, the adaptive rate, the stop rules and the archive years, against a fake portal on a virtual clock.
 - **The backfill** (`tests/seam1/test_backfill*.py`): newest-first order, resuming, progress, the time limit and the database budget, against a fake portal on a virtual clock.
 - **The recordings** (`tests/test_recordings.py`): one for every record kind, made by the very requests Argos sends, with no personal data left in them.
@@ -127,12 +123,12 @@ npm run lint --prefix web && npm run build --prefix web
 
 All UI text lives in the message catalogues in `web/src/locales/`: `mk.json` (Macedonian), `en.json` (English) and `sq.json` (Albanian). Macedonian is the default language, and the other catalogues translate it.
 
-1. Add the Macedonian text to `mk.json`, under a key named for its screen and its job, e.g. `"gate": { "codeLabel": "Код за пристап" }`.
+1. Add the Macedonian text to `mk.json`, under a key named for its screen and its job, e.g. `"search": { "label": "Пребарај" }`.
 2. Use it in a component through `t`:
 
    ```tsx
    const { t } = useTranslation()
-   return <label htmlFor="access-code">{t('gate.codeLabel')}</label>
+   return <label htmlFor="search">{t('search.label')}</label>
    ```
 
    Keys are type-checked against `mk.json`, so a typo fails the build. Text written straight into JSX, or into `alt`, `title`, `placeholder` or `aria-label`, fails the lint.
@@ -158,7 +154,7 @@ Deployment to Render and Supabase is #3. On Render, Argos is a Python web servic
 | --- | --- |
 | Build command | `uv sync --locked --no-dev && npm ci --prefix web && npm run build --prefix web` |
 | Start command | `.venv/bin/alembic upgrade head && .venv/bin/uvicorn --factory api.app:create_app --host 0.0.0.0 --port $PORT` |
-| Health check path | `/gate` |
+| Health check path | `/` |
 
 Render installs uv by itself, because the repo has `uv.lock`. It takes the Python version from `.python-version` and the Node version from `.node-version`. The start command runs the virtual environment's programs directly, because `uv run` would install the dev dependencies on every start.
 
@@ -167,5 +163,4 @@ Set these environment variables on the service:
 | Variable | Value |
 | --- | --- |
 | `DATABASE_URL` | The Session pooler connection string from Supabase's Connect dialog. Supabase's direct connection is IPv6 only, unless you pay for its IPv4 add-on. The transaction pooler works too, because Argos never prepares statements. |
-| `ARGOS_ACCESS_CODE`, `ARGOS_SESSION_SECRET` | New values for production. Don't reuse your local ones. |
-| `FORWARDED_ALLOW_IPS` | `*`. Render's proxy terminates TLS, and this setting lets uvicorn see that the request came over HTTPS. Then the session cookie is marked `Secure`. |
+| `FORWARDED_ALLOW_IPS` | `*`. Render's proxy terminates TLS, and this setting lets uvicorn see that the request came over HTTPS. |

@@ -3,7 +3,7 @@ import { LANGUAGES, nameOf } from './i18n.ts'
 
 /**
  * The demo banner (ADR-0001), the app's name, the search box and the language switcher, on
- * every screen. The gate has no search box: nothing can be searched before it.
+ * every screen.
  */
 export function Header({ searchQuery }: { searchQuery?: string }) {
   const { t, i18n } = useTranslation()
@@ -13,6 +13,10 @@ export function Header({ searchQuery }: { searchQuery?: string }) {
       <p className="header__banner">{t('banner.demo')}</p>
       <div className="header__bar">
         <span className="header__brand">{t('app.name')}</span>
+        <nav className="header__nav" aria-label={t('nav.label')}>
+          <a href="/">{t('nav.lists')}</a>
+          <a href="/model">{t('nav.model')}</a>
+        </nav>
         {searchQuery !== undefined && (
           <search className="header__search">
             <form action="/search" method="get">

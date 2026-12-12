@@ -23,10 +23,10 @@ from datetime import date
 from decimal import Decimal
 from typing import Any, Literal, get_args
 
-from pipeline import large_annex_increase, repeated_single_bidder, single_offer
+from pipeline import generated, large_annex_increase, repeated_single_bidder, single_offer
 from pipeline.parties import EMBS_PATTERN
 
-CATALOGUE_VERSION = 1  # The written catalogue's version, and the weights version of Risk Scores
+CATALOGUE_VERSION = 2  # The written catalogue's version, and the weights version of Risk Scores
 
 SchemeFamily = Literal[
     "restrictive_specification",
@@ -144,6 +144,9 @@ class Indicator:
     order_by: tuple[str, ...]
     # The evidence fields that hold a day (an ISO date), which a sentence shows as a day.
     days: tuple[str, ...] = ()
+    # Reads generated demo data (`pipeline.generated`), not data from e-nabavki: the app
+    # labels each of its results and the scores they count for.
+    is_generated: bool = False
 
     def reason(self, code: str) -> NoDataReason:
         return next(reason for reason in self.no_data_reasons if reason.code == code)
@@ -396,6 +399,176 @@ REPEATED_SINGLE_BIDDER = Indicator(
     days=repeated_single_bidder.DAYS,
 )
 
+# The generated signals (the written catalogue's "Generated signals"): stand-ins for the data
+# Argos lacks, each labelled as generated in its name, its sentence and its evidence.
+_ON_GENERATED_DATA = Wording(mk="врз генерирани демо податоци", en="on generated demo data")
+
+GENERATED_RESTRICTIVE_REQUIREMENTS = Indicator(
+    id=generated.RESTRICTIVE_REQUIREMENTS,
+    name=Wording(
+        mk="Тесни технички барања (генерирано)", en="Narrow technical requirements (generated)"
+    ),
+    family="restrictive_specification",
+    level="lot",
+    is_absolute=True,
+    weight=1,
+    parameters={"min_requirement_score": 75},
+    no_data_reasons=(),
+    evidence_fields=generated.RESTRICTIVE_REQUIREMENTS_FIELDS,
+    template=Wording(
+        mk=f"Индикатор за ризик за преглед, {_ON_GENERATED_DATA.mk}: техничките барања за дел "
+        "{lot_number} („{lot_subject}“) од тендерот со број на оглас {notice_number} имаат "
+        "оценка {requirement_score} од 100 за тоа колку го стеснуваат кругот на понудувачи. "
+        "Argos ја означува оценката од {min_requirement_score} нагоре. Тоа е повод за "
+        "преглед, а не заклучок.",
+        en=f"Risk Indicator for review, {_ON_GENERATED_DATA.en}: the technical requirements of "
+        "Lot {lot_number} (“{lot_subject}”) of the Tender with notice number {notice_number} "
+        "score {requirement_score} of 100 for how far they narrow the field of Bidders. Argos "
+        "marks a score from {min_requirement_score} up. This is a prompt for review, not a "
+        "conclusion.",
+    ),
+    counts_for=(CountsFor("tender", "share"),),
+    results_query=generated.RESTRICTIVE_REQUIREMENTS_QUERY,
+    order_by=("notice_number", "lot_number"),
+    is_generated=True,
+)
+
+GENERATED_TIGHT_OFFER_SPREAD = Indicator(
+    id=generated.TIGHT_OFFER_SPREAD,
+    name=Wording(mk="Мала разлика меѓу понудите (генерирано)", en="Tight offer spread (generated)"),
+    family="collusion",
+    level="lot",
+    is_absolute=True,
+    weight=1,
+    parameters={"max_spread_percent": 1.0},
+    no_data_reasons=(),
+    evidence_fields=generated.TIGHT_OFFER_SPREAD_FIELDS,
+    template=Wording(
+        mk=f"Индикатор за ризик за преглед, {_ON_GENERATED_DATA.mk}: за дел {{lot_number}} "
+        "(„{lot_subject}“) од тендерот со број на оглас {notice_number}, двете најниски од "
+        "{offer_count} понуди се разликуваат само за {offer_spread_percent}%. Argos ја "
+        "означува разликата до {max_spread_percent}%. Тоа е повод за преглед, а не заклучок.",
+        en=f"Risk Indicator for review, {_ON_GENERATED_DATA.en}: for Lot {{lot_number}} "
+        "(“{lot_subject}”) of the Tender with notice number {notice_number}, the two lowest "
+        "of {offer_count} offers differ by only {offer_spread_percent}%. Argos marks a "
+        "difference of up to {max_spread_percent}%. This is a prompt for review, not a "
+        "conclusion.",
+    ),
+    counts_for=(CountsFor("tender", "share"),),
+    results_query=generated.TIGHT_OFFER_SPREAD_QUERY,
+    order_by=("notice_number", "lot_number"),
+    is_generated=True,
+)
+
+GENERATED_BIDDERS_STAYED_AWAY = Indicator(
+    id=generated.BIDDERS_STAYED_AWAY,
+    name=Wording(
+        mk="Редовните понудувачи изостанаа (генерирано)",
+        en="Regular Bidders stayed away (generated)",
+    ),
+    family="collusion",
+    level="lot",
+    is_absolute=True,
+    weight=1,
+    parameters={"min_absent_bidders": 3},
+    no_data_reasons=(),
+    evidence_fields=generated.BIDDERS_STAYED_AWAY_FIELDS,
+    template=Wording(
+        mk=f"Индикатор за ризик за преглед, {_ON_GENERATED_DATA.mk}: за дел {{lot_number}} "
+        "(„{lot_subject}“) од тендерот со број на оглас {notice_number} е поднесена само една "
+        "понуда, а {regular_bidders_absent} од {regular_bidders} понудувачи што редовно "
+        "нудат на овој пазар не понудија. Argos го означува ова од {min_absent_bidders} "
+        "понудувачи нагоре. Тоа е повод за преглед, а не заклучок.",
+        en=f"Risk Indicator for review, {_ON_GENERATED_DATA.en}: Lot {{lot_number}} "
+        "(“{lot_subject}”) of the Tender with notice number {notice_number} received one "
+        "offer, and {regular_bidders_absent} of {regular_bidders} Bidders that regularly bid "
+        "in this market did not bid. Argos marks this from {min_absent_bidders} Bidders up. "
+        "This is a prompt for review, not a conclusion.",
+    ),
+    counts_for=(CountsFor("tender", "share"),),
+    results_query=generated.BIDDERS_STAYED_AWAY_QUERY,
+    order_by=("notice_number", "lot_number"),
+    is_generated=True,
+)
+
+GENERATED_PRICE_DEVIATION = Indicator(
+    id=generated.PRICE_DEVIATION,
+    name=Wording(
+        mk="Цена многу над споредливите (генерирано)", en="Price far above peers (generated)"
+    ),
+    family="price_anomaly",
+    level="lot",
+    is_absolute=False,
+    weight=1,
+    parameters={"min_deviation_percent": 50.0},
+    no_data_reasons=(),
+    evidence_fields=generated.PRICE_DEVIATION_FIELDS,
+    template=Wording(
+        mk=f"Индикатор за ризик за преглед, {_ON_GENERATED_DATA.mk}: цената на дел "
+        "{lot_number} („{lot_subject}“) од тендерот со број на оглас {notice_number} е за "
+        "{deviation_percent}% над медијаната на {peer_count} споредливи набавки. Argos ја "
+        "означува разликата од {min_deviation_percent}% нагоре. Тоа е повод за преглед, а не "
+        "заклучок.",
+        en=f"Risk Indicator for review, {_ON_GENERATED_DATA.en}: the price of Lot {{lot_number}} "
+        "(“{lot_subject}”) of the Tender with notice number {notice_number} is "
+        "{deviation_percent}% above the median of {peer_count} comparable purchases. Argos "
+        "marks a difference from {min_deviation_percent}% up. This is a prompt for review, "
+        "not a conclusion.",
+    ),
+    counts_for=(CountsFor("tender", "share"),),
+    results_query=generated.PRICE_DEVIATION_QUERY,
+    order_by=("notice_number", "lot_number"),
+    is_generated=True,
+)
+
+GENERATED_POSSIBLE_LINK = Indicator(
+    id=generated.POSSIBLE_LINK,
+    name=Wording(
+        mk="Можна врска меѓу договорниот орган и добавувачот (генерирано)",
+        en="Possible Link between Buyer and Supplier (generated)",
+    ),
+    family="connected_supplier",
+    level="contract",
+    is_absolute=True,
+    weight=1,
+    parameters={},
+    no_data_reasons=(),
+    evidence_fields=generated.POSSIBLE_LINK_FIELDS,
+    template=Wording(
+        mk=f"Индикатор за ризик за преглед, {_ON_GENERATED_DATA.mk}: клуч на име од страната "
+        "на договорниот орган {buyer_name} се совпаѓа со клуч на име од страната на "
+        "добавувачот {supplier_name}, кој го склучи договорот {contract_label} од тендерот со "
+        "број на оглас {notice_number}. Тоа е само можна врска и повод за преглед на овој пар "
+        "договорен орган–добавувач, а не заклучок.",
+        en=f"Risk Indicator for review, {_ON_GENERATED_DATA.en}: a name key on the side of "
+        "Buyer {buyer_name} matches a name key on the side of Supplier {supplier_name}, which "
+        "signed Contract {contract_label} of the Tender with notice number {notice_number}. "
+        "This is only a Possible Link, and a prompt to review this Buyer–Supplier pair, not a "
+        "conclusion.",
+    ),
+    counts_for=(
+        CountsFor("tender", "share"),
+        CountsFor("buyer", "any"),
+        CountsFor("supplier", "any"),
+    ),
+    results_query=generated.POSSIBLE_LINK_QUERY,
+    order_by=("notice_number", "contract_id"),
+    is_generated=True,
+)
+
+GENERATED: tuple[Indicator, ...] = (
+    GENERATED_RESTRICTIVE_REQUIREMENTS,
+    GENERATED_TIGHT_OFFER_SPREAD,
+    GENERATED_BIDDERS_STAYED_AWAY,
+    GENERATED_PRICE_DEVIATION,
+    GENERATED_POSSIBLE_LINK,
+)
+
 # In the order the engine computes them: repeated_single_bidder reads single_offer's results.
-CATALOGUE: tuple[Indicator, ...] = (SINGLE_OFFER, LARGE_ANNEX_INCREASE, REPEATED_SINGLE_BIDDER)
+CATALOGUE: tuple[Indicator, ...] = (
+    SINGLE_OFFER,
+    LARGE_ANNEX_INCREASE,
+    REPEATED_SINGLE_BIDDER,
+    *GENERATED,
+)
 BY_ID: Mapping[str, Indicator] = {indicator.id: indicator for indicator in CATALOGUE}

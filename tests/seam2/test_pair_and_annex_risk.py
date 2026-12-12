@@ -104,7 +104,7 @@ def by_family(scores: dict[str, Any]) -> dict[str, Any]:
 
 
 def test_a_tender_shows_the_annex_result_of_its_contract_with_a_complete_evidence_card(
-    annexed_tender: tuple[Engine, Any, Any], signed_in: TestClient
+    annexed_tender: tuple[Engine, Any, Any], client: TestClient
 ) -> None:
     database, _, annex = annexed_tender
     [(contract_number, legal_grounds)] = rows(
@@ -118,7 +118,7 @@ def test_a_tender_shows_the_annex_result_of_its_contract_with_a_complete_evidenc
         **snapshot_proof(database, "annex", TWENTY_PERCENT, annex.content),
     }
 
-    tender = signed_in.get(f"/api/tenders/{COMPUTERS}").json()
+    tender = client.get(f"/api/tenders/{COMPUTERS}").json()
 
     found = card(tender["indicator_results"], "large_annex_increase")
     [listed] = found.pop("annexes")
@@ -139,7 +139,7 @@ def test_a_tender_shows_the_annex_result_of_its_contract_with_a_complete_evidenc
             "sq": None,
         },
         "family": "procedural_abuse",
-        "catalogue_version": 1,
+        "catalogue_version": 2,
         "run_id": run_id,
         "level": "contract",
         "subject_key": SOLE_TRADER,
@@ -180,7 +180,7 @@ def test_a_tender_shows_the_annex_result_of_its_contract_with_a_complete_evidenc
 
 
 def test_a_tender_shows_its_pairs_results_apart_from_those_that_count_for_it(
-    annexed_tender: tuple[Engine, Any, Any], signed_in: TestClient
+    annexed_tender: tuple[Engine, Any, Any], client: TestClient
 ) -> None:
     database, contract, _ = annexed_tender
     buyer_id = buyer_of(database, SOLE_TRADER)
@@ -192,7 +192,7 @@ def test_a_tender_shows_its_pairs_results_apart_from_those_that_count_for_it(
     [(run_id,)] = rows(database, "select max(id) from pipeline_run")
     source = contract_source(database, SOLE_TRADER, contract)
 
-    tender = signed_in.get(f"/api/tenders/{COMPUTERS}").json()
+    tender = client.get(f"/api/tenders/{COMPUTERS}").json()
 
     assert {item["level"] for item in tender["indicator_results"]} == {"lot", "contract"}
     [pair] = tender["pair_results"]
@@ -200,7 +200,7 @@ def test_a_tender_shows_its_pairs_results_apart_from_those_that_count_for_it(
         "indicator_id": "repeated_single_bidder",
         "indicator_name": PAIR_NAME,
         "family": "connected_supplier",
-        "catalogue_version": 1,
+        "catalogue_version": 2,
         "run_id": run_id,
         "level": "buyer_supplier_pair",
         "subject_key": f"{buyer_id}:7075839",
@@ -260,7 +260,7 @@ def triggered_pair_card(engine: Engine) -> dict[str, Any]:
         "indicator_id": "repeated_single_bidder",
         "indicator_name": PAIR_NAME,
         "family": "connected_supplier",
-        "catalogue_version": 1,
+        "catalogue_version": 2,
         "run_id": run_id,
         "level": "buyer_supplier_pair",
         "subject_key": f"{buyer_id}:{SUPPLIER}",
@@ -321,9 +321,9 @@ def triggered_pair_card(engine: Engine) -> dict[str, Any]:
 
 
 def test_a_supplier_has_its_risk_scores_and_its_pairs_results_with_complete_evidence_cards(
-    repeated_pair: Engine, signed_in: TestClient
+    repeated_pair: Engine, client: TestClient
 ) -> None:
-    supplier = signed_in.get(f"/api/suppliers/{SUPPLIER}").json()
+    supplier = client.get(f"/api/suppliers/{SUPPLIER}").json()
 
     scores = supplier["risk_scores"]
     assert by_family(scores) == {
@@ -335,9 +335,9 @@ def test_a_supplier_has_its_risk_scores_and_its_pairs_results_with_complete_evid
 
 
 def test_a_buyer_has_its_risk_scores_and_its_pairs_results_with_complete_evidence_cards(
-    repeated_pair: Engine, signed_in: TestClient
+    repeated_pair: Engine, client: TestClient
 ) -> None:
-    buyer = signed_in.get(f"/api/buyers/{buyer_of(repeated_pair, FIRST)}").json()
+    buyer = client.get(f"/api/buyers/{buyer_of(repeated_pair, FIRST)}").json()
 
     scores = buyer["risk_scores"]
     assert by_family(scores) == {
@@ -349,12 +349,12 @@ def test_a_buyer_has_its_risk_scores_and_its_pairs_results_with_complete_evidenc
 
 
 def test_a_buyer_without_pair_results_shows_every_family_as_no_data(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     load(database, contracts.case("several-lots"))  # No window: no pair result
     [(buyer_id,)] = rows(database, "select buyer_id from contract")
 
-    buyer = signed_in.get(f"/api/buyers/{buyer_id}").json()
+    buyer = client.get(f"/api/buyers/{buyer_id}").json()
 
     assert buyer["indicator_results"] == []
     assert by_family(buyer["risk_scores"]) == dict.fromkeys(FAMILIES, NO_FAMILY_DATA)
@@ -362,30 +362,30 @@ def test_a_buyer_without_pair_results_shows_every_family_as_no_data(
 
 
 def test_a_supplier_that_could_be_a_natural_person_has_no_risk_score(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     fetched_completely(database, "contracts", *SIX_WEEKS)
     load(database, changed(undivided_with_one_offer(), without_a_number))
     [(supplier_id,)] = rows(database, "select supplier_id from contract")
 
-    supplier = signed_in.get(f"/api/suppliers/{supplier_id}").json()
+    supplier = client.get(f"/api/suppliers/{supplier_id}").json()
 
     assert supplier_id.startswith("n-")
     assert (supplier["risk_scores"], supplier["indicator_results"]) == (None, [])
 
 
 def test_responses_with_the_new_results_use_no_verdict_word(
-    annexed_tender: tuple[Engine, Any, Any], signed_in: TestClient
+    annexed_tender: tuple[Engine, Any, Any], client: TestClient
 ) -> None:
     database, _, _ = annexed_tender
     load(database, *in_tenders(undivided_with_one_offer(), 3))
     buyers = [buyer_id for (buyer_id,) in rows(database, "select distinct buyer_id from contract")]
 
     responses = [
-        signed_in.get(f"/api/tenders/{COMPUTERS}"),
-        signed_in.get(f"/api/suppliers/{SUPPLIER}"),
-        signed_in.get("/api/suppliers/7075839"),
-        *(signed_in.get(f"/api/buyers/{buyer_id}") for buyer_id in buyers),
+        client.get(f"/api/tenders/{COMPUTERS}"),
+        client.get(f"/api/suppliers/{SUPPLIER}"),
+        client.get("/api/suppliers/7075839"),
+        *(client.get(f"/api/buyers/{buyer_id}") for buyer_id in buyers),
     ]
 
     states = {

@@ -1,16 +1,22 @@
 """Self-supervised link prediction on Awards, and out-of-sample scoring by cross-fitting.
 
 1. The Award pairs are split into `folds`. Each fold is scored by a model that never saw
-   it: its graph (graph.build_graph) leaves out the fold's Contracts and its Suppliers'
+   it: its graphs (graph.build_graph) leave out the fold's Contracts and its Suppliers'
    part in those Tenders, and its training never uses them.
-2. Within a fold, training pairs are split again into `views`. Each view's graph leaves
-   out its own chunk, which are that view's positives, so a training positive looks
-   exactly like a scored one: its Award is in neither the edges nor the node features.
-3. Negatives corrupt one end of a positive pair, the replacement drawn in proportion to
-   degree^0.75. Both ends are then as active as real pairs' ends, and a Supplier with one
-   Contract appears among negatives too, so the model can't score by activity alone.
-4. Early stopping on a validation share; the test AUC and average precision use negatives
-   made the same way, beside a preferential-attachment baseline (degree times degree).
+2. Within a fold, the other pairs are split into a validation share and `views`. Each
+   view's graph leaves out the test fold, the validation share and its own chunk, which
+   are that view's training positives. Validation and test pairs are scored on every view
+   graph and the scores averaged, so a scored pair is built exactly like a training
+   positive: same hold-out, same graph density.
+3. Negatives are drawn in-batch: each keeps one end of a positive and takes the other end
+   from another positive of the same batch, never an observed Award. A Buyer or Supplier
+   whose records are held out (a Supplier with one Contract, say) is then as common among
+   negatives as among positives, so the traces a hold-out leaves (a city but no Tender)
+   say nothing about the label, and activity alone can't separate the two.
+4. Early stopping on validation AUC. The test AUC and average precision come with two
+   baselines on the same pairs: preferential attachment (degree times degree), and
+   gradient boosting on the same node and pair features without message passing, which
+   shows what the graph convolutions add over the hand-built features.
 """
 
 import time
@@ -18,6 +24,7 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 import torch
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import average_precision_score, roc_auc_score
 from torch import Tensor
 
@@ -25,6 +32,7 @@ from pipeline.gnn.data import Procurement
 from pipeline.gnn.graph import (
     AWARDED,
     BUYER,
+    EDGE_FEATURES,
     EDGE_TYPES,
     MARKET,
     SUPPLIER,
@@ -51,11 +59,22 @@ class Settings:
     learning_rate: float = 0.003
     weight_decay: float = 1e-4
     hidden: int = 64
-    # Ablations, to measure what the edges add: the forward relations kept (None keeps them
-    # all), and whether the encoder reads edge features and the decoder pair features.
+    # Ablations, to measure what the edges add to message passing: the forward relations
+    # kept (None keeps them all), and whether the encoder reads edge features and the
+    # decoder pair features. Node features and pair features built from an ablated
+    # relation stay: only its messages go.
     relations: tuple[str, ...] | None = None
     edge_features: bool = True
     pair_features: bool = True
+
+    def __post_init__(self) -> None:
+        if self.relations is not None:
+            known = {t[1] for t in EDGE_FEATURES}
+            if not isinstance(self.relations, tuple) or not self.relations:
+                raise ValueError("relations must be a non-empty tuple of relation names")
+            unknown = set(self.relations) - known
+            if unknown:
+                raise ValueError(f"unknown relations {sorted(unknown)}; known: {sorted(known)}")
 
     def edge_types(self) -> tuple[EdgeType, ...]:
         if self.relations is None:
@@ -93,6 +112,16 @@ class _Batch:
     labels: np.ndarray
 
 
+@dataclass(frozen=True)
+class _FoldResult:
+    scores: list[PairScore]
+    metrics: dict[str, float]
+    labels: np.ndarray
+    model: np.ndarray
+    preferential_attachment: np.ndarray
+    features: np.ndarray
+
+
 def cross_fit(data: Procurement, settings: Settings = Settings(), log: bool = False) -> Result:
     """Every Award pair's out-of-sample score, and the test metrics over all folds."""
     started = time.monotonic()
@@ -103,44 +132,36 @@ def cross_fit(data: Procurement, settings: Settings = Settings(), log: bool = Fa
     order = rng.permutation(len(pairs))
     folds = [[pairs[i] for i in order[k :: settings.folds]] for k in range(settings.folds)]
 
-    scores: list[PairScore] = []
-    fold_metrics: list[dict[str, float]] = []
-    labels_all: list[np.ndarray] = []
-    model_all: list[np.ndarray] = []
-    baseline_all: list[np.ndarray] = []
+    results: list[_FoldResult] = []
     for k, test in enumerate(folds):
         fold_started = time.monotonic()
-        result = _fold(
-            data,
-            vocab,
-            all_pairs,
-            test,
-            [p for f in folds if f is not test for p in f],
-            k,
-            settings,
-        )
-        test_scores, metrics, labels, model_scores, baseline_scores = result
-        scores += test_scores
-        fold_metrics.append(metrics)
-        labels_all.append(labels)
-        model_all.append(model_scores)
-        baseline_all.append(baseline_scores)
+        rest = [p for j, f in enumerate(folds) if j != k for p in f]
+        results.append(_fold(data, vocab, all_pairs, test, rest, k, settings))
         if log:
-            print(f"fold {k}: {metrics} ({time.monotonic() - fold_started:.0f} s)", flush=True)
+            seconds = time.monotonic() - fold_started
+            print(f"fold {k}: {results[-1].metrics} ({seconds:.0f} s)", flush=True)
 
-    labels = np.concatenate(labels_all)
-    model_scores = np.concatenate(model_all)
-    baseline_scores = np.concatenate(baseline_all)
-    metrics = {
-        "auc": float(roc_auc_score(labels, model_scores)),
-        "average_precision": float(average_precision_score(labels, model_scores)),
-        "baseline_auc": float(roc_auc_score(labels, baseline_scores)),
-        "baseline_average_precision": float(average_precision_score(labels, baseline_scores)),
-        "pairs": float(len(pairs)),
-        "seconds": time.monotonic() - started,
-    }
-    scores.sort(key=lambda s: (s.buyer_id, s.supplier_id))
-    return Result(scores=scores, metrics=metrics, settings=settings, fold_metrics=fold_metrics)
+    labels = np.concatenate([r.labels for r in results])
+    metrics: dict[str, float] = {}
+    for name, prefix in (
+        ("model", ""),
+        ("preferential_attachment", "baseline_"),
+        ("features", "features_"),
+    ):
+        predicted = np.concatenate([getattr(r, name) for r in results])
+        metrics[f"{prefix}auc"] = float(roc_auc_score(labels, predicted))
+        metrics[f"{prefix}average_precision"] = float(average_precision_score(labels, predicted))
+    metrics["pairs"] = float(len(pairs))
+    metrics["seconds"] = time.monotonic() - started
+    scores = sorted(
+        (s for r in results for s in r.scores), key=lambda s: (s.buyer_id, s.supplier_id)
+    )
+    return Result(
+        scores=scores,
+        metrics=metrics,
+        settings=settings,
+        fold_metrics=[r.metrics for r in results],
+    )
 
 
 def _fold(
@@ -151,7 +172,7 @@ def _fold(
     rest: list[Pair],
     k: int,
     settings: Settings,
-) -> tuple[list[PairScore], dict[str, float], np.ndarray, np.ndarray, np.ndarray]:
+) -> _FoldResult:
     seed = settings.seed + 1000 * (k + 1)
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
@@ -159,19 +180,16 @@ def _fold(
     rest = [rest[i] for i in rng.permutation(len(rest))]
     n_val = max(1, int(len(rest) * settings.validation_share))
     validation, train = rest[:n_val], rest[n_val:]
-    chunks = [train[j :: settings.views] for j in range(settings.views)]
+    views = max(1, min(settings.views, len(train)))
+    chunks = [train[j::views] for j in range(views)]
     held = frozenset(test) | frozenset(validation)
+    graphs = [build_graph(data, held | frozenset(chunk), vocab) for chunk in chunks]
 
-    view_graphs = [build_graph(data, held | frozenset(chunk), vocab) for chunk in chunks]
-    validation_graph = build_graph(data, held, vocab)
-    test_graph = build_graph(data, frozenset(test), vocab)
-
-    weights = _degree_weights(rest, vocab)
-    validation_batch = _with_negatives(validation, vocab, all_pairs, weights, rng, settings)
-    test_batch = _with_negatives(test, vocab, all_pairs, weights, rng, settings)
+    validation_batch = _with_negatives(validation, vocab, all_pairs, rng, settings)
+    test_batch = _with_negatives(test, vocab, all_pairs, rng, settings)
 
     model = LinkModel(
-        {t: view_graphs[0].data[t].x.shape[1] for t in (BUYER, SUPPLIER, MARKET)},
+        {t: graphs[0].data[t].x.shape[1] for t in (BUYER, SUPPLIER, MARKET)},
         settings.edge_types(),
         settings.hidden,
     )
@@ -182,20 +200,17 @@ def _fold(
     best_auc, best_state, since_best = -1.0, None, 0
     for _ in range(settings.epochs):
         model.train()
-        for j in rng.permutation(settings.views):
-            batch = _with_negatives(chunks[j], vocab, all_pairs, weights, rng, settings)
+        for j in rng.permutation(views):
+            batch = _with_negatives(chunks[j], vocab, all_pairs, rng, settings)
+            if len(batch.labels) == 0:
+                continue
             optimiser.zero_grad()
-            logits = _logits(model, view_graphs[j], batch, settings)
+            logits = _logits(model, graphs[j], batch, settings)
             loss = loss_fn(logits, torch.tensor(batch.labels, dtype=torch.float32))
             loss.backward()
             optimiser.step()
-        auc = float(
-            roc_auc_score(
-                validation_batch.labels,
-                _predict(model, validation_graph, validation_batch, settings),
-            )
-        )
-        if auc > best_auc + 1e-4:
+        auc = _auc(validation_batch.labels, _predict(model, graphs, validation_batch, settings))
+        if best_state is None or auc > best_auc + 1e-4:
             best_auc, since_best = auc, 0
             best_state = {n: t.detach().clone() for n, t in model.state_dict().items()}
         else:
@@ -205,19 +220,27 @@ def _fold(
     assert best_state is not None
     model.load_state_dict(best_state)
 
-    predicted = _predict(model, test_graph, test_batch, settings)
-    baseline = _preferential_attachment(test_graph, test_batch)
+    predicted = _predict(model, graphs, test_batch, settings)
+    attachment = np.mean([_preferential_attachment(g, test_batch) for g in graphs], axis=0)
+    features = _features_baseline(graphs, chunks, test_batch, vocab, all_pairs, rng, settings)
     metrics = {
-        "auc": float(roc_auc_score(test_batch.labels, predicted)),
+        "auc": _auc(test_batch.labels, predicted),
         "average_precision": float(average_precision_score(test_batch.labels, predicted)),
-        "baseline_auc": float(roc_auc_score(test_batch.labels, baseline)),
+        "baseline_auc": _auc(test_batch.labels, attachment),
+        "features_auc": _auc(test_batch.labels, features),
         "validation_auc": best_auc,
     }
     positives = test_batch.labels == 1
-    test_scores = [
+    scores = [
         PairScore(b, s, float(p), k) for (b, s), p in zip(test, predicted[positives], strict=True)
     ]
-    return test_scores, metrics, test_batch.labels, predicted, baseline
+    return _FoldResult(scores, metrics, test_batch.labels, predicted, attachment, features)
+
+
+def _auc(labels: np.ndarray, predicted: np.ndarray) -> float:
+    if len(set(labels.tolist())) < 2:
+        return float("nan")
+    return float(roc_auc_score(labels, predicted))
 
 
 def _logits(model: LinkModel, graph: Graph, batch: _Batch, settings: Settings) -> Tensor:
@@ -239,57 +262,56 @@ def _logits(model: LinkModel, graph: Graph, batch: _Batch, settings: Settings) -
     )
 
 
-def _predict(model: LinkModel, graph: Graph, batch: _Batch, settings: Settings) -> np.ndarray:
+def _predict(
+    model: LinkModel, graphs: list[Graph], batch: _Batch, settings: Settings
+) -> np.ndarray:
+    """The mean probability over the view graphs, none of which holds the batch's pairs."""
     model.eval()
     with torch.no_grad():
-        return torch.sigmoid(_logits(model, graph, batch, settings)).numpy().astype(np.float64)
-
-
-def _degree_weights(pairs: list[Pair], vocab: Vocabulary) -> tuple[np.ndarray, np.ndarray]:
-    buyer = np.zeros(len(vocab.buyer_ids))
-    supplier = np.zeros(len(vocab.supplier_ids))
-    for b, s in pairs:
-        buyer[vocab.buyer_index[b]] += 1
-        supplier[vocab.supplier_index[s]] += 1
-    buyer_w = (buyer + 1) ** 0.75
-    supplier_w = (supplier + 1) ** 0.75
-    return buyer_w / buyer_w.sum(), supplier_w / supplier_w.sum()
+        return np.mean(
+            [
+                torch.sigmoid(_logits(model, g, batch, settings)).numpy().astype(np.float64)
+                for g in graphs
+            ],
+            axis=0,
+        )
 
 
 def _with_negatives(
     positives: list[Pair],
     vocab: Vocabulary,
     all_pairs: frozenset[Pair],
-    weights: tuple[np.ndarray, np.ndarray],
     rng: np.random.Generator,
     settings: Settings,
 ) -> _Batch:
-    """The positives, then negatives that keep one end of a positive and redraw the other."""
+    """The positives, then negatives that keep one end of a positive and take the other end
+    from another positive in the batch (so in proportion to degree within it), rejecting
+    any observed Award."""
     pos_b = np.array([vocab.buyer_index[b] for b, _ in positives], dtype=np.int64)
     pos_s = np.array([vocab.supplier_index[s] for _, s in positives], dtype=np.int64)
     neg_b, neg_s = [], []
     for _ in range(settings.negatives_per_positive):
         b, s = pos_b.copy(), pos_s.copy()
+        open_ = np.ones(len(b), dtype=bool)
         redraw_supplier = rng.random(len(b)) < 0.5
         for _attempt in range(10):
-            new_s = rng.choice(len(weights[1]), size=len(b), p=weights[1])
-            new_b = rng.choice(len(weights[0]), size=len(b), p=weights[0])
-            cand_b = np.where(redraw_supplier, pos_b, new_b)
-            cand_s = np.where(redraw_supplier, new_s, pos_s)
-            bad = np.array(
-                [
+            if not open_.any():
+                break
+            cand_b = np.where(redraw_supplier, pos_b, pos_b[rng.permutation(len(b))])
+            cand_s = np.where(redraw_supplier, pos_s[rng.permutation(len(b))], pos_s)
+            observed = np.fromiter(
+                (
                     (vocab.buyer_ids[x], vocab.supplier_ids[y]) in all_pairs
                     for x, y in zip(cand_b, cand_s, strict=True)
-                ],
+                ),
                 dtype=bool,
+                count=len(b),
             )
-            fill = ~bad & ((b == pos_b) & (s == pos_s))
+            fill = open_ & ~observed
             b[fill], s[fill] = cand_b[fill], cand_s[fill]
-            if not ((b == pos_b) & (s == pos_s)).any():
-                break
-        keep = ~((b == pos_b) & (s == pos_s))
-        neg_b.append(b[keep])
-        neg_s.append(s[keep])
+            open_ &= ~fill
+        neg_b.append(b[~open_])
+        neg_s.append(s[~open_])
     buyers = np.concatenate([pos_b, *neg_b])
     suppliers = np.concatenate([pos_s, *neg_s])
     labels = np.concatenate([np.ones(len(pos_b)), np.zeros(len(buyers) - len(pos_b))])
@@ -301,3 +323,41 @@ def _preferential_attachment(graph: Graph, batch: _Batch) -> np.ndarray:
     buyer_degree = np.bincount(edge_index[0], minlength=len(graph.vocabulary.buyer_ids))
     supplier_degree = np.bincount(edge_index[1], minlength=len(graph.vocabulary.supplier_ids))
     return np.log1p(buyer_degree[batch.buyers]) + np.log1p(supplier_degree[batch.suppliers])
+
+
+def _tabular(graph: Graph, batch: _Batch) -> np.ndarray:
+    """The pair's node features and pair features side by side: everything but messages."""
+    return np.hstack(
+        [
+            graph.data[BUYER].x[batch.buyers].numpy(),
+            graph.data[SUPPLIER].x[batch.suppliers].numpy(),
+            graph.pair_features(batch.buyers, batch.suppliers).numpy(),
+        ]
+    )
+
+
+def _features_baseline(
+    graphs: list[Graph],
+    chunks: list[list[Pair]],
+    test_batch: _Batch,
+    vocab: Vocabulary,
+    all_pairs: frozenset[Pair],
+    rng: np.random.Generator,
+    settings: Settings,
+) -> np.ndarray:
+    """Gradient boosting trained on the views' positives and in-batch negatives, scored on
+    the test pairs on every view graph and averaged, exactly as the GNN is."""
+    rows, labels = [], []
+    for graph, chunk in zip(graphs, chunks, strict=True):
+        for _ in range(2):
+            batch = _with_negatives(chunk, vocab, all_pairs, rng, settings)
+            rows.append(_tabular(graph, batch))
+            labels.append(batch.labels)
+    y = np.concatenate(labels)
+    if len(set(y.tolist())) < 2:
+        return np.full(len(test_batch.labels), 0.5)
+    classifier = HistGradientBoostingClassifier(random_state=settings.seed)
+    classifier.fit(np.vstack(rows), y)
+    return np.mean(
+        [classifier.predict_proba(_tabular(g, test_batch))[:, 1] for g in graphs], axis=0
+    )

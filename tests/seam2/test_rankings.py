@@ -98,7 +98,7 @@ def ids(response: Any) -> list[str]:
 
 
 def test_tenders_are_ranked_with_every_risk_score_and_the_results_that_explain_them(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     recorded_tenders(database)
     load(database, *(relabelled(r, "21617/2026") for r in contracts.recorded_contracts()))
@@ -109,7 +109,7 @@ def test_tenders_are_ranked_with_every_risk_score_and_the_results_that_explain_t
         id=X_RAY_SUPPLIES,
     )
 
-    response = signed_in.get("/api/rankings/tenders")
+    response = client.get("/api/rankings/tenders")
 
     # Lots 1-3 triggered, 4 and 5 without a Contract record; both Contracts without data for
     # large_annex_increase. The other recorded Tenders have no data: no score, not listed.
@@ -128,7 +128,7 @@ def test_tenders_are_ranked_with_every_risk_score_and_the_results_that_explain_t
                         (100.0, pytest.approx(0.3 / 5)),
                         procedural_abuse=(100.0, pytest.approx(0.3)),
                     ),
-                    "weights_version": 1,
+                    "weights_version": 2,
                     "run_id": latest_run(database),
                 },
                 "indicators": [
@@ -166,14 +166,14 @@ def repeated_pair(database: Engine) -> Engine:
 
 
 def test_buyers_are_ranked_by_the_results_of_their_pairs(
-    repeated_pair: Engine, signed_in: TestClient
+    repeated_pair: Engine, client: TestClient
 ) -> None:
     [(buyer_id, name, city)] = rows(
         repeated_pair,
         "select distinct b.id, b.name, b.city from contract c join buyer b on b.id = c.buyer_id",
     )
 
-    response = signed_in.get("/api/rankings/buyers")
+    response = client.get("/api/rankings/buyers")
 
     assert response.status_code == 200
     [row] = response.json()["results"]
@@ -192,12 +192,12 @@ def test_buyers_are_ranked_by_the_results_of_their_pairs(
     ]
 
 
-def test_suppliers_are_ranked_with_their_embs(repeated_pair: Engine, signed_in: TestClient) -> None:
+def test_suppliers_are_ranked_with_their_embs(repeated_pair: Engine, client: TestClient) -> None:
     [(name, city)] = rows(
         repeated_pair, "select name, city from supplier where id = :id", id=SUPPLIER
     )
 
-    response = signed_in.get("/api/rankings/suppliers")
+    response = client.get("/api/rankings/suppliers")
 
     assert response.status_code == 200
     [row] = response.json()["results"]
@@ -216,7 +216,7 @@ def test_suppliers_are_ranked_with_their_embs(repeated_pair: Engine, signed_in: 
 
 
 def test_the_order_is_by_score_then_triggered_results_then_coverage_then_id(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     # The last three tie on everything but their ids, which sort byte-wise: "B" before "a".
     add_buyers(database, "two", "one", "a-tie", "B-tie", "b-tie", "zero")
@@ -241,7 +241,7 @@ def test_the_order_is_by_score_then_triggered_results_then_coverage_then_id(
         pair("zero", "1000001", N),
     )
 
-    response = signed_in.get("/api/rankings/buyers")
+    response = client.get("/api/rankings/buyers")
 
     assert ids(response) == ["two", "one", "B-tie", "a-tie", "b-tie", "zero"]
     assert [row["risk_scores"]["composite"] for row in response.json()["results"]] == [
@@ -253,7 +253,7 @@ def test_the_order_is_by_score_then_triggered_results_then_coverage_then_id(
 
 
 def test_a_higher_score_comes_before_more_triggered_results(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     recorded_tenders(database)
     score(
@@ -264,18 +264,18 @@ def test_a_higher_score_comes_before_more_triggered_results(
         lot(COMPUTERS, 1, T),
     )
 
-    response = signed_in.get("/api/rankings/tenders")
+    response = client.get("/api/rankings/tenders")
 
     assert ids(response) == [COMPUTERS, X_RAY_SUPPLIES]
     assert [row["indicators"][0]["triggered"] for row in response.json()["results"]] == [1, 3]
 
 
-def test_subjects_without_a_score_are_left_out(database: Engine, signed_in: TestClient) -> None:
+def test_subjects_without_a_score_are_left_out(database: Engine, client: TestClient) -> None:
     # One Buyer with a pair without data, one without any result: both score null, not 0.
     add_buyers(database, "no-data", "no-results")
     score(database, pair("no-data", "1000001", D))
 
-    assert signed_in.get("/api/rankings/buyers").json() == NOTHING
+    assert client.get("/api/rankings/buyers").json() == NOTHING
     assert rows(
         database,
         "select subject_id, score from risk_score where subject_type = 'buyer'"
@@ -284,7 +284,7 @@ def test_subjects_without_a_score_are_left_out(database: Engine, signed_in: Test
 
 
 def test_a_tender_counts_only_the_results_of_its_lots_and_contracts(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     # Notice 21618/2026 with one Contract, whose Annex raised its value by 20%: its Lot and
     # its Contract triggered. The Contract's pair has no data yet, and the Tender's page
@@ -293,10 +293,10 @@ def test_a_tender_counts_only_the_results_of_its_lots_and_contracts(
     fetched_completely(database, "contracts", *SIX_WEEKS)
     recorded_tenders(database)
     load(database, record, annexing(annexes.case("duration-with-dates"), record))
-    page = signed_in.get(f"/api/tenders/{COMPUTERS}").json()
+    page = client.get(f"/api/tenders/{COMPUTERS}").json()
     assert [result["indicator_id"] for result in page["pair_results"]] == ["repeated_single_bidder"]
 
-    response = signed_in.get("/api/rankings/tenders")
+    response = client.get("/api/rankings/tenders")
 
     [row] = response.json()["results"]
     assert row["subject"]["id"] == COMPUTERS
@@ -306,7 +306,7 @@ def test_a_tender_counts_only_the_results_of_its_lots_and_contracts(
     ] == [("single_offer", 1, 0, 0), ("large_annex_increase", 1, 0, 0)]
 
 
-def test_pair_results_do_not_count_for_a_tender(database: Engine, signed_in: TestClient) -> None:
+def test_pair_results_do_not_count_for_a_tender(database: Engine, client: TestClient) -> None:
     recorded_tenders(database)
     [(buyer_id,)] = rows(database, "select buyer_id from tender where id = :id", id=X_RAY_SUPPLIES)
     [(other,)] = rows(
@@ -327,7 +327,7 @@ def test_pair_results_do_not_count_for_a_tender(database: Engine, signed_in: Tes
         pair(buyer_id, "1000001", T),
     )
 
-    response = signed_in.get("/api/rankings/tenders")
+    response = client.get("/api/rankings/tenders")
 
     assert ids(response) == [other, X_RAY_SUPPLIES]
     assert [
@@ -336,7 +336,7 @@ def test_pair_results_do_not_count_for_a_tender(database: Engine, signed_in: Tes
 
 
 def test_a_family_sort_ranks_by_that_familys_score_and_coverage(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     add_buyers(database, "a", "b", "c")
     write_scores(
@@ -348,9 +348,9 @@ def test_a_family_sort_ranks_by_that_familys_score_and_coverage(
     write_scores(database, "buyer", "b", {"composite": (50, 0.1), "connected_supplier": (50, 0.8)})
     write_scores(database, "buyer", "c", {"composite": (50, 0.9), "connected_supplier": (50, 0.2)})
 
-    by_composite = signed_in.get("/api/rankings/buyers")
-    by_family = signed_in.get("/api/rankings/buyers", params={"sort": "connected_supplier"})
-    by_empty_family = signed_in.get("/api/rankings/buyers", params={"sort": "collusion"})
+    by_composite = client.get("/api/rankings/buyers")
+    by_family = client.get("/api/rankings/buyers", params={"sort": "connected_supplier"})
+    by_empty_family = client.get("/api/rankings/buyers", params={"sort": "collusion"})
 
     assert ids(by_composite) == ["a", "c", "b"]
     assert ids(by_family) == ["b", "c", "a"]
@@ -361,14 +361,14 @@ def test_a_family_sort_ranks_by_that_familys_score_and_coverage(
     )
 
 
-def test_a_list_is_paged_by_limit_and_offset(database: Engine, signed_in: TestClient) -> None:
+def test_a_list_is_paged_by_limit_and_offset(database: Engine, client: TestClient) -> None:
     add_buyers(database, "a", "b", "c")
     score(database, *(pair(b, "1000001", T) for b in ("a", "b", "c")))
 
-    first = signed_in.get("/api/rankings/buyers", params={"limit": 2}).json()
-    second = signed_in.get("/api/rankings/buyers", params={"limit": 2, "offset": 2}).json()
-    middle = signed_in.get("/api/rankings/buyers", params={"limit": 1, "offset": 1}).json()
-    beyond = signed_in.get("/api/rankings/buyers", params={"offset": 3}).json()
+    first = client.get("/api/rankings/buyers", params={"limit": 2}).json()
+    second = client.get("/api/rankings/buyers", params={"limit": 2, "offset": 2}).json()
+    middle = client.get("/api/rankings/buyers", params={"limit": 1, "offset": 1}).json()
+    beyond = client.get("/api/rankings/buyers", params={"offset": 3}).json()
 
     assert ([r["subject"]["id"] for r in first["results"]], first["has_more"]) == (["a", "b"], True)
     assert ([r["subject"]["id"] for r in second["results"]], second["has_more"]) == (["c"], False)
@@ -376,36 +376,34 @@ def test_a_list_is_paged_by_limit_and_offset(database: Engine, signed_in: TestCl
     assert beyond == NOTHING
 
 
-def test_a_page_holds_50_by_default_and_at_most_100(
-    database: Engine, signed_in: TestClient
-) -> None:
+def test_a_page_holds_50_by_default_and_at_most_100(database: Engine, client: TestClient) -> None:
     buyers = [f"buyer-{number:03}" for number in range(51)]
     add_buyers(database, *buyers)
     score(database, *(pair(b, "1000001", T) for b in buyers))
 
-    default = signed_in.get("/api/rankings/buyers").json()
-    largest = signed_in.get("/api/rankings/buyers", params={"limit": 100}).json()
+    default = client.get("/api/rankings/buyers").json()
+    largest = client.get("/api/rankings/buyers", params={"limit": 100}).json()
 
     assert (len(default["results"]), default["has_more"]) == (50, True)
     assert (len(largest["results"]), largest["has_more"]) == (51, False)
     for params in ({"limit": 101}, {"limit": 0}, {"offset": -1}):
-        assert signed_in.get("/api/rankings/buyers", params=params).status_code == 422
+        assert client.get("/api/rankings/buyers", params=params).status_code == 422
 
 
 @pytest.mark.parametrize("kind", ["tenders", "buyers", "suppliers"])
-def test_an_unknown_sort_is_refused(kind: str, signed_in: TestClient) -> None:
+def test_an_unknown_sort_is_refused(kind: str, client: TestClient) -> None:
     for sort in ("value", "Composite", ""):
-        response = signed_in.get(f"/api/rankings/{kind}", params={"sort": sort})
+        response = client.get(f"/api/rankings/{kind}", params={"sort": sort})
         assert response.status_code == 422, sort
 
 
-def test_an_unknown_kind_of_list_is_not_found(signed_in: TestClient) -> None:
-    assert signed_in.get("/api/rankings/lots").status_code == 404
-    assert signed_in.get("/api/rankings").status_code == 404
+def test_an_unknown_kind_of_list_is_not_found(client: TestClient) -> None:
+    assert client.get("/api/rankings/lots").status_code == 404
+    assert client.get("/api/rankings").status_code == 404
 
 
 def test_the_supplier_list_holds_no_party_that_could_be_a_natural_person(
-    database: Engine, signed_in: TestClient
+    database: Engine, client: TestClient
 ) -> None:
     # A party keyed by its name, as one without an ЕМБС is: the pipeline gives it no pair
     # result and no Risk Score. Were a Risk Score row there, the list would still leave it out.
@@ -421,20 +419,18 @@ def test_the_supplier_list_holds_no_party_that_could_be_a_natural_person(
         database, "supplier", party, {"composite": (100, 1), "connected_supplier": (100, 1)}
     )
 
-    response = signed_in.get("/api/rankings/suppliers")
+    response = client.get("/api/rankings/suppliers")
 
     [row] = response.json()["results"]
     assert row["subject"]["id"] == "n-sole-trader"
     assert (row["subject"]["embs"], row["subject"]["is_sole_trader"]) == (None, True)
 
 
-def test_the_lists_use_no_verdict_word(repeated_pair: Engine, signed_in: TestClient) -> None:
+def test_the_lists_use_no_verdict_word(repeated_pair: Engine, client: TestClient) -> None:
     recorded_tenders(repeated_pair)
     load(repeated_pair, *(relabelled(r, "21617/2026") for r in contracts.recorded_contracts()))
 
-    responses = [
-        signed_in.get(f"/api/rankings/{kind}") for kind in ("tenders", "buyers", "suppliers")
-    ]
+    responses = [client.get(f"/api/rankings/{kind}") for kind in ("tenders", "buyers", "suppliers")]
 
     assert all(response.json()["results"] for response in responses)
     for response in responses:

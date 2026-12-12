@@ -16,7 +16,7 @@ from sqlalchemy import Engine
 
 from tests.support import annexes, cancellations, contracts, realized_contracts
 from tests.support.annexes import annexing
-from tests.support.browser import MK, assert_accessible, fact, region, sign_in
+from tests.support.browser import MK, assert_accessible, fact, region
 from tests.support.cancellations import cancelling
 from tests.support.contracts import case, relabelled
 from tests.support.portal import RECORDING, load_recorded_notices
@@ -41,7 +41,6 @@ def recorded_tenders(database: Engine) -> None:
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_visitor_opens_a_tender_and_sees_its_facts_lots_and_source(page: Page) -> None:
     page.goto(f"/tenders/{X_RAY_SUPPLIES}")
-    sign_in(page)
 
     expect(page).to_have_url(re.compile(f"/tenders/{X_RAY_SUPPLIES}$"))
     expect(page.get_by_role("heading", level=1)).to_have_text("Потрошен материјал за РТГ")
@@ -83,7 +82,6 @@ def test_a_visitor_opens_a_tender_and_sees_its_facts_lots_and_source(page: Page)
 @pytest.mark.usefixtures("recorded_tenders")
 def test_a_published_estimate_is_shown_in_denars(page: Page) -> None:
     page.goto(f"/tenders/{OFFICE_SUPPLIES}")
-    sign_in(page)
 
     expect(fact(page, "tender.estimatedValue")).to_contain_text(re.compile(r"1\.500\.000"))
     expect(region(page, "tender.lots", 1).get_by_role("listitem")).to_have_text(
@@ -97,7 +95,6 @@ def test_a_visitor_sees_a_tenders_bidders_awards_and_contracts_and_opens_the_sup
     load_recorded_notices(database)
     contracts.load(database, relabelled(case("awarded-the-higher-of-two-offers"), "21618/2026"))
     page.goto(f"/tenders/{COMPUTERS}")
-    sign_in(page)
 
     bidders = region(page, "tender.bidders", 2)
     expect(bidders.get_by_role("link")).to_have_text(
@@ -152,7 +149,6 @@ def test_a_joint_offer_a_foreign_bidder_and_unit_prices_are_shown_as_such(
         relabelled(case("unit-prices"), "21619/2026"),
     )
     page.goto(f"/tenders/{GAS_PIPELINE_DESIGN}")
-    sign_in(page)
 
     lsg = region(page, "tender.bidders", 4).get_by_role("listitem").filter(has_text="LSG")
     expect(lsg).to_contain_text(MK["party.foreign"])
@@ -182,7 +178,6 @@ def test_a_contract_shows_its_duration_its_annexes_and_how_far_it_was_realized(
         realizing(realized_contracts.case("realized-in-part"), relabelled(furniture, "21618/2026")),
     )
     page.goto(f"/tenders/{COMPUTERS}")
-    sign_in(page)
 
     contract = region(page, "tender.contracts", 1).get_by_role("listitem").first
     expect(fact(contract, "contract.duration")).to_contain_text(
@@ -223,7 +218,6 @@ def test_a_cancelled_tender_says_so_first_with_the_reason(page: Page, database: 
         database, cancellations.page([cancelling(laptops, RECORDING.notice("21618/2026"))])
     )
     page.goto(f"/tenders/{COMPUTERS}")
-    sign_in(page)
 
     cancelled = region(page, "cancellation.wholeTender")
     expect(cancelled).to_be_visible()
@@ -249,7 +243,6 @@ def test_a_tender_cancelled_in_some_lots_says_the_portal_does_not_say_which(
     some_lots = cancelling(cancellations.case("some-lots"), RECORDING.notice("21617/2026"))
     cancellations.load(database, cancellations.page([some_lots]))
     page.goto(f"/tenders/{X_RAY_SUPPLIES}")
-    sign_in(page)
 
     cancelled = region(page, "cancellation.someLots")
     expect(cancelled).to_contain_text(MK["cancellation.whichLots"])
@@ -258,6 +251,5 @@ def test_a_tender_cancelled_in_some_lots_says_the_portal_does_not_say_which(
 
 def test_an_unknown_tender_says_it_was_not_found(page: Page) -> None:
     page.goto("/tenders/42")
-    sign_in(page)
 
     expect(page.get_by_role("heading", level=1)).to_have_text(MK["tender.notFound"])

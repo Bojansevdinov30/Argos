@@ -745,3 +745,90 @@ Index(
     risk_score.c.family,
     risk_score.c.score.desc().nulls_last(),
 )
+
+# Generated demo data (docs/indicator-catalogue.md, "Generated signals"). The organisers of
+# the AJ HACK allow generated data where the real data isn't available or would take too
+# long to fetch. It is kept here, apart from every table read from e-nabavki, and the
+# Risk Indicators that read it say so wherever they are shown.
+generated_signal = Table(
+    "generated_signal",
+    metadata,
+    Column(
+        "signal",
+        Text,
+        primary_key=True,
+        comment="The generated Risk Indicator that reads it, e.g. generated_price_deviation.",
+    ),
+    Column(
+        "subject_key",
+        Text,
+        primary_key=True,
+        comment="The subject, keyed as the indicator's level keys it.",
+    ),
+    Column("level", Text, nullable=False),
+    Column("family", Text, nullable=False, comment="The Scheme Family of its indicator."),
+    Column("value", Numeric, nullable=False, comment="The generated figure."),
+    Column(
+        "evidence",
+        JSONB,
+        nullable=False,
+        comment="The generated figures that explain the value.",
+    ),
+    Column("seed", Integer, nullable=False),
+    Column("generator_version", Integer, nullable=False),
+    Column("generated_at", DateTime(timezone=True), nullable=False),
+    CheckConstraint("level in ('lot', 'contract', 'buyer_supplier_pair')", name="level"),
+    comment="Generated demo data for subjects whose real data Argos lacks: never read from "
+    "e-nabavki, and labelled as generated wherever it is shown.",
+)
+
+# Outputs of experimental models (pipeline/gnn), kept apart from indicator_result: a model's
+# score is not a Risk Indicator result and does not count for any Risk Score.
+model_score = Table(
+    "model_score",
+    metadata,
+    Column("model", Text, primary_key=True, comment="The model, e.g. gnn_award_link."),
+    Column(
+        "subject_id",
+        Text,
+        primary_key=True,
+        comment="The subject, keyed as its level keys it: {buyer_id}:{supplier_id} for a pair.",
+    ),
+    Column("subject_level", Text, nullable=False),
+    Column("model_version", Text, nullable=False),
+    Column("buyer_id", Text, ForeignKey("buyer.id"), nullable=False, index=True),
+    Column("supplier_id", Text, ForeignKey("supplier.id"), nullable=False, index=True),
+    Column(
+        "score",
+        Double,
+        nullable=False,
+        comment="0 to 1: the model's out-of-sample probability of the Award given the rest of "
+        "the graph. Low is unexpected.",
+    ),
+    Column(
+        "rank_percentile",
+        Double,
+        nullable=False,
+        comment="0 to 100: the share of the model's scored subjects that are more expected "
+        "than this one. 100 is the most unexpected.",
+    ),
+    Column(
+        "evidence",
+        JSONB,
+        nullable=False,
+        comment="The figures that explain the score, and the run's metrics under model_metrics.",
+    ),
+    Column("seed", Integer, nullable=False),
+    Column(
+        "data_version",
+        Text,
+        comment="The snapshot log's chain head (entry_hash) when the model read the data.",
+    ),
+    Column("code_version", Text, comment="The git commit the model ran from."),
+    Column("computed_at", DateTime(timezone=True), nullable=False),
+    CheckConstraint("subject_level in ('buyer_supplier_pair')", name="subject_level"),
+    CheckConstraint("score between 0 and 1", name="score"),
+    CheckConstraint("rank_percentile between 0 and 100", name="rank_percentile"),
+    comment="A score of an experimental model for one subject, from its latest run: never a "
+    "Risk Score, and shown as experimental wherever it is shown.",
+)

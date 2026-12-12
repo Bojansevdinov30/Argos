@@ -11,7 +11,7 @@ from playwright.sync_api import Page, expect
 from sqlalchemy import Engine
 
 from tests.support import contracts, direct_purchases
-from tests.support.browser import MK, assert_accessible, fact, region, sign_in
+from tests.support.browser import MK, assert_accessible, fact, region
 from tests.support.databases import rows
 from tests.support.portal import load_recorded_notices
 
@@ -43,7 +43,6 @@ def test_a_visitor_sees_a_buyers_spending_procedure_types_top_suppliers_and_dire
     page: Page, dental_clinic: str
 ) -> None:
     page.goto(f"/buyers/{dental_clinic}?from=2026-01-01&to=2026-12-31")
-    sign_in(page)
 
     expect(page.get_by_role("heading", level=1)).to_have_text(DENTAL_CLINIC)
     expect(fact(page, "buyer.address")).to_have_text("Ул. Majka Tereзa 17, Скопје")
@@ -79,7 +78,6 @@ def test_a_visitor_sees_a_buyers_spending_procedure_types_top_suppliers_and_dire
 
 def test_choosing_a_period_shows_the_spending_in_it(page: Page, dental_clinic: str) -> None:
     page.goto(f"/buyers/{dental_clinic}?from=2026-01-01&to=2026-12-31")
-    sign_in(page)
     expect(fact(page, "buyer.spendingTotal")).to_have_text("8.323.436,00 ден.")
 
     page.get_by_label(MK["buyer.periodFrom"], exact=True).fill("2026-11-12")
@@ -100,7 +98,6 @@ def test_a_buyer_only_direct_purchases_name_shows_what_argos_does_not_know(
     direct_purchases.load(database, *direct_purchases.case_pages("earlier-year", "this-year"))
     [(buyer_id,)] = rows(database, "select id from buyer")
     page.goto(f"/buyers/{buyer_id}?from=2027-01-01&to=2027-12-31")
-    sign_in(page)
 
     expect(page.get_by_role("heading", level=1)).to_have_text("ЈП ЕКО СТРУГА")
     expect(fact(page, "buyer.address")).to_have_text(MK["common.notKnown"])
@@ -127,7 +124,6 @@ def test_a_buyer_has_what_it_bought_under_framework_agreements_and_by_category(
         database, "select buyer_id from direct_purchase where service_category is not null"
     )
     page.goto(f"/buyers/{hospital}?from=2026-01-01&to=2026-12-31")
-    sign_in(page)
 
     spending = region(page, "buyer.spending")
     expect(fact(spending, "buyer.callOffs")).to_have_text(worth(2, "1.017.040,90 ден."))
@@ -150,7 +146,6 @@ def test_a_buyer_has_what_it_bought_under_framework_agreements_and_by_category(
 def test_a_tender_page_links_to_its_buyers_page(page: Page, database: Engine) -> None:
     load_recorded_notices(database)
     page.goto(f"/tenders/{COMPUTERS}")
-    sign_in(page)
 
     fact(page, "tender.buyer").get_by_role("link").click()
 
@@ -164,7 +159,6 @@ def test_a_tender_page_links_to_its_buyers_page(page: Page, database: Engine) ->
 def test_a_suppliers_award_links_to_its_buyers_page(page: Page, database: Engine) -> None:
     contracts.load(database, contracts.case("several-lots"), contracts.case("another-spelling"))
     page.goto(f"/suppliers/{TOZ_MK}")
-    sign_in(page)
 
     award = region(page, "supplier.awards", 1).get_by_role("listitem").first
     fact(award, "contract.buyer").get_by_role("link").click()
@@ -177,7 +171,6 @@ def test_a_suppliers_award_links_to_its_buyers_page(page: Page, database: Engine
 
 def test_an_unknown_buyer_says_it_was_not_found(page: Page) -> None:
     page.goto("/buyers/b-0000000000000000")
-    sign_in(page)
 
     expect(page.get_by_role("heading", level=1)).to_have_text(MK["buyer.notFound"])
 

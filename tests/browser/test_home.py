@@ -23,7 +23,6 @@ from tests.support.browser import (
     fact,
     filled,
     score_text,
-    sign_in,
 )
 from tests.support.contracts import in_tenders, relabelled, undivided_with_one_offer
 from tests.support.databases import rows
@@ -54,7 +53,6 @@ def test_a_visitor_sees_the_tenders_with_the_highest_risk_scores_and_why(
     )
     [(subject,)] = rows(database, "select subject from tender where id = :id", id=X_RAY_SUPPLIES)
     page.goto("/")
-    sign_in(page)
 
     expect(page.get_by_role("heading", level=1)).to_have_text(MK["home.title"])
     expect(page.get_by_text(MK["home.note"])).to_be_visible()
@@ -91,7 +89,6 @@ def test_a_visitor_switches_to_the_buyers_and_the_suppliers_and_opens_their_page
         " join supplier s on s.id = c.supplier_id",
     )
     page.goto("/")
-    sign_in(page)
     expect(ranking(page, "tenders").get_by_text(MK["home.empty.tenders"])).to_be_visible()
 
     lists = page.get_by_role("navigation", name=MK["home.listsLabel"])
@@ -133,7 +130,6 @@ def test_a_visitor_pages_through_a_list_and_ranks_it_by_one_scheme_family(
     add_supplier(database, "1000001")
     score(database, *(pair(buyer, "1000001", "triggered") for buyer in buyers))
     page.goto("/?list=buyers")
-    sign_in(page)
 
     expect(rows_of(ranking(page, "buyers"))).to_have_count(50)
     pages = page.get_by_role("navigation", name=MK["home.pagesLabel"])
@@ -170,7 +166,6 @@ def test_a_page_past_the_end_of_a_list_leads_back_to_its_first_page(
     add_supplier(database, "1000001")
     score(database, pair("buyer-001", "1000001", "triggered"))
     page.goto("/?list=buyers&page=3")
-    sign_in(page)
 
     buyers = ranking(page, "buyers")
     expect(buyers.get_by_text(MK["home.pastTheEnd"])).to_be_visible()

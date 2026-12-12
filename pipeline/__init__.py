@@ -45,3 +45,21 @@ def run(engine: Engine) -> int:
             .values(finished_at=datetime.now(UTC))
         )
     return run_id
+
+
+def rescore(engine: Engine) -> int:
+    """Recompute every Risk Indicator and Risk Score in a new run, without normalising the
+    snapshots again: after the generated signals change (`pipeline.generated`). Returns the
+    run's id."""
+    with engine.begin() as connection:
+        run_id: int = connection.execute(
+            insert(pipeline_run).values(started_at=datetime.now(UTC)).returning(pipeline_run.c.id)
+        ).scalar_one()
+        compute_indicators(connection, run_id, CATALOGUE)
+        score(connection, run_id, CATALOGUE)
+        connection.execute(
+            update(pipeline_run)
+            .where(pipeline_run.c.id == run_id)
+            .values(finished_at=datetime.now(UTC))
+        )
+    return run_id

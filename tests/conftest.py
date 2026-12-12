@@ -15,7 +15,7 @@ from sqlalchemy import URL, Engine
 
 from api.settings import Settings
 from db import load_env, open_engine, sqlalchemy_url
-from tests.support.app import ACCESS_CODE, make_settings, open_client
+from tests.support.app import make_settings, open_client
 from tests.support.databases import empty_all_tables, throwaway_database, upgrade
 
 load_env()
@@ -84,14 +84,6 @@ def settings(database: Engine, throwaway_database_url: URL, web_dist: Path) -> S
 
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
-    """A visitor without a session."""
+    """A visitor of the service."""
     with open_client(settings) as client:
         yield client
-
-
-@pytest.fixture
-def signed_in(client: TestClient) -> TestClient:
-    """A visitor who entered the right access code."""
-    response = client.post("/api/session", json={"code": ACCESS_CODE})
-    assert response.status_code == 204, response.text
-    return client

@@ -1,8 +1,8 @@
 """The heterogeneous procurement graph the GNN learns from.
 
 Nodes are Buyers, Suppliers and markets (CPV divisions). Edges, each with its own
-features (the encoder reads them, so an Award of one small Contract and a relationship of
-forty Contracts don't weigh the same):
+features (the encoder adds them to each message and its attention, so an Award of one
+small Contract and a relationship of forty Contracts don't weigh the same):
 
 - awarded (Buyer -> Supplier, from Contracts): Contracts, value, single-offer share, the
   pair's share of the Buyer's spend and of the Supplier's income, span, Open share, Tenders.
@@ -26,8 +26,11 @@ Buyer or Supplier from what it does, not from who it is.
 Out-of-sample scoring rebuilds the graph without the pairs being scored (`held_out`): their
 Contracts, and their Supplier's part in those Tenders (bids, Offers, joint Offers), are
 left out of every edge and every feature, so a held-out Award can't leak back through the
-lost_bid, co_bid or market edges. Direct Purchases stay: a purchase outside the Tender is
-separate evidence of the relationship, and the evidence says so.
+lost_bid, co_bid or market edges; so do Tenders all of whose Contracts are held out.
+Direct Purchases stay: a purchase outside the Tender is separate evidence of the
+relationship, and the evidence says so. A Supplier known only from held-out Contracts
+keeps its city and address, as every scored Supplier has them; train.py makes that
+uninformative by drawing negatives from the same held-out pairs.
 """
 
 import math
@@ -43,7 +46,7 @@ import scipy.sparse as sp
 import torch
 from torch_geometric.data import HeteroData
 
-from pipeline.gnn.data import Contract, Party, Procurement
+from pipeline.gnn.data import Contract, Party, Procurement, TenderMarket
 
 BUYER, SUPPLIER, MARKET = "buyer", "supplier", "market"
 
@@ -90,6 +93,9 @@ EDGE_FEATURES: dict[EdgeType, tuple[str, ...]] = {
     SELLS_IN: ("share", "log_tenders"),
 }
 SYMMETRIC = frozenset({CO_BID, JOINT_OFFER, SHARED_ADDRESS})
+# Edge-feature columns left unstandardised: co_bid's price ratio is clipped to ±3 already
+# and is 0 where unknown, which standardising would turn into a large constant.
+_UNSCALED: dict[EdgeType, tuple[int, ...]] = {CO_BID: (5,)}
 
 
 def reverse(edge_type: EdgeType) -> EdgeType:
@@ -131,6 +137,7 @@ class Vocabulary:
     supplier_index: dict[str, int]
     market_index: dict[str, int]
     city_log_frequency: dict[str, float]
+    city_codes: dict[str, int]
 
 
 def vocabulary(data: Procurement) -> Vocabulary:
@@ -141,9 +148,9 @@ def vocabulary(data: Procurement) -> Vocabulary:
     category_counts = Counter(b.category for b in data.buyers if b.category)
     categories = sorted(c for c, n in category_counts.items() if n >= MIN_CATEGORY_BUYERS)
     cities = Counter(
-        _norm(city)
+        _settlement(city)
         for city in [b.city for b in data.buyers] + [s.city for s in data.suppliers]
-        if city and _norm(city)
+        if _settlement(city)
     )
     return Vocabulary(
         buyer_ids=tuple(b.id for b in data.buyers),
@@ -154,6 +161,7 @@ def vocabulary(data: Procurement) -> Vocabulary:
         supplier_index={s.id: i for i, s in enumerate(data.suppliers)},
         market_index={m: i for i, m in enumerate(markets)},
         city_log_frequency={c: math.log1p(n) for c, n in cities.items()},
+        city_codes={c: i for i, c in enumerate(sorted(cities))},
     )
 
 
@@ -189,10 +197,14 @@ def build_graph(
         for c in data.contracts
         if (c.buyer_id, c.supplier_id) in held_out
     }
+    kept_ids = {c.id for c in contracts}
+    # A held-out Contract's joint-Offer members and subcontractors go with it; its Bidder
+    # list stays (other Bidders lost that Tender), but without the held-out Supplier.
     parties = [
         p
         for p in data.parties
         if p.contract_id in contracts_by_id
+        and (p.role == "bidder" or p.contract_id in kept_ids)
         and (contracts_by_id[p.contract_id].notice_number, p.supplier_id) not in hidden
     ]
     offers = [
@@ -201,6 +213,10 @@ def build_graph(
         if o.contract_id in contracts_by_id
         and (contracts_by_id[o.contract_id].notice_number, o.supplier_id) not in hidden
     ]
+
+    kept_notices = {c.notice_number for c in contracts}
+    gone = {c.notice_number for c in data.contracts} - kept_notices
+    tenders = [t for t in data.tenders if t.notice_number not in gone]
 
     notice_buyer = {c.notice_number: c.buyer_id for c in data.contracts}
     notice_market = {c.notice_number: c.market for c in data.contracts if c.market}
@@ -305,7 +321,6 @@ def build_graph(
     # joint_offer: the winner and the members of its joint Offer, each pair of them.
     members: dict[str, set[str]] = defaultdict(set)
     subcontractors: Counter[tuple[str, str]] = Counter()
-    kept_ids = {c.id for c in contracts}
     for p in parties:
         if p.contract_id not in kept_ids:
             continue
@@ -334,9 +349,9 @@ def build_graph(
     # shared_address, Sole Traders left out.
     at_address: dict[str, list[str]] = defaultdict(list)
     for supplier in data.suppliers:
-        address = _norm(f"{supplier.address or ''} {supplier.city or ''}")
-        if not supplier.is_sole_trader and len(_norm(supplier.address or "")) >= MIN_ADDRESS_LENGTH:
-            at_address[address].append(supplier.id)
+        street = _street(supplier.address)
+        if not supplier.is_sole_trader and street:
+            at_address[f"{street} {_settlement(supplier.city)}"].append(supplier.id)
     rows = []
     for address_group in at_address.values():
         if 2 <= len(address_group) <= MAX_ADDRESS_GROUP:
@@ -347,7 +362,7 @@ def build_graph(
 
     # buys_in: the markets of the Buyer's Tenders (all of them: tendering isn't pair evidence).
     buyer_markets: Counter[tuple[str, str]] = Counter()
-    for t in data.tenders:
+    for t in tenders:
         if t.market:
             buyer_markets[(t.buyer_id, t.market)] += 1
     edges[BUYS_IN] = _index(_market_rows(buyer_markets), bi, mi)
@@ -363,7 +378,7 @@ def build_graph(
 
     # Node features.
     nb, ns = len(vocab.buyer_ids), len(vocab.supplier_ids)
-    buyer_x = _buyer_features(data, vocab, contracts, parties, lost)
+    buyer_x = _buyer_features(data, vocab, contracts, parties, lost, tenders)
     first_seen = _first_seen(contracts, parties, contracts_by_id, data)
     supplier_x = _supplier_features(
         data, vocab, contracts, tenders_entered, winners, lost, shared, first_seen
@@ -376,7 +391,8 @@ def build_graph(
     for edge_type, (src, dst, attr) in edges.items():
         edge_index = torch.tensor([src, dst], dtype=torch.long).reshape(2, -1)
         edge_attr = _standardise(
-            np.asarray(attr, dtype=np.float64).reshape(-1, EDGE_DIMS[edge_type])
+            np.asarray(attr, dtype=np.float64).reshape(-1, EDGE_DIMS[edge_type]),
+            keep=_UNSCALED.get(edge_type, ()),
         )
         hetero[edge_type].edge_index = edge_index
         hetero[edge_type].edge_attr = edge_attr
@@ -389,8 +405,13 @@ def build_graph(
     co = edges[CO_BID]
     co_matrix = sp.csr_matrix((np.ones(len(co[0])), (co[0], co[1])), shape=(ns, ns))
     lookup = PairLookup(
-        buyer_city=np.array([_city_code(b.city) for b in data.buyers], dtype=np.int64),
-        supplier_city=np.array([_city_code(s.city) for s in data.suppliers], dtype=np.int64),
+        buyer_city=np.array(
+            [vocab.city_codes.get(_settlement(b.city), -1) for b in data.buyers], dtype=np.int64
+        ),
+        supplier_city=np.array(
+            [vocab.city_codes.get(_settlement(s.city), -1) for s in data.suppliers],
+            dtype=np.int64,
+        ),
         direct=_pair_matrix({p: v[0] for p, v in purchases.items()}, vocab, nb, ns),
         lost=_pair_matrix({p: float(len(n)) for p, n in lost.items()}, vocab, nb, ns),
         buyer_markets=_market_profile(buyer_markets, bi, mi, nb, len(vocab.markets)),
@@ -488,6 +509,7 @@ def _buyer_features(
     contracts: list[Contract],
     parties: list[Party],
     lost: dict[Pair, set[str]],
+    tender_rows: list[TenderMarket],
 ) -> np.ndarray:
     n = len(vocab.buyer_ids)
     cats = {c: i for i, c in enumerate(vocab.categories)}
@@ -495,7 +517,7 @@ def _buyer_features(
     x = np.zeros((n, width + 15))
     for i, buyer in enumerate(data.buyers):
         x[i, cats.get(buyer.category or "", len(cats))] = 1.0
-        city = _norm(buyer.city or "")
+        city = _settlement(buyer.city)
         x[i, width] = vocab.city_log_frequency.get(city, 0.0)
         x[i, width + 1] = 0.0 if city else 1.0
     contracts_n: Counter[str] = Counter()
@@ -511,7 +533,7 @@ def _buyer_features(
         single[c.buyer_id] += c.single_offer_lots
     tenders: Counter[str] = Counter()
     kinds: dict[str, Counter[str]] = defaultdict(Counter)
-    for t in data.tenders:
+    for t in tender_rows:
         tenders[t.buyer_id] += 1
         kinds[t.buyer_id][t.contract_type or ""] += 1
     purchases: Counter[str] = Counter()
@@ -608,7 +630,7 @@ def _supplier_features(
         purchases[d.supplier_id] += 1
         purchase_buyers[d.supplier_id].add(d.buyer_id)
     for i, supplier in enumerate(data.suppliers):
-        city = _norm(supplier.city or "")
+        city = _settlement(supplier.city)
         entered = tenders_entered[supplier.id]
         seen = first_seen.get(supplier.id)
         age = (data.as_of - seen).days if seen and data.as_of else 0
@@ -638,11 +660,12 @@ def _supplier_features(
     return x
 
 
-def _standardise(x: np.ndarray) -> torch.Tensor:
-    """Numeric columns to mean 0 and standard deviation 1; 0/1 flags stay as they are."""
+def _standardise(x: np.ndarray, keep: tuple[int, ...] = ()) -> torch.Tensor:
+    """Numeric columns to mean 0 and standard deviation 1; 0/1 flags and `keep` stay."""
     x = np.asarray(x, dtype=np.float64)
     if x.shape[0] > 0:
         binary = np.all((x == 0) | (x == 1), axis=0)
+        binary[list(keep)] = True
         mean = x.mean(axis=0)
         std = x.std(axis=0)
         scale = np.where(std > 0, std, 1.0)
@@ -650,14 +673,32 @@ def _standardise(x: np.ndarray) -> torch.Tensor:
     return torch.tensor(x, dtype=torch.float32)
 
 
-_city_codes: dict[str, int] = {}
-
-
-def _city_code(city: str | None) -> int:
+def _settlement(city: str | None) -> str:
+    """The settlement a city field names, so "Скопје - Карпош", "Скопје Центар" and
+    "Ченто-Скопје" all match "Скопје", and "с. Умин Дол - Куманово" its village."""
     name = _norm(city or "")
     if not name:
-        return -1
-    return _city_codes.setdefault(name, len(_city_codes))
+        return ""
+    if "скопје" in name.split():
+        return "скопје"
+    first = next((part for part in re.split(r"[-/,]", (city or "").lower()) if part.strip()), "")
+    words = _norm(first).split()
+    while words and words[0] in ("с", "општина", "град"):
+        words = words[1:]
+    return " ".join(words) or name
+
+
+_PLACEHOLDER_STREET = re.compile(r"(^| )(бб|bb)( |$)|без уличен систем")
+_STREET_TYPE = re.compile(r"(^| )(ул|улица|бул|булевар)(?= |$)")
+
+
+def _street(address: str | None) -> str:
+    """The address without its street-type word, or "" when it's too short or a placeholder
+    ("бб", "без уличен систем") that many unrelated firms share."""
+    street = _norm(address or "")
+    if len(street) < MIN_ADDRESS_LENGTH or _PLACEHOLDER_STREET.search(street):
+        return ""
+    return " ".join(_STREET_TYPE.sub(" ", street).split())
 
 
 def _norm(value: str) -> str:

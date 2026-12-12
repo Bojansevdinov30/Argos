@@ -10,15 +10,6 @@
     "label": "Language",
     "name": "English"
   },
-  "gate": {
-    "title": "Access to the demo",
-    "intro": "For now, Argos is available only with a shared access code.",
-    "codeLabel": "Access code",
-    "submit": "Enter",
-    "submitting": "Checking…",
-    "wrongCode": "That code is not right. Please try again.",
-    "unavailable": "Access is not working right now. Please try again later."
-  },
   "home": {
     "title": "Risk indicators in public procurement",
     "note": "Risk Scores and Risk Indicators are a prompt for review, not a conclusion. A score runs from 0 to 100; “No data” means Argos lacks the data to compute it, which is not the same as 0, and such scores are not listed. The coverage says how much of the data a score needs Argos has.",
@@ -320,6 +311,34 @@
     "hasNoData": "Argos lacks the data it needs",
     "sourceLink": "The page on e-nabavki"
   },
+  "generated": {
+    "badge": "Generated demo data, not from e-nabavki",
+    "includes": "Includes generated demo data",
+    "homeNote": "The Restrictive Specification, Collusion and Price Anomaly scores, and part of Connected Supplier, rest on generated demo data, not on e-nabavki: the organisers allow it where the real data isn't available yet. Every such Risk Indicator is labelled.",
+    "requirementScore": "Requirement score, of 100",
+    "brandNameRequirements": "Brand-name requirements",
+    "unusualCertificates": "Unusual certificates",
+    "bidDays": "Bid period in days (from e-nabavki)",
+    "offerCount": "Number of offers (from e-nabavki)",
+    "offerCountGenerated": "Number of offers (generated)",
+    "offerSpread": "Gap between the two lowest offers",
+    "regularBidders": "Regular Bidders in this market",
+    "regularBiddersAbsent": "Regular Bidders that did not bid",
+    "deviation": "Above the peer median",
+    "price": "Price of the Lot without VAT (from e-nabavki)",
+    "peerMedian": "Median price of comparable purchases",
+    "peerCount": "Comparable purchases",
+    "nameKey": "Matching name key",
+    "buyerSide": "On the Buyer's side",
+    "supplierSide": "On the Supplier's side",
+    "pairContracts": "Contracts of this pair (from e-nabavki)",
+    "role": {
+      "contact_person": "Contact Person",
+      "signer": "Signer",
+      "owner": "Owner",
+      "manager": "Manager"
+    }
+  },
   "source": {
     "fetched": "Fetched on",
     "hash": "SHA-256 of the snapshot"
@@ -368,5 +387,73 @@
     "contractDay": "Day of the Contract",
     "contractLink": "The Contract on e-nabavki",
     "unknownNoticeNumbers": "Notice numbers of the Tenders whose number of offers is not known"
+  },
+  "nav": {
+    "label": "Sections",
+    "lists": "Ranked lists",
+    "model": "Graph of Awards"
+  },
+  "model": {
+    "title": "Graph of Awards: Buyers, Suppliers and unexpected Award links",
+    "experimental": "Experimental: limited data, not yet evaluated",
+    "intro": "Each dot is a Buyer or a Supplier, and each line a Buyer–Supplier pair with at least one Contract. An experimental graph neural network (GNN) learns which Awards are usual from the rest of the graph, and scores each pair without seeing it: a low score marks an unexpected Award link, for review. It is not a Risk Score and not a conclusion.",
+    "notScored": "The model has not scored the pairs yet: the graph shows the Awards only.",
+    "scored_one": "{{count}} pair scored",
+    "scored_other": "{{count}} pairs scored",
+    "metrics": "test AUC {{auc}}, average precision {{ap}}",
+    "baseline": "degree baseline AUC {{auc}}",
+    "featuresBaseline": "baseline without the graph AUC {{auc}}",
+    "computedAt": "computed {{when}}",
+    "viewsLabel": "Views",
+    "view": {
+      "graph": "Graph",
+      "table": "Table"
+    },
+    "loading": "Loading the graph…",
+    "failed": "The graph could not be loaded. Please try again later.",
+    "failedHelp": "Please try again later.",
+    "kind": {
+      "buyer": "Buyer",
+      "supplier": "Supplier"
+    },
+    "tip": {
+      "suppliers_one": "{{count}} Supplier",
+      "suppliers_other": "{{count}} Suppliers",
+      "buyers_one": "{{count}} Buyer",
+      "buyers_other": "{{count}} Buyers",
+      "contracts_one": "{{count}} Contract",
+      "contracts_other": "{{count}} Contracts",
+      "score": "how expected the model finds it: {{score}}",
+      "unexpected": "among the most unexpected",
+      "rank": "more unexpected than {{percent}} of the scored pairs"
+    },
+    "evidence": {
+      "supplierOtherBuyers_one": "The Supplier has {{count}} other Buyer.",
+      "supplierOtherBuyers_other": "The Supplier has {{count}} other Buyers.",
+      "buyerOtherSuppliers_one": "The Buyer has {{count}} other Supplier.",
+      "buyerOtherSuppliers_other": "The Buyer has {{count}} other Suppliers.",
+      "noCobid": "The Supplier never bid against the Buyer's other Suppliers: it is outside the Buyer's usual market.",
+      "cobid_one": "The Supplier bid against {{count}} of the Buyer's other Suppliers.",
+      "cobid_other": "The Supplier bid against {{count}} of the Buyer's other Suppliers.",
+      "sameCity": "Both are in the same city.",
+      "directPurchases_one": "{{count}} Direct Purchase between them.",
+      "directPurchases_other": "{{count}} Direct Purchases between them.",
+      "lostTenders_one": "The Supplier bid in {{count}} other Tender of the Buyer and lost.",
+      "lostTenders_other": "The Supplier bid in {{count}} other Tenders of the Buyer and lost."
+    },
+    "find": "Find a company",
+    "findPlaceholder": "Type a name",
+    "onlyUnexpected": "Only the {{count}} most unexpected Award links",
+    "graphLabel": "Graph of {{buyers}} Buyers and {{suppliers}} Suppliers linked by {{links}} Buyer–Supplier pairs. The Table view lists the same pairs as text.",
+    "legend": {
+      "buyer": "Buyer",
+      "supplier": "Supplier",
+      "unexpected": "One of the {{count}} most unexpected Award links, for review"
+    },
+    "howTo": "Hover over a company to see its name and its links, or over a line to see the pair. Scroll or pinch to zoom, drag to move, and click a company to open its page.",
+    "table": {
+      "unexpected": "The {{count}} most unexpected Award links, for review",
+      "mostContracts": "The {{count}} pairs with the most Contracts"
+    }
   }
 }

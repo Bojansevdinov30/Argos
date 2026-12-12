@@ -18,7 +18,7 @@ from sqlalchemy import Engine
 from tests.support import annexes, contracts, records
 from tests.support.annexes import annexing
 from tests.support.backfill_windows import SIX_WEEKS, fetched_completely
-from tests.support.browser import MK, coverage_text, fact, filled, region, score_text, sign_in
+from tests.support.browser import MK, coverage_text, fact, filled, region, score_text
 from tests.support.contracts import (
     in_tenders,
     made_up_id,
@@ -85,7 +85,6 @@ def test_a_supplier_page_shows_its_risk_scores_and_opens_a_pairs_evidence_card(
 ) -> None:
     second, (_, buyer_name, supplier_name) = repeated_pair(database)
     page.goto(f"/suppliers/{SUPPLIER}")
-    sign_in(page)
 
     scores = region(page, "risk.scores")
     expect(fact(scores, "risk.composite")).to_have_text(f"{score_text(100)}{coverage_text(20)}")
@@ -104,7 +103,6 @@ def test_a_supplier_that_could_be_a_natural_person_shows_why_it_has_no_risk_scor
     records.load(database, [changed(undivided_with_one_offer(), without_a_number)])
     [(supplier_id,)] = rows(database, "select supplier_id from contract")
     page.goto(f"/suppliers/{supplier_id}")
-    sign_in(page)
 
     scores = region(page, "risk.scores")
     expect(scores).to_contain_text(MK["supplier.noRiskScore"])
@@ -117,7 +115,6 @@ def test_a_buyer_page_shows_its_risk_scores_and_opens_a_pairs_evidence_card(
 ) -> None:
     second, (buyer_id, buyer_name, supplier_name) = repeated_pair(database)
     page.goto(f"/buyers/{buyer_id}")
-    sign_in(page)
 
     scores = region(page, "risk.scores")
     expect(fact(scores, "risk.composite")).to_have_text(f"{score_text(100)}{coverage_text(20)}")
@@ -135,7 +132,6 @@ def test_a_tender_page_shows_the_annex_result_of_its_contract(page: Page, databa
     records.load(database, [contract, annex])
     [(contract_number,)] = rows(database, "select contract_number from contract")
     page.goto(f"/tenders/{COMPUTERS}")
-    sign_in(page)
 
     scores = region(page, "risk.scores")
     expect(fact(scores, "schemeFamily.procedural_abuse")).to_have_text(

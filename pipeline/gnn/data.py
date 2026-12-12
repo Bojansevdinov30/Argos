@@ -61,6 +61,7 @@ class DirectPurchase(NamedTuple):
 
 
 class TenderMarket(NamedTuple):
+    notice_number: str
     buyer_id: str
     market: str | None
     contract_type: str | None
@@ -79,7 +80,9 @@ class Procurement:
 
 
 # A Contract's day: of publication in Skopje, or else of signing. Its market: the CPV
-# division (2 digits) of its Tender's main CPV code, where Argos has the Tender.
+# division (2 digits) of its Tender's main CPV code, where Argos has linked the Tender.
+# Tenders are stored from those published in October 2026, so about 30% of Contracts
+# have one; the rest have no market.
 _CONTRACTS = """
 select c.id::text, c.notice_number, c.buyer_id, c.supplier_id,
     coalesce(c.value_with_vat, c.value_without_vat * 1.18)::float8 as value,
@@ -93,12 +96,7 @@ left join lateral (
         count(*) filter (where number_of_offers = 1) as single
     from award where contract_id = c.id
 ) a on true
-left join lateral (
-    select cpv_codes from tender
-    where id = c.tender_id or (c.tender_id is null and notice_number = c.notice_number)
-    order by (id = c.tender_id) desc nulls last
-    limit 1
-) t on true
+left join tender t on t.id = c.tender_id
 order by c.id
 """
 
@@ -112,7 +110,8 @@ _QUERIES = {
     "order by contract_id, lot_number, supplier_id",
     "direct_purchases": "select buyer_id, supplier_id, value_with_vat::float8, purchased_on "
     "from direct_purchase where supplier_id is not null order by id",
-    "tenders": "select buyer_id, left(cpv_codes[1], 2), contract_type from tender order by id",
+    "tenders": "select notice_number, buyer_id, left(cpv_codes[1], 2), contract_type from tender "
+    "order by id",
 }
 
 _ROWS: dict[str, type[NamedTuple]] = {
@@ -127,13 +126,24 @@ _ROWS: dict[str, type[NamedTuple]] = {
 
 
 def load(engine: Engine) -> Procurement:
-    """Every row the graph needs, in one read-only transaction."""
+    """Every row the graph needs, from one snapshot: a backfill may be writing meanwhile."""
     rows: dict[str, tuple[NamedTuple, ...]] = {}
-    with engine.connect() as connection:
+    with (
+        engine.connect().execution_options(
+            isolation_level="REPEATABLE READ", postgresql_readonly=True
+        ) as connection,
+        connection.begin(),
+    ):
         for name, query in _QUERIES.items():
             row_type = _ROWS[name]
             rows[name] = tuple(row_type(*row) for row in connection.execute(text(query)))
     contracts = rows["contracts"]
+    buyers = {b.id for b in rows["buyers"] if isinstance(b, Buyer)}
+    suppliers = {s.id for s in rows["suppliers"] if isinstance(s, Supplier)}
+    for c in contracts:
+        assert isinstance(c, Contract)
+        if c.buyer_id not in buyers or c.supplier_id not in suppliers:
+            raise ValueError(f"Contract {c.id} names a Buyer or Supplier that wasn't read")
     days = [c.day for c in contracts if isinstance(c, Contract) and c.day is not None]
     return Procurement(
         buyers=rows["buyers"],  # type: ignore[arg-type]

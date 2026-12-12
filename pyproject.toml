@@ -24,11 +24,28 @@ dev = [
     "ruff>=0.17.7",
     "time-machine>=3.6.0",
 ]
+# The GNN (pipeline/gnn): trained locally, never installed on Render, whose
+# `uv sync --locked --no-dev` leaves this group out. Install with `uv sync --group ml`.
+ml = [
+    "numpy>=2.1",
+    "scikit-learn>=1.6",
+    "torch>=2.7",
+    "torch-geometric>=2.6",
+]
 
 [tool.uv]
 # An application, not a library: the top-level areas (api, db, pipeline, scraper)
 # are imported from the repo root rather than installed as a package.
 package = false
+
+# torch's CPU build: the graph is small enough to train on a laptop CPU.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -57,6 +74,23 @@ python_version = "3.12"
 files = ["api", "db", "pipeline", "scraper", "tests"]
 strict = true
 plugins = ["pydantic.mypy"]
+
+# The ML group is not installed by `uv sync --locked` (CI) or on Render, so its
+# libraries may be missing: then they type as Any, which the GNN code is allowed.
+[[tool.mypy.overrides]]
+module = [
+    "numpy", "numpy.*", "scipy", "scipy.*", "sklearn", "sklearn.*",
+    "torch", "torch.*", "torch_geometric", "torch_geometric.*",
+]
+ignore_missing_imports = true
+follow_untyped_imports = false
+
+[[tool.mypy.overrides]]
+module = ["pipeline.gnn", "pipeline.gnn.*", "tests.seam1.test_gnn"]
+disallow_subclassing_any = false
+disallow_untyped_calls = false
+warn_return_any = false
+disallow_any_generics = false
 
 [[tool.mypy.overrides]]
 module = ["tests.*"]

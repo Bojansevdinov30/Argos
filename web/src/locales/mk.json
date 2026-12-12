@@ -67,8 +67,6 @@
     "lot": "Дел {{number}}",
     "source": "Извор",
     "portalLink": "Огласот на е-набавки",
-    "snapshotFetched": "Преземено на",
-    "snapshotHash": "SHA-256 на снимката",
     "noContracts": "Argos сѐ уште нема договор за овој тендер, па не знае ниту за понудувачи ниту за доделувања.",
     "contracts": "Договори ({{total}})",
     "bidders": "Понудувачи ({{total}})",
@@ -254,5 +252,45 @@
     "october": "октомври",
     "november": "ноември",
     "december": "декември"
+  },
+  "schemeFamily": {
+    "restrictive_specification": "Рестриктивна спецификација",
+    "collusion": "Дослух",
+    "connected_supplier": "Поврзан добавувач",
+    "price_anomaly": "Ценовна аномалија",
+    "procedural_abuse": "Злоупотреба на постапката"
+  },
+  "risk": {
+    "scores": "Ризик-скорови",
+    "scoresNote": "Ризик-скоровите и индикаторите за ризик се повод за преглед, а не заклучок. Покриеноста кажува колку од податоците што им требаат ги има Argos.",
+    "composite": "Збирен ризик-скор",
+    "score": "{{score}} од 100",
+    "noData": "Нема податоци",
+    "coverage": "Покриеност: {{coverage}}",
+    "results": "Индикатори за ризик ({{total}})",
+    "noResults": "Argos нема индикатори за ризик за овој тендер.",
+    "state": {
+      "triggered": "Означен за преглед",
+      "not_triggered": "Не е означен",
+      "no_data": "Нема доволно податоци"
+    },
+    "coverageFlag": "Податоци",
+    "hasData": "Argos ги има потребните податоци",
+    "hasNoData": "Argos ги нема потребните податоци",
+    "sourceLink": "Страницата на е-набавки"
+  },
+  "source": {
+    "fetched": "Преземено на",
+    "hash": "SHA-256 на снимката"
+  },
+  "singleOffer": {
+    "title": "Дел {{number}}: {{indicator}}",
+    "lotSubject": "Предмет на делот",
+    "offerCount": "Број на понуди",
+    "procedureType": "Вид на постапка",
+    "unitPrices": "Понудите за овој дел изгледаат како цени по единица. Бројот на понуди сепак е број.",
+    "contractRecords": "Договори за делот ({{total}})",
+    "publishedAt": "Објавен",
+    "contractLink": "Договорот на е-набавки"
   }
 }

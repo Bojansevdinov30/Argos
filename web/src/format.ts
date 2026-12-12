@@ -53,6 +53,11 @@ export function useFormat() {
     return t('format.percent', { value: `${value > 0 ? '+' : ''}${amount(value)}` })
   }
 
+  /** A share from 0 to 1, as a whole percentage without a sign, e.g. "60 %". */
+  function share(value: number): string {
+    return t('format.percent', { value: String(Math.round(value * 100)) })
+  }
+
   /** An amount in denars, e.g. "1.500.000,00 ден." in Macedonian. */
   function denars(value: number): string {
     return t('format.denars', { amount: amount(value) })
@@ -86,5 +91,5 @@ export function useFormat() {
     })
   }
 
-  return { amount, signed, percent, denars, knownDenars, dateTime, date }
+  return { amount, signed, percent, share, denars, knownDenars, dateTime, date }
 }

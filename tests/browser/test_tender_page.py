@@ -71,11 +71,11 @@ def test_a_visitor_opens_a_tender_and_sees_its_facts_lots_and_source(page: Page)
         "href",
         f"https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie/{X_RAY_SUPPLIES}/14",
     )
-    expect(fact(page, "tender.snapshotFetched").locator("time")).to_have_attribute(
+    expect(fact(page, "source.fetched").locator("time")).to_have_attribute(
         "datetime", re.compile(r"^\d{4}-\d{2}-\d{2}T")
     )
     recorded = RECORDING.notice("21617/2026").content
-    expect(fact(page, "tender.snapshotHash")).to_have_text(hashlib.sha256(recorded).hexdigest())
+    expect(fact(page, "source.hash")).to_have_text(hashlib.sha256(recorded).hexdigest())
 
     expect(region(page, "tender.contracts", 0)).to_contain_text(MK["tender.noContracts"])
 
@@ -86,7 +86,9 @@ def test_a_published_estimate_is_shown_in_denars(page: Page) -> None:
     sign_in(page)
 
     expect(fact(page, "tender.estimatedValue")).to_contain_text(re.compile(r"1\.500\.000"))
-    expect(page.get_by_role("listitem")).to_have_text([re.compile("Канцелариски материјали")])
+    expect(region(page, "tender.lots", 1).get_by_role("listitem")).to_have_text(
+        [re.compile("Канцелариски материјали")]
+    )
 
 
 def test_a_visitor_sees_a_tenders_bidders_awards_and_contracts_and_opens_the_supplier(

@@ -67,8 +67,6 @@
     "lot": "Lot {{number}}",
     "source": "Source",
     "portalLink": "The notice on e-nabavki",
-    "snapshotFetched": "Fetched on",
-    "snapshotHash": "SHA-256 of the snapshot",
     "noContracts": "Argos has no Contract for this Tender yet, so it knows no Bidders or Awards either.",
     "contracts": "Contracts ({{total}})",
     "bidders": "Bidders ({{total}})",
@@ -254,5 +252,45 @@
     "october": "October",
     "november": "November",
     "december": "December"
+  },
+  "schemeFamily": {
+    "restrictive_specification": "Restrictive Specification",
+    "collusion": "Collusion",
+    "connected_supplier": "Connected Supplier",
+    "price_anomaly": "Price Anomaly",
+    "procedural_abuse": "Procedural Abuse"
+  },
+  "risk": {
+    "scores": "Risk Scores",
+    "scoresNote": "Risk Scores and Risk Indicators are a prompt for review, not a conclusion. The coverage says how much of the data they need Argos has.",
+    "composite": "Composite Risk Score",
+    "score": "{{score}} of 100",
+    "noData": "No data",
+    "coverage": "Coverage: {{coverage}}",
+    "results": "Risk Indicators ({{total}})",
+    "noResults": "Argos has no Risk Indicators for this Tender.",
+    "state": {
+      "triggered": "Marked for review",
+      "not_triggered": "Not marked",
+      "no_data": "Not enough data"
+    },
+    "coverageFlag": "Data",
+    "hasData": "Argos has the data it needs",
+    "hasNoData": "Argos lacks the data it needs",
+    "sourceLink": "The page on e-nabavki"
+  },
+  "source": {
+    "fetched": "Fetched on",
+    "hash": "SHA-256 of the snapshot"
+  },
+  "singleOffer": {
+    "title": "Lot {{number}}: {{indicator}}",
+    "lotSubject": "Subject of the Lot",
+    "offerCount": "Number of offers",
+    "procedureType": "Procedure Type",
+    "unitPrices": "The offers for this Lot look like prices per unit. The number of offers is still a count.",
+    "contractRecords": "Contracts for the Lot ({{total}})",
+    "publishedAt": "Published",
+    "contractLink": "The Contract on e-nabavki"
   }
 }

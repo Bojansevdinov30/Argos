@@ -64,10 +64,12 @@ uv run python -m scraper backfill 2019-01-01 2026-12-11   # every record kind, n
 uv run python -m scraper progress                         # fetched and remaining, per kind and year
 uv run python -m scraper notices 2026-12-01 2026-12-07    # just the notices of a window, then the pipeline
 uv run python -m scraper check-chain                      # verify the snapshot log's hash chain
-uv run python -m pipeline                                 # turn the snapshots into core tables
+uv run python -m pipeline                                 # snapshots to core tables, Risk Indicators and Risk Scores
 ```
 
 `backfill` fetches every record kind published in the range into the snapshot log: notices, award decisions, completed procedures, Contracts, Direct Purchases, Annexes, realized Contracts, cancellations, appeals and negative references. It works newest first: the current period (2023 on) month by month backwards, then the archive years 2022 back to 2019. For those, it switches the portal's archive year the way the portal's own page does. Beneficial Owners come with each Contract's detail record, so they take no requests of their own. It stores raw responses only. The pipeline turns them into core tables, and so far it reads notices, Contracts, Direct Purchases, Annexes, realized Contracts and cancellations: the other kinds wait in the log for their own normalisers. The other options are in `uv run python -m scraper backfill --help`.
+
+After the core tables, each pipeline run computes every Risk Indicator of the code catalogue (`pipeline/catalogue.py`, which must match [docs/indicator-catalogue.md](docs/indicator-catalogue.md)) into `indicator_result`, and the Risk Scores of Tenders, Buyers and Suppliers into `risk_score`. So far the one indicator is `single_offer`. Only the latest run's results and scores are kept: a run replaces them in the same transaction that writes the core tables, so the app never shows half a run. A result keeps its figures and the ids of the snapshots they were read from; the API adds each snapshot's fetch time and hash, and renders the sentence from the code catalogue.
 
 It asks for as little as it can:
 
@@ -105,12 +107,12 @@ uv run pytest tests/seam2          # one area
 The full run needs the local Postgres, the built web app (`npm run build --prefix web`) and Chromium. Each run creates a throwaway database named `argos_test_…` on the Postgres server, migrates it, and drops it at the end. Runs never share state or leave databases behind. Tests never mock the database and never hit live websites.
 
 - **Seam 1, the pipeline** (`tests/seam1/`, `tests/test_migrations.py`): run the pipeline, then check the database state it leaves. The migrations must build an empty database and take it down again, match `db/schema.py`, and enable row level security on every table.
-- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header, the meta endpoints, the Tender detail, the Supplier detail, the Buyer detail and search.
+- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header, the meta endpoints, the Tender detail with its Risk Scores and evidence cards, the Supplier detail, the Buyer detail and search.
 - **Browser smoke tests** (`tests/browser/`): Chromium against the built app. Every test runs at phone and desktop size. The screen it ends on must pass an axe accessibility check (no serious violations) and fit the screen without sideways scrolling.
 - **The portal client** (`tests/test_portal_client.py`, `tests/test_page_lengths.py`): the rate ceiling, the adaptive rate, the stop rules and the archive years, against a fake portal on a virtual clock.
 - **The backfill** (`tests/seam1/test_backfill*.py`): newest-first order, resuming, progress, the time limit and the database budget, against a fake portal on a virtual clock.
 - **The recordings** (`tests/test_recordings.py`): one for every record kind, made by the very requests Argos sends, with no personal data left in them.
-- **Guards**: the wording guard (`tests/test_wording.py`) and the catalogue check (`tests/test_catalogues.py`).
+- **Guards**: the wording guard (`tests/test_wording.py`), the catalogue check (`tests/test_catalogues.py`), and the indicator catalogue check (`tests/test_indicator_catalogue.py`): the code catalogue against `docs/indicator-catalogue.md`, and its wording against the wording guard.
 
 The pipeline, API and browser tests fill the database from recorded portal responses in `tests/fixtures/e_nabavki/`. There is one folder per record kind. These are real responses with contact persons, Beneficial Owners and other personal data masked, and tests replay them through `tests/support/portal.py`. To re-record some on purpose, run `uv run python -m tests.fixtures.record_e_nabavki notices contracts`. With no kinds named it records them all, in about 25 requests to the live portal. The recorder masks every personal field and refuses to write a file in which a personal value survived. Then update the tests' expected values. `tests/fixtures/e_nabavki/contract-cases/`, `direct-purchase-cases/`, `annex-cases/`, `realized-contract-cases/`, `cancellation-cases/` and `notice-cases/` hold records chosen for the cases the pipeline must handle (see each folder's `cases.json`). They were copied, masked the same way, from a snapshot log an earlier backfill filled, by `uv run python -m tests.fixtures.copy_from_log [SET ...]`, which sends nothing to the portal and writes nothing to that database.
 

@@ -31,7 +31,9 @@ BIDDER = "bidder"
 GROUP_MEMBER = "group_member"
 SUBCONTRACTOR = "subcontractor"
 
-_EMBS = re.compile(r"\d{7}")
+# An ЕМБС: 7 digits. Also the pattern of the SQL that tells a Supplier keyed by one.
+EMBS_PATTERN = "[0-9]{7}"
+_EMBS = re.compile(EMBS_PATTERN)
 _OTHER_NUMBER = "x-"  # The key's prefix for a registration number that is not an ЕМБС
 _NAME_ONLY = "n-"  # The key's prefix for a party the record gives no usable number for
 _SOLE_TRADER = re.compile(r"\bтрговец поединец\b|\bтп\b")

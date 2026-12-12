@@ -1,0 +1,256 @@
+"""The code catalogue of Risk Indicators: docs/indicator-catalogue.md, in code.
+
+The written catalogue is the source of truth. Each entry here has the same ID, Scheme
+Family, level, weight, parameters and defaults, no-data reasons and their texts, evidence
+fields and templates as its written entry (tests/test_indicator_catalogue.py compares
+them). To change one, change the written catalogue first and raise its version.
+
+Each entry also has the query that computes its results (its formula and coverage rules)
+and says which subjects its results count for, and how (the written catalogue's "Who gets
+a Risk Score"). `pipeline.indicators` runs the queries, `pipeline.scorer` turns the results
+into Risk Scores, and the API renders each result's sentence from here at read time
+(`Indicator.sentence`), so no sentence is stored.
+
+Wording follows ADR-0001: a Risk Indicator is a prompt for review, never a verdict.
+Albanian may lag behind: where a text has no Albanian yet, the sentence's `sq` is null.
+"""
+
+import string
+from collections.abc import Mapping
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Any, Literal, get_args
+
+from pipeline import single_offer
+from pipeline.parties import EMBS_PATTERN
+
+CATALOGUE_VERSION = 1  # The written catalogue's version, and the weights version of Risk Scores
+
+SchemeFamily = Literal[
+    "restrictive_specification",
+    "collusion",
+    "connected_supplier",
+    "price_anomaly",
+    "procedural_abuse",
+]
+SCHEME_FAMILIES: tuple[SchemeFamily, ...] = get_args(SchemeFamily)
+FAMILY_WEIGHTS: Mapping[SchemeFamily, int] = dict.fromkeys(SCHEME_FAMILIES, 1)  # In the composite
+COMPOSITE: Literal["composite"] = "composite"
+
+Language = Literal["mk", "en", "sq"]
+LANGUAGES: tuple[Language, ...] = get_args(Language)
+
+# A result's state. Indicator queries name them by these bind parameters: :triggered,
+# :not_triggered and :no_data (`pipeline.indicators` binds them).
+State = Literal["triggered", "not_triggered", "no_data"]
+TRIGGERED: State = "triggered"
+NOT_TRIGGERED: State = "not_triggered"
+NO_DATA: State = "no_data"
+STATES: tuple[State, ...] = get_args(State)
+
+Level = Literal["lot", "contract", "buyer_supplier_pair"]
+BUYER_SUPPLIER_PAIR: Level = "buyer_supplier_pair"
+SubjectType = Literal["tender", "buyer", "supplier"]
+
+# The fields every result's evidence card has, besides the indicator's own.
+COMMON_EVIDENCE_FIELDS = (
+    "indicator_id",
+    "catalogue_version",
+    "run_id",
+    "level",
+    "subject_key",
+    "state",
+    "coverage",
+    "no_data_reason",
+    "sentence",
+    "source",
+    "parameters",
+)
+
+
+def supplier_may_receive_a_risk_score(supplier: str) -> str:
+    """The written catalogue's "Suppliers that may receive a Risk Score", as an SQL condition
+    on the `supplier` row named `supplier`: one keyed by its 7-digit ЕМБС, or a Sole Trader
+    whatever its key. Any other party could be a natural person (ADR-0001), so it gets no
+    Buyer–Supplier pair result and no Risk Score."""
+    return f"({supplier}.id ~ '^{EMBS_PATTERN}$' or {supplier}.is_sole_trader)"
+
+
+@dataclass(frozen=True)
+class Wording:
+    """One text in each language. Albanian may lag: None until it is translated."""
+
+    mk: str
+    en: str
+    sq: str | None = None
+
+    def in_language(self, language: Language) -> str | None:
+        text: str | None = getattr(self, language)
+        return text
+
+
+@dataclass(frozen=True)
+class NoDataReason:
+    code: str
+    text: Wording
+
+
+@dataclass(frozen=True)
+class CountsFor:
+    """A kind of subject an indicator's results count for, and its strength there.
+
+    share: the triggered results over the results with data (Lots and Contracts, parts of
+    one Tender). any: 1 when any result with data is triggered, else 0 (Buyer–Supplier
+    pairs, for their Buyer and their Supplier). Results count for the subject named in
+    their `tender_id`, `buyer_id` or `supplier_id`.
+
+    The indicator applies at a subject (the written catalogue's "Applies there when") where
+    it has at least one result there; or, for `always`, at every subject of the kind: every
+    Tender, every Buyer, every Supplier that may receive a Risk Score. Where it applies
+    without a result, its coverage there is 0.
+    """
+
+    subject_type: SubjectType
+    strength: Literal["share", "any"]
+    applies: Literal["with_results", "always"] = "with_results"
+
+
+@dataclass(frozen=True)
+class Indicator:
+    id: str
+    name: Wording
+    family: SchemeFamily
+    level: Level
+    is_absolute: bool
+    weight: int
+    parameters: Mapping[str, Any]  # By name: the defaults the written catalogue gives
+    no_data_reasons: tuple[NoDataReason, ...]  # In the order they are checked
+    evidence_fields: tuple[str, ...]  # Besides the common ones
+    template: Wording  # The sentence of a triggered result
+    counts_for: tuple[CountsFor, ...]
+    # The query giving its results, one row per subject, with the columns subject_key,
+    # state, value, no_data_reason, tender_id, buyer_id, supplier_id and evidence. It binds
+    # the parameters by their names, and the states as :triggered, :not_triggered and
+    # :no_data.
+    results_query: str
+    # The evidence fields that order its results in a list, such as a Tender's.
+    order_by: tuple[str, ...]
+
+    def reason(self, code: str) -> NoDataReason:
+        return next(reason for reason in self.no_data_reasons if reason.code == code)
+
+    def sentence(
+        self, state: State, no_data_reason: str | None, evidence: Mapping[str, Any]
+    ) -> dict[Language, str | None]:
+        """The result's plain sentence in each language; None where a text is missing."""
+        return {
+            language: self._sentence(language, state, no_data_reason, evidence)
+            for language in LANGUAGES
+        }
+
+    def _sentence(
+        self,
+        language: Language,
+        state: State,
+        no_data_reason: str | None,
+        evidence: Mapping[str, Any],
+    ) -> str | None:
+        name = self.name.in_language(language)
+        if state == TRIGGERED:
+            template = self.template.in_language(language)
+            if template is None:
+                return None
+            values = {**self.parameters, **evidence}
+            return template.format(
+                **{key: _formatted(values[key], language) for key in placeholders(template)}
+            )
+        if state == NOT_TRIGGERED:
+            shared = NOT_TRIGGERED_SENTENCE.in_language(language)
+            return None if shared is None or name is None else shared.format(indicator_name=name)
+        shared = NO_DATA_SENTENCE.in_language(language)
+        reason = self.reason(no_data_reason).text.in_language(language) if no_data_reason else None
+        if shared is None or name is None or reason is None:
+            return None
+        return shared.format(indicator_name=name, no_data_reason=reason)
+
+
+def placeholders(template: str) -> set[str]:
+    """The `{name}` placeholders of a template."""
+    return {name for _, name, _, _ in string.Formatter().parse(template) if name}
+
+
+def _formatted(value: Any, language: Language) -> str:
+    """A placeholder's value as the sentence shows it: amounts and percentages to two
+    decimals, texts as published."""
+    if isinstance(value, bool):
+        raise TypeError("A sentence has no place for a yes or no")
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float | Decimal):
+        english = f"{value:,.2f}"
+        if language == "en":
+            return english
+        return english.replace(",", " ").replace(".", ",").replace(" ", ".")
+    return str(value)
+
+
+# The sentences of results that are not triggered (the written catalogue's "Shared sentences").
+NOT_TRIGGERED_SENTENCE = Wording(
+    mk="Индикатор за ризик „{indicator_name}“: не е означен според податоците што ги има Argos.",
+    en="Risk Indicator “{indicator_name}”: not marked, on the data Argos has.",
+)
+NO_DATA_SENTENCE = Wording(
+    mk="Индикатор за ризик „{indicator_name}“: Argos нема доволно податоци. {no_data_reason}",
+    en="Risk Indicator “{indicator_name}”: Argos does not have enough data. {no_data_reason}",
+)
+
+SINGLE_OFFER = Indicator(
+    id="single_offer",
+    name=Wording(mk="Само една понуда", en="Single offer"),
+    family="procedural_abuse",
+    level="lot",
+    is_absolute=True,
+    weight=1,
+    parameters={"excluded_procedure_types": ["ProcedureForTalkingWithoutPreviousAnnouncement"]},
+    no_data_reasons=(
+        NoDataReason(
+            single_offer.NO_CONTRACT_RECORD,
+            Wording(
+                mk="Argos сѐ уште нема договор за овој дел, па не го знае бројот на понуди.",
+                en="Argos has no Contract record for this Lot yet, so it doesn't know its "
+                "number of offers.",
+            ),
+        ),
+        NoDataReason(
+            single_offer.OFFER_COUNT_MISSING,
+            Wording(
+                mk="Ниту еден договор за овој дел не го наведува бројот на понуди.",
+                en="No Contract record of this Lot gives its number of offers.",
+            ),
+        ),
+        NoDataReason(
+            single_offer.OFFER_COUNT_CONTRADICTS_SUPPLIERS,
+            Wording(
+                mk="Договорите за овој дел наведуваат повеќе добавувачи отколку што е бројот "
+                "на понуди.",
+                en="The Contract records of this Lot name more Suppliers than the number of "
+                "offers they give.",
+            ),
+        ),
+    ),
+    evidence_fields=single_offer.EVIDENCE_FIELDS,
+    template=Wording(
+        mk="Индикатор за ризик за преглед: за дел {lot_number} („{lot_subject}“) од тендерот "
+        "со број на оглас {notice_number} е поднесена само една понуда. Тоа е повод за "
+        "преглед, а не заклучок.",
+        en="Risk Indicator for review: Lot {lot_number} (“{lot_subject}”) of the Tender with "
+        "notice number {notice_number} received only one offer. This is a prompt for review, "
+        "not a conclusion.",
+    ),
+    counts_for=(CountsFor("tender", "share"),),
+    results_query=single_offer.RESULTS_QUERY,
+    order_by=("notice_number", "lot_number"),
+)
+
+CATALOGUE: tuple[Indicator, ...] = (SINGLE_OFFER,)
+BY_ID: Mapping[str, Indicator] = {indicator.id: indicator for indicator in CATALOGUE}

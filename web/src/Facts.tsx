@@ -29,6 +29,22 @@ export function Day({ value }: { value: string | null }) {
   return <time dateTime={value}>{format.date(value)}</time>
 }
 
+/** When a snapshot of a portal page was fetched, and the SHA-256 of its body: what proves
+ * what the portal showed. */
+export function SnapshotFacts({ fetchedAt, contentHash }: { fetchedAt: string; contentHash: string }) {
+  const { t } = useTranslation()
+  return (
+    <dl className="facts">
+      <Fact label={t('source.fetched')}>
+        <DateTime value={fetchedAt} />
+      </Fact>
+      <Fact label={t('source.hash')}>
+        <code className="hash">{contentHash}</code>
+      </Fact>
+    </dl>
+  )
+}
+
 type Texts = {
   loading: string
   notFound: string

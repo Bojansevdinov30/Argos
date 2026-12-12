@@ -4,7 +4,9 @@ import re
 from datetime import UTC, datetime
 from decimal import Decimal
 
-_EMBS = re.compile(r"\d{7}")
+from pipeline.parties import EMBS_PATTERN
+
+_EMBS = re.compile(EMBS_PATTERN)
 
 
 def amount(value: Decimal | None) -> float | None:

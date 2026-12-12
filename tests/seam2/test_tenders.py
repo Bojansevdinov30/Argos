@@ -72,6 +72,8 @@ def test_a_tender_has_its_buyer_procedure_lots_portal_link_and_snapshot(
     tender = response.json()
     for of_contracts in ("bidders", "bidders_exact_per_lot", "awards", "contracts"):
         tender.pop(of_contracts)
+    for of_risk in ("risk_scores", "indicator_results"):  # tests/seam2/test_tender_risk.py
+        tender.pop(of_risk)
     buyer_id = tender["buyer"].pop("id")
     published_at, bid_deadline = tender.pop("published_at"), tender.pop("bid_deadline")
     snapshot = tender.pop("snapshot")

@@ -1,5 +1,5 @@
-"""Tenders: one Tender in detail, with its Contracts, its cancellations and the snapshot it
-was read from."""
+"""Tenders: one Tender in detail, with its Contracts, its cancellations, its Risk Scores and
+Risk Indicator results, and the snapshot it was read from."""
 
 from datetime import UTC, datetime
 from uuid import UUID
@@ -8,10 +8,11 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from api import cancellations, contracts, paths
+from api import cancellations, contracts, paths, risk
 from api.cancellations import Cancellation, Cancelled
 from api.contracts import TenderContracts
 from api.database import DatabaseConnection
+from api.risk import EvidenceCard, RiskScores
 from api.values import amount, utc
 from db.schema import buyer, lot, snapshot, tender
 
@@ -61,13 +62,17 @@ class Tender(TenderContracts):
     cancellations: list[Cancellation]  # Oldest first; none for a Tender that goes on
     portal_url: str
     snapshot: Snapshot
+    risk_scores: RiskScores  # Per Scheme Family and composite, each with its coverage
+    # Its Lots' Risk Indicator results, each with its evidence card: by indicator, then Lot.
+    indicator_results: list[EvidenceCard]
 
 
 @router.get("/{tender_id}", responses={404: {"description": "No such Tender"}})
 def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
     """One Tender: its Buyer, Procedure Type, CPV codes, estimate, dates and Lots, its
-    Bidders, Awards and Contracts, its cancellations, a link to its page on e-nabavki and
-    the snapshot it was read from."""
+    Bidders, Awards and Contracts, its cancellations, its Risk Scores and Risk Indicator
+    results with their evidence, a link to its page on e-nabavki and the snapshot it was
+    read from."""
     try:
         key = UUID(tender_id)
     except ValueError:
@@ -122,4 +127,6 @@ def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
         bidders_exact_per_lot=of_contracts.bidders_exact_per_lot,
         awards=of_contracts.awards,
         contracts=of_contracts.contracts,
+        risk_scores=risk.scores_of(connection, "tender", str(key)),
+        indicator_results=risk.results_of_tender(connection, key),
     )

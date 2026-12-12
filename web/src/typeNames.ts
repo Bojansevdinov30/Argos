@@ -18,9 +18,16 @@ const PROCEDURE_TYPES = [
   'LowEstimatedValueProcedureEMarket',
 ] as const
 const CONTRACT_TYPES = ['Goods', 'Services', 'Works'] as const
+const SCHEME_FAMILIES = [
+  'restrictive_specification',
+  'collusion',
+  'connected_supplier',
+  'price_anomaly',
+  'procedural_abuse',
+] as const
 
-/** The names of Procedure Types and contract types, as the API codes them, in the
- * visitor's language. */
+/** The names of Procedure Types, contract types and Scheme Families, as the API codes them,
+ * in the visitor's language. */
 export function useTypeNames() {
   const { t } = useTranslation()
 
@@ -36,5 +43,11 @@ export function useTypeNames() {
     return known ? t(`contractType.${known}`) : code
   }
 
-  return { procedureType, contractType }
+  /** A Scheme Family's name, e.g. "Procedural Abuse" for procedural_abuse. */
+  function schemeFamily(code: string): string {
+    const known = SCHEME_FAMILIES.find((family) => family === code)
+    return known ? t(`schemeFamily.${known}`) : code
+  }
+
+  return { procedureType, contractType, schemeFamily }
 }

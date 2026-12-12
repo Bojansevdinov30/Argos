@@ -14,6 +14,7 @@ from sqlalchemy import (
     Column,
     Date,
     DateTime,
+    Double,
     ForeignKey,
     ForeignKeyConstraint,
     Identity,
@@ -28,6 +29,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects.postgresql import JSONB
 
 metadata = MetaData(
     naming_convention={
@@ -624,4 +626,122 @@ call_off = Table(
     ),
     comment="A Contract concluded under a framework agreement, as the Buyer reports it "
     "quarterly in the Direct Purchases list. Neither a Direct Purchase nor a Tender.",
+)
+
+# Risk Indicators and Risk Scores (docs/indicator-catalogue.md). Only the latest pipeline
+# run's rows are kept: each run replaces them in the transaction that writes its own.
+indicator_result = Table(
+    "indicator_result",
+    metadata,
+    Column(
+        "indicator_id", Text, primary_key=True, comment="The Risk Indicator, e.g. single_offer."
+    ),
+    Column(
+        "subject_key",
+        Text,
+        primary_key=True,
+        comment="The subject the result is about, keyed as its level keys it: "
+        "{notice_number}:{lot_number} for a Lot, the Contract's id for a Contract, "
+        "{buyer_id}:{supplier_id} for a Buyer–Supplier pair.",
+    ),
+    Column("family", Text, nullable=False, comment="The Risk Indicator's Scheme Family."),
+    Column("level", Text, nullable=False),
+    Column("state", Text, nullable=False),
+    Column("value", Numeric, comment="The indicator's own figure; null when it can't be computed."),
+    Column("is_absolute", Boolean, nullable=False, comment="Absolute, not peer-relative."),
+    Column(
+        "has_data",
+        Boolean,
+        nullable=False,
+        comment="The coverage flag: true for data, false for no data.",
+    ),
+    Column("no_data_reason", Text, comment="Why there is no data: a code of the indicator's."),
+    Column(
+        "tender_id",
+        Uuid,
+        comment="The Tender the result counts for, if any. No foreign key: the normaliser may "
+        "remove a Tender before the run replaces the results that name it.",
+    ),
+    Column("buyer_id", Text, comment="The Buyer the result counts for, if any."),
+    Column(
+        "supplier_id",
+        Text,
+        comment="The Supplier the result counts for, if any: only one that may receive a "
+        "Risk Score.",
+    ),
+    Column(
+        "evidence",
+        JSONB,
+        nullable=False,
+        comment="The indicator's own evidence fields. Each source in it holds the page's "
+        "portal_url and its snapshot_id; the snapshot gives the fetch time and hash, and the "
+        "code catalogue the sentence.",
+    ),
+    Column("run_id", BigInteger, ForeignKey("pipeline_run.id"), nullable=False),
+    Column("catalogue_version", Integer, nullable=False),
+    CheckConstraint("level in ('lot', 'contract', 'buyer_supplier_pair')", name="level"),
+    CheckConstraint("state in ('triggered', 'not_triggered', 'no_data')", name="state"),
+    CheckConstraint("has_data = (state <> 'no_data')", name="has_data"),
+    CheckConstraint("(no_data_reason is null) = has_data", name="no_data_reason"),
+    Index(
+        "ix_indicator_result_tender_id",
+        "tender_id",
+        postgresql_where=text("tender_id is not null"),
+    ),
+    Index(
+        "ix_indicator_result_buyer_id",
+        "buyer_id",
+        postgresql_where=text("buyer_id is not null"),
+    ),
+    Index(
+        "ix_indicator_result_supplier_id",
+        "supplier_id",
+        postgresql_where=text("supplier_id is not null"),
+    ),
+    comment="One Risk Indicator's result for one subject, from the latest pipeline run.",
+)
+
+risk_score = Table(
+    "risk_score",
+    metadata,
+    Column("subject_type", Text, primary_key=True, comment="tender, buyer or supplier."),
+    Column(
+        "subject_id",
+        Text,
+        primary_key=True,
+        comment="The Tender's, Buyer's or Supplier's id, as text.",
+    ),
+    Column(
+        "family",
+        Text,
+        primary_key=True,
+        comment="A Scheme Family, or composite for the weighted mean of the family scores.",
+    ),
+    Column("score", Double, comment="0 to 100, unrounded; null when there is no data."),
+    Column("coverage", Double, nullable=False, comment="0 to 1."),
+    Column(
+        "weights_version",
+        Integer,
+        nullable=False,
+        comment="The version of the weights: the indicator catalogue's.",
+    ),
+    Column("run_id", BigInteger, ForeignKey("pipeline_run.id"), nullable=False),
+    CheckConstraint("subject_type in ('tender', 'buyer', 'supplier')", name="subject_type"),
+    CheckConstraint(
+        "family in ('restrictive_specification', 'collusion', 'connected_supplier', "
+        "'price_anomaly', 'procedural_abuse', 'composite')",
+        name="family",
+    ),
+    CheckConstraint("score between 0 and 100", name="score"),
+    CheckConstraint("coverage between 0 and 1", name="coverage"),
+    comment="A Risk Score of a Tender, Buyer or Supplier, per Scheme Family and composite, "
+    "from the latest pipeline run.",
+)
+# The ranked lists: subjects of one type by one family's (or the composite's) score, highest
+# first, those without data last.
+Index(
+    "ix_risk_score_ranking",
+    risk_score.c.subject_type,
+    risk_score.c.family,
+    risk_score.c.score.desc().nulls_last(),
 )

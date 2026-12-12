@@ -10,8 +10,10 @@ import {
 import { useApi } from './api.ts'
 import { BuyerLink } from './BuyerLink.tsx'
 import { type Cancellation, type Cancelled, Cancellations } from './Cancellations.tsx'
-import { DateTime, Day, Fact, NotLoaded } from './Facts.tsx'
+import { DateTime, Day, Fact, NotLoaded, SnapshotFacts } from './Facts.tsx'
 import { useFormat } from './format.ts'
+import type { EvidenceCard } from './Evidence.tsx'
+import { IndicatorResults, type RiskScores, RiskScoresSection } from './Risk.tsx'
 import { type SupplierRef, SupplierLink } from './SupplierLink.tsx'
 import { useTypeNames } from './typeNames.ts'
 
@@ -71,13 +73,15 @@ type Tender = {
   bidders_exact_per_lot: boolean | null
   awards: Award[]
   contracts: Contract[]
+  risk_scores: RiskScores
+  indicator_results: EvidenceCard[]
 }
 
 // How an Offer's price is known, as the API words it.
 const OFFER_SOURCES = ['only_offer', 'equal_offers', 'contract_value', 'other_of_two'] as const
 
-/** One Tender: whether it was cancelled, its facts, its Lots, its Bidders, Awards and
- * Contracts, and its source. */
+/** One Tender: whether it was cancelled, its facts, its Risk Scores, its Lots and their
+ * Risk Indicator results, its Bidders, Awards and Contracts, and its source. */
 export function TenderPage({ id }: { id: string }) {
   const { t } = useTranslation()
   const state = useApi<Tender>(`/api/tenders/${encodeURIComponent(id)}`)
@@ -135,6 +139,8 @@ function TenderDetail({ tender }: { tender: Tender }) {
         </Fact>
       </dl>
 
+      <RiskScoresSection scores={tender.risk_scores} />
+
       <section className="page__section" aria-labelledby="tender-lots">
         <h2 id="tender-lots">{t('tender.lots', { total: tender.lots.length })}</h2>
         <ol className="lots">
@@ -146,6 +152,8 @@ function TenderDetail({ tender }: { tender: Tender }) {
           ))}
         </ol>
       </section>
+
+      <IndicatorResults results={tender.indicator_results} />
 
       {tender.contracts.length === 0 ? (
         <section className="page__section" aria-labelledby="tender-contracts">
@@ -167,14 +175,10 @@ function TenderDetail({ tender }: { tender: Tender }) {
             {t('tender.portalLink')}
           </a>
         </p>
-        <dl className="facts">
-          <Fact label={t('tender.snapshotFetched')}>
-            <DateTime value={tender.snapshot.fetched_at} />
-          </Fact>
-          <Fact label={t('tender.snapshotHash')}>
-            <code className="hash">{tender.snapshot.content_hash}</code>
-          </Fact>
-        </dl>
+        <SnapshotFacts
+          fetchedAt={tender.snapshot.fetched_at}
+          contentHash={tender.snapshot.content_hash}
+        />
       </section>
     </main>
   )

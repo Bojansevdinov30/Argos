@@ -438,6 +438,59 @@ h5 {
   cursor: pointer;
 }
 
+/* Risk Scores: the score above its coverage. */
+.scores__score {
+  font-weight: 600;
+}
+
+/* A Risk Indicator result: a disclosure that opens its evidence card. */
+.evidence summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  cursor: pointer;
+}
+
+.evidence__title {
+  font-weight: 600;
+}
+
+.evidence__state {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.evidence__state--triggered {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.evidence__card {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.evidence__card .facts {
+  margin: 0;
+}
+
+.evidence__records {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence__records > li {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
 .hash {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-size: 0.875rem;

@@ -1,0 +1,126 @@
+import { useTranslation } from 'react-i18next'
+import { type EvidenceCard, type IndicatorView, SourceFacts, type Texts } from './Evidence.tsx'
+import { Fact } from './Facts.tsx'
+import { useFormat } from './format.ts'
+import { SingleOfferFigures, SingleOfferTitle } from './SingleOfferEvidence.tsx'
+import { useTypeNames } from './typeNames.ts'
+
+type Score = { score: number | null; coverage: number }
+
+/** A subject's Risk Scores, as the API returns them: every Scheme Family and the composite. */
+export type RiskScores = {
+  families: (Score & { family: string })[]
+  composite: Score
+  weights_version: number
+  run_id: number | null
+}
+
+/** Each indicator's view of its own evidence fields, by its ID: a new indicator with fields
+ * of its own adds its module and one line here. One without a view shows its name and the
+ * fields every card has. */
+const VIEWS: Partial<Record<string, IndicatorView>> = {
+  single_offer: { Title: SingleOfferTitle, Figures: SingleOfferFigures },
+}
+
+/** The text in the visitor's language, or in Macedonian while it has none. */
+function useInLanguage() {
+  const { i18n } = useTranslation()
+  return (texts: Texts): string => {
+    const language = i18n.resolvedLanguage
+    const text = language === 'en' ? texts.en : language === 'sq' ? texts.sq : texts.mk
+    return text ?? texts.mk
+  }
+}
+
+/** The Risk Scores of a subject: the composite and each Scheme Family, each with its
+ * coverage. A family without data says so in words, never as 0. */
+export function RiskScoresSection({ scores }: { scores: RiskScores }) {
+  const { t } = useTranslation()
+  const names = useTypeNames()
+
+  return (
+    <section className="page__section" aria-labelledby="risk-scores">
+      <h2 id="risk-scores">{t('risk.scores')}</h2>
+      <p className="note">{t('risk.scoresNote')}</p>
+      <dl className="facts scores">
+        <Fact label={t('risk.composite')}>
+          <ScoreText score={scores.composite} />
+        </Fact>
+        {scores.families.map((family) => (
+          <Fact key={family.family} label={names.schemeFamily(family.family)}>
+            <ScoreText score={family} />
+          </Fact>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+function ScoreText({ score }: { score: Score }) {
+  const { t } = useTranslation()
+  const format = useFormat()
+  return (
+    <>
+      <span className="facts__line scores__score">
+        {score.score === null
+          ? t('risk.noData')
+          : t('risk.score', { score: Math.round(score.score) })}
+      </span>
+      <span className="facts__line facts__line--quiet">
+        {t('risk.coverage', { coverage: format.share(score.coverage) })}
+      </span>
+    </>
+  )
+}
+
+/** A subject's Risk Indicator results, each opening its evidence card. */
+export function IndicatorResults({ results }: { results: EvidenceCard[] }) {
+  const { t } = useTranslation()
+  return (
+    <section className="page__section" aria-labelledby="risk-results">
+      <h2 id="risk-results">{t('risk.results', { total: results.length })}</h2>
+      {results.length === 0 ? (
+        <p>{t('risk.noResults')}</p>
+      ) : (
+        <ol className="cards">
+          {results.map((result) => (
+            <li key={`${result.indicator_id}-${result.subject_key}`} className="card">
+              <ResultCard result={result} />
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+}
+
+/** One result: its title and state, opening its evidence card as a disclosure panel. */
+function ResultCard({ result }: { result: EvidenceCard }) {
+  const { t } = useTranslation()
+  const inLanguage = useInLanguage()
+  const view = VIEWS[result.indicator_id]
+  const indicatorName = inLanguage(result.indicator_name)
+
+  return (
+    <details className="evidence">
+      <summary>
+        <span className="evidence__title">
+          {view ? <view.Title card={result} indicatorName={indicatorName} /> : indicatorName}
+        </span>
+        <span className={`evidence__state evidence__state--${result.state}`}>
+          {t(`risk.state.${result.state}`)}
+        </span>
+      </summary>
+      <div className="evidence__card">
+        <p>{inLanguage(result.sentence)}</p>
+        <dl className="facts">
+          <Fact label={t('risk.coverageFlag')}>
+            {result.coverage === 'data' ? t('risk.hasData') : t('risk.hasNoData')}
+          </Fact>
+        </dl>
+        <SourceFacts source={result.source} linkText={t('risk.sourceLink')} />
+        {view && <view.Figures card={result} />}
+      </div>
+    </details>
+  )
+}

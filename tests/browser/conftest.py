@@ -34,7 +34,9 @@ DESKTOP = {"width": 1280, "height": 800}
 def live_server(throwaway_database_url: URL) -> Iterator[str]:
     """The whole service (API and built web app) on a local port, for the run's database."""
     if not (WEB_DIST / "index.html").is_file():
-        pytest.fail("Browser tests need the built web app: run `npm run build:all-pages` in web/.", False)
+        pytest.fail(
+            "Browser tests need the built web app: run `npm run build:all-pages` in web/.", False
+        )
 
     app = create_app(make_settings(throwaway_database_url, WEB_DIST))
     listener = socket.socket()

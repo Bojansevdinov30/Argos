@@ -194,7 +194,9 @@ def test_a_supplier_is_one_supplier_per_embs_with_every_spelling_as_an_alias(
         )
     ]
     assert rows(
-        database, "select name from supplier_alias where supplier_id = :id order by 1", id=TOZ_MK
+        database,
+        'select name from supplier_alias where supplier_id = :id order by name collate "C"',
+        id=TOZ_MK,
     ) == [
         ("Друштво за внатрешна и надворешна трговија ТОЗ-МК ДОО Скопје",),
         ("Друштво за внатрешна и надворешна трговија ТОЗ-МК ДООЕЛ Скопје",),

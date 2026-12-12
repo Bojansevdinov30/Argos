@@ -359,7 +359,7 @@ def test_a_direct_purchase_spells_its_supplier_as_one_more_alias_and_adds_no_emp
     ) == [("МАКПЕТРОЛ АД Скопје", "4030954258093", "СВ.КИРИЛ И МЕТОДИЈ 4", "СКОПЈЕ - ЦЕНТАР")]
     assert rows(
         database,
-        "select name from supplier_alias where supplier_id = :id order by name",
+        'select name from supplier_alias where supplier_id = :id order by name collate "C"',
         id=MAKPETROL,
     ) == [
         ("МАКПЕТРОЛ АД Скопје",),

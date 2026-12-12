@@ -7,7 +7,13 @@ from typing import Any
 import pytest
 
 from scraper.kinds import KINDS, KINDS_BY_NAME, NOTICES
-from tests.fixtures.record_e_nabavki import EMAIL, MASKED_EMAIL, PERSONAL_FIELDS, PLACEHOLDERS
+from tests.fixtures.record_e_nabavki import (
+    EMAIL,
+    MASKED_EMAIL,
+    PERSONAL_FIELDS,
+    PLACEHOLDERS,
+    personal_number,
+)
 from tests.support.portal import FIXTURES, load_recording, portal_client, recorded_kinds, replay
 from tests.support.virtual_time import run_virtual
 
@@ -54,6 +60,8 @@ def _check(value: Any, key: str | None, where: str, unmasked: set[str]) -> None:
     elif isinstance(value, list):
         for item in value:
             _check(item, key, f"{where}[]", unmasked)
+    elif personal_number(key, value):  # A number field holding what could be an ЕМБГ
+        unmasked.add(where)
     elif isinstance(value, str):
         if key in PERSONAL_FIELDS and value not in PLACEHOLDERS | {""}:
             unmasked.add(where)  # Where, never what

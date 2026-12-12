@@ -1,5 +1,6 @@
 """Throwaway Postgres databases and migrations, for the test harness."""
 
+import json
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -82,3 +83,21 @@ def empty_all_tables(engine: Engine) -> None:
 
 def quote(engine: Engine, identifier: str) -> str:
     return engine.dialect.identifier_preparer.quote(identifier)
+
+
+def core_rows_as_json(engine: Engine) -> str:
+    """Every row of every table but the snapshot log and the bookkeeping, as one JSON text:
+    what a check for values that must never reach the core tables searches."""
+    with engine.connect() as connection:
+        tables = connection.execute(
+            text(
+                "select tablename from pg_tables where schemaname = 'public'"
+                " and tablename not in ('snapshot', 'alembic_version', 'pipeline_run')"
+                " order by tablename"
+            )
+        ).scalars()
+        rows = {
+            table: connection.execute(text(f"select row_to_json(t) from {table} t")).scalars().all()
+            for table in tables
+        }
+    return json.dumps(rows, ensure_ascii=False, default=str)

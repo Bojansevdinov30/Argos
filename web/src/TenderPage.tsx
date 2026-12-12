@@ -1,6 +1,37 @@
-import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useApi } from './api.ts'
+import { DateTime, Day, Fact, NotLoaded } from './Facts.tsx'
 import { useFormat } from './format.ts'
+import { type SupplierRef, SupplierLink } from './SupplierLink.tsx'
+
+type Offer = { supplier: SupplierRef; price: number; source: string }
+
+type Award = {
+  lot_number: number
+  subject: string
+  contract_id: string
+  supplier: SupplierRef
+  number_of_offers: number | null
+  highest_offer: number | null
+  lowest_offer: number | null
+  offers_are_unit_prices: boolean
+  offers: Offer[]
+}
+
+type Contract = {
+  id: string
+  contract_number: string | null
+  supplier: SupplierRef
+  group_members: SupplierRef[]
+  subcontractors: SupplierRef[]
+  lot_numbers: number[]
+  value_with_vat: number | null
+  value_without_vat: number | null
+  signed_on: string | null
+  published_at: string | null
+  is_framework_agreement: boolean
+  portal_url: string
+}
 
 /** A Tender as GET /api/tenders/{id} returns it. */
 type Tender = {
@@ -20,13 +51,11 @@ type Tender = {
   lots: { number: number; subject: string }[]
   portal_url: string
   snapshot: { fetched_at: string; content_hash: string; entry_hash: string }
+  bidders: SupplierRef[]
+  bidders_exact_per_lot: boolean | null
+  awards: Award[]
+  contracts: Contract[]
 }
-
-type State =
-  | { status: 'loading' }
-  | { status: 'notFound' }
-  | { status: 'failed' }
-  | { status: 'loaded'; tender: Tender }
 
 // The Procedure Types and contract types the catalogues name; any other code shows as is.
 const PROCEDURE_TYPES = [
@@ -46,44 +75,29 @@ const PROCEDURE_TYPES = [
   'LowEstimatedValueProcedureEMarket',
 ] as const
 const CONTRACT_TYPES = ['Goods', 'Services', 'Works'] as const
+// How an Offer's price is known, as the API words it.
+const OFFER_SOURCES = ['only_offer', 'equal_offers', 'contract_value', 'other_of_two'] as const
 
-/** One Tender: its facts, its Lots, and where the data came from. */
+/** One Tender: its facts, its Lots, its Bidders, Awards and Contracts, and its source. */
 export function TenderPage({ id }: { id: string }) {
   const { t } = useTranslation()
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const state = useApi<Tender>(`/api/tenders/${encodeURIComponent(id)}`)
 
-  useEffect(() => {
-    const controller = new AbortController()
-    void loadTender(id, controller.signal).then((next) => {
-      if (next) setState(next)
-    })
-    return () => controller.abort()
-  }, [id])
-
-  switch (state.status) {
-    case 'loading':
-      return (
-        <main className="tender">
-          <output>{t('tender.loading')}</output>
-        </main>
-      )
-    case 'notFound':
-      return (
-        <main className="tender">
-          <h1>{t('tender.notFound')}</h1>
-          <p>{t('tender.notFoundHelp')}</p>
-        </main>
-      )
-    case 'failed':
-      return (
-        <main className="tender">
-          <h1>{t('tender.failed')}</h1>
-          <p role="alert">{t('tender.failedHelp')}</p>
-        </main>
-      )
-    case 'loaded':
-      return <TenderDetail tender={state.tender} />
+  if (state.status !== 'loaded') {
+    return (
+      <NotLoaded
+        status={state.status}
+        texts={{
+          loading: t('tender.loading'),
+          notFound: t('tender.notFound'),
+          notFoundHelp: t('tender.notFoundHelp'),
+          failed: t('tender.failed'),
+          failedHelp: t('tender.failedHelp'),
+        }}
+      />
+    )
   }
+  return <TenderDetail tender={state.data} />
 }
 
 function TenderDetail({ tender }: { tender: Tender }) {
@@ -102,7 +116,7 @@ function TenderDetail({ tender }: { tender: Tender }) {
   }
 
   return (
-    <main className="tender">
+    <main className="page">
       <h1>{tender.subject}</h1>
       <dl className="facts">
         <Fact label={t('tender.noticeNumber')}>{tender.notice_number}</Fact>
@@ -128,7 +142,7 @@ function TenderDetail({ tender }: { tender: Tender }) {
         </Fact>
       </dl>
 
-      <section className="tender__section" aria-labelledby="tender-lots">
+      <section className="page__section" aria-labelledby="tender-lots">
         <h2 id="tender-lots">{t('tender.lots', { total: tender.lots.length })}</h2>
         <ol className="lots">
           {tender.lots.map((lot) => (
@@ -140,7 +154,20 @@ function TenderDetail({ tender }: { tender: Tender }) {
         </ol>
       </section>
 
-      <section className="tender__section" aria-labelledby="tender-source">
+      {tender.contracts.length === 0 ? (
+        <section className="page__section" aria-labelledby="tender-contracts">
+          <h2 id="tender-contracts">{t('tender.contracts', { total: 0 })}</h2>
+          <p>{t('tender.noContracts')}</p>
+        </section>
+      ) : (
+        <>
+          <Bidders bidders={tender.bidders} exactPerLot={tender.bidders_exact_per_lot ?? false} />
+          <Awards awards={tender.awards} />
+          <Contracts contracts={tender.contracts} />
+        </>
+      )}
+
+      <section className="page__section" aria-labelledby="tender-source">
         <h2 id="tender-source">{t('tender.source')}</h2>
         <p>
           <a href={tender.portal_url} target="_blank" rel="noopener noreferrer">
@@ -160,36 +187,169 @@ function TenderDetail({ tender }: { tender: Tender }) {
   )
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Bidders({ bidders, exactPerLot }: { bidders: SupplierRef[]; exactPerLot: boolean }) {
+  const { t } = useTranslation()
   return (
-    <div className="facts__fact">
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
+    <section className="page__section" aria-labelledby="tender-bidders">
+      <h2 id="tender-bidders">{t('tender.bidders', { total: bidders.length })}</h2>
+      {!exactPerLot && <p className="note">{t('tender.biddersNotPerLot')}</p>}
+      <ul className="parties">
+        {bidders.map((bidder) => (
+          <li key={bidder.id}>
+            <SupplierLink supplier={bidder} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
-function DateTime({ value }: { value: string | null }) {
+function Awards({ awards }: { awards: Award[] }) {
   const { t } = useTranslation()
-  const format = useFormat()
-  if (value === null) return t('tender.noDate')
-  return <time dateTime={value}>{format.dateTime(value)}</time>
+  return (
+    <section className="page__section" aria-labelledby="tender-awards">
+      <h2 id="tender-awards">{t('tender.awards', { total: awards.length })}</h2>
+      <ol className="cards">
+        {awards.map((award) => (
+          <li key={`${award.contract_id}-${award.lot_number}`} className="card">
+            <AwardDetail award={award} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
 }
 
-/** Fetch the Tender. Undefined when the request was abandoned or the visitor sent away. */
-async function loadTender(id: string, signal: AbortSignal): Promise<State | undefined> {
-  try {
-    const response = await fetch(`/api/tenders/${encodeURIComponent(id)}`, { signal })
-    if (response.status === 401) {
-      // The session ended: back through the gate, then back here.
-      const here = window.location.pathname + window.location.search
-      window.location.assign(`/gate?next=${encodeURIComponent(here)}`)
-      return undefined
-    }
-    if (response.status === 404) return { status: 'notFound' }
-    if (!response.ok) return { status: 'failed' }
-    return { status: 'loaded', tender: (await response.json()) as Tender }
-  } catch {
-    return signal.aborted ? undefined : { status: 'failed' }
+function AwardDetail({ award }: { award: Award }) {
+  const { t } = useTranslation()
+  const format = useFormat()
+
+  // Unit prices are no amounts in denars: they are shown as bare figures.
+  function offerFigure(value: number | null): string {
+    if (value === null) return t('common.notKnown')
+    return award.offers_are_unit_prices ? format.amount(value) : format.denars(value)
   }
+
+  function sourceName(source: string): string {
+    const known = OFFER_SOURCES.find((name) => name === source)
+    return known ? t(`offerSource.${known}`) : source
+  }
+
+  return (
+    <>
+      <h3>{t('tender.awardTitle', { number: award.lot_number, subject: award.subject })}</h3>
+      <dl className="facts">
+        <Fact label={t('tender.supplier')}>
+          <SupplierLink supplier={award.supplier} />
+        </Fact>
+        <Fact label={t('tender.numberOfOffers')}>
+          {award.number_of_offers ?? t('common.notKnown')}
+        </Fact>
+        <Fact label={t('tender.highestOffer')}>{offerFigure(award.highest_offer)}</Fact>
+        <Fact label={t('tender.lowestOffer')}>{offerFigure(award.lowest_offer)}</Fact>
+      </dl>
+      {award.offers_are_unit_prices ? (
+        <p className="note">{t('tender.unitPrices')}</p>
+      ) : award.offers.length === 0 ? (
+        <p className="note">{t('tender.noKnownOffers')}</p>
+      ) : (
+        <>
+          <h4>{t('tender.knownOffers')}</h4>
+          <ul className="offers">
+            {award.offers.map((offer) => (
+              <li key={offer.supplier.id} className="offers__offer">
+                <SupplierLink supplier={offer.supplier} />
+                <span className="offers__figures">
+                  <span className="offers__price">{format.denars(offer.price)}</span>
+                  <span className="note">{sourceName(offer.source)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  )
+}
+
+function Contracts({ contracts }: { contracts: Contract[] }) {
+  const { t } = useTranslation()
+  return (
+    <section className="page__section" aria-labelledby="tender-contracts">
+      <h2 id="tender-contracts">{t('tender.contracts', { total: contracts.length })}</h2>
+      <ol className="cards">
+        {contracts.map((contract) => (
+          <li key={contract.id} className="card">
+            <ContractDetail contract={contract} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function ContractDetail({ contract }: { contract: Contract }) {
+  const { t } = useTranslation()
+  const format = useFormat()
+  return (
+    <>
+      <h3>
+        {contract.contract_number
+          ? t('contract.title', { number: contract.contract_number })
+          : t('contract.withoutNumber')}
+      </h3>
+      <dl className="facts">
+        <Fact label={t('contract.supplier')}>
+          <SupplierLink supplier={contract.supplier} />
+        </Fact>
+        {contract.group_members.length > 0 && (
+          <Fact label={t('contract.groupMembers')}>
+            <PartyList parties={contract.group_members} />
+          </Fact>
+        )}
+        {contract.subcontractors.length > 0 && (
+          <Fact label={t('contract.subcontractors')}>
+            <PartyList parties={contract.subcontractors} />
+          </Fact>
+        )}
+        <Fact label={t('contract.lots')}>{contract.lot_numbers.join(', ')}</Fact>
+        <Fact label={t('contract.valueWithoutVat')}>
+          {contract.value_without_vat === null
+            ? t('common.notKnown')
+            : format.denars(contract.value_without_vat)}
+        </Fact>
+        <Fact label={t('contract.valueWithVat')}>
+          {contract.value_with_vat === null
+            ? t('common.notKnown')
+            : format.denars(contract.value_with_vat)}
+        </Fact>
+        <Fact label={t('contract.signedOn')}>
+          <Day value={contract.signed_on} />
+        </Fact>
+        <Fact label={t('contract.publishedAt')}>
+          <DateTime value={contract.published_at} />
+        </Fact>
+      </dl>
+      {contract.is_framework_agreement && (
+        <p className="note">{t('contract.frameworkAgreement')}</p>
+      )}
+      <p>
+        <a href={contract.portal_url} target="_blank" rel="noopener noreferrer">
+          {t('contract.portalLink')}
+        </a>
+      </p>
+    </>
+  )
+}
+
+function PartyList({ parties }: { parties: SupplierRef[] }) {
+  return (
+    <ul className="parties">
+      {parties.map((party) => (
+        <li key={party.id}>
+          <SupplierLink supplier={party} />
+        </li>
+      ))}
+    </ul>
+  )
 }

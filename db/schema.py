@@ -10,10 +10,12 @@ from sqlalchemy import (
     ARRAY,
     BigInteger,
     Boolean,
+    CheckConstraint,
     Column,
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Identity,
     Index,
     Integer,
@@ -173,4 +175,153 @@ lot = Table(
     Column("number", Integer, primary_key=True),
     Column("subject", Text, nullable=False),
     comment="A separately awarded part of a Tender. An undivided Tender has exactly one.",
+)
+
+supplier = Table(
+    "supplier",
+    metadata,
+    Column(
+        "id",
+        Text,
+        primary_key=True,
+        comment="The ЕМБС (7 digits). A party without one: 'x-' and the registration number "
+        "its record gives, or else 'n-' and a digest of its name. A number that could be a "
+        "person's ЕМБГ is never used.",
+    ),
+    Column("name", Text, nullable=False, comment="The latest spelling seen."),
+    Column(
+        "edb",
+        Text,
+        comment="ЕДБ, the tax number, as the portal gives it; null where it could be a "
+        "person's ЕМБГ.",
+    ),
+    Column("address", Text),
+    Column("city", Text),
+    Column("is_sole_trader", Boolean, nullable=False, comment="Трговец поединец, by its name."),
+    Column(
+        "is_foreign",
+        Boolean,
+        nullable=False,
+        comment="The Bidder list says it is not domestic; where no list says, it has a "
+        "registration number that is not an ЕМБС. Not knowing is not foreign.",
+    ),
+    Column("first_seen", Date, comment="When a Contract record naming it was first published."),
+    comment="A Bidder or Supplier: every party a Contract record names, whether or not it "
+    "won an Award.",
+)
+
+supplier_alias = Table(
+    "supplier_alias",
+    metadata,
+    Column("supplier_id", Text, ForeignKey("supplier.id", ondelete="CASCADE"), primary_key=True),
+    Column("name", Text, primary_key=True),
+    comment="Every spelling of a Supplier's name that the Contract records use.",
+)
+
+contract = Table(
+    "contract",
+    metadata,
+    Column("id", Uuid, primary_key=True, comment="The portal's id for the Contract's record."),
+    Column("notice_number", Text, nullable=False, index=True, comment="The Tender's notice."),
+    Column(
+        "tender_id",
+        Uuid,
+        ForeignKey("tender.id"),
+        index=True,
+        comment="The one Tender with that notice number; null until Argos has it.",
+    ),
+    Column("buyer_id", Text, ForeignKey("buyer.id"), nullable=False, index=True),
+    Column("supplier_id", Text, ForeignKey("supplier.id"), nullable=False, index=True),
+    Column("subject", Text, nullable=False),
+    Column("contract_number", Text, comment="The Buyer's own number for it."),
+    Column("signed_on", Date),
+    Column("published_at", DateTime(timezone=True)),
+    Column("value_with_vat", Numeric(18, 2), comment="Denars."),
+    Column(
+        "value_without_vat",
+        Numeric(18, 2),
+        comment="Denars. For a framework agreement, its ceiling.",
+    ),
+    Column("is_framework_agreement", Boolean, nullable=False),
+    Column(
+        "bidders_exact_per_lot",
+        Boolean,
+        nullable=False,
+        comment="True when the record says the Tender is undivided, so its Bidders bid for "
+        "its one Lot. "
+        "Otherwise the portal lists Bidders without saying which Lots they bid for.",
+    ),
+    Column("portal_url", Text, nullable=False, comment="The Contract's page on e-nabavki."),
+    Column(
+        "snapshot_id",
+        BigInteger,
+        ForeignKey("snapshot.id"),
+        nullable=False,
+        comment="The snapshot this row was read from.",
+    ),
+    comment="The agreement a Buyer and a Supplier signed after one or more Awards.",
+)
+
+award = Table(
+    "award",
+    metadata,
+    Column("contract_id", Uuid, ForeignKey("contract.id", ondelete="CASCADE"), primary_key=True),
+    Column("lot_number", Integer, primary_key=True),
+    Column("subject", Text, nullable=False, comment="The Lot's subject."),
+    Column("number_of_offers", Integer),
+    Column("highest_offer", Numeric(18, 2), comment="Denars without VAT; null when unknown."),
+    Column("lowest_offer", Numeric(18, 2), comment="Denars without VAT; null when unknown."),
+    Column(
+        "offers_are_unit_prices",
+        Boolean,
+        nullable=False,
+        comment="The highest and lowest offer look like prices per unit, not for the Lot: "
+        "the highest is under 1% of the Lot's share of the Contract's value without VAT.",
+    ),
+    comment="The Award of one Lot to a Contract's Supplier, with the Lot's Offers in figures.",
+)
+
+bidder = Table(
+    "bidder",
+    metadata,
+    Column("contract_id", Uuid, ForeignKey("contract.id", ondelete="CASCADE"), primary_key=True),
+    Column("supplier_id", Text, ForeignKey("supplier.id"), primary_key=True, index=True),
+    Column(
+        "role",
+        Text,
+        primary_key=True,
+        comment="bidder: in the record's list of Bidders. group_member: in the Supplier's "
+        "joint Offer. subcontractor: named by the Supplier.",
+    ),
+    CheckConstraint("role in ('bidder', 'group_member', 'subcontractor')", name="role"),
+    comment="A party in a Contract's Tender: a Bidder, a member of the Supplier's joint "
+    "Offer, or a subcontractor.",
+)
+
+offer = Table(
+    "offer",
+    metadata,
+    Column("contract_id", Uuid, primary_key=True),
+    Column("lot_number", Integer, primary_key=True),
+    Column("supplier_id", Text, ForeignKey("supplier.id"), primary_key=True, index=True),
+    Column("price", Numeric(18, 2), nullable=False, comment="Denars without VAT."),
+    Column(
+        "source",
+        Text,
+        nullable=False,
+        comment="How the price is known. only_offer: the Lot's one Offer. equal_offers: the "
+        "Lot's highest and lowest offer are equal. contract_value: the Contract's value "
+        "without VAT matches it, alone or as the one sum of a highest or lowest offer per "
+        "Lot. other_of_two: the other Offer of a two-Offer Lot whose Supplier's is known.",
+    ),
+    ForeignKeyConstraint(
+        ["contract_id", "lot_number"],
+        ["award.contract_id", "award.lot_number"],
+        ondelete="CASCADE",
+    ),
+    CheckConstraint(
+        "source in ('only_offer', 'equal_offers', 'contract_value', 'other_of_two')",
+        name="source",
+    ),
+    comment="One Bidder's Offer for a Lot, only where its price is known.",
 )

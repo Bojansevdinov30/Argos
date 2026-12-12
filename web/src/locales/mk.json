@@ -23,6 +23,10 @@
     "title": "Индикатори за ризик во јавните набавки",
     "empty": "Сѐ уште нема податоци."
   },
+  "common": {
+    "notKnown": "Не е познато",
+    "noDate": "Нема податок"
+  },
   "tender": {
     "loading": "Се вчитува тендерот…",
     "notFound": "Тендерот не е пронајден",
@@ -38,13 +42,62 @@
     "estimateNotPublished": "Не е објавена",
     "publishedAt": "Објавен",
     "bidDeadline": "Краен рок за понуди",
-    "noDate": "Нема податок",
     "lots": "Делови ({{total}})",
     "lot": "Дел {{number}}",
     "source": "Извор",
     "portalLink": "Огласот на е-набавки",
     "snapshotFetched": "Преземено на",
-    "snapshotHash": "SHA-256 на снимката"
+    "snapshotHash": "SHA-256 на снимката",
+    "noContracts": "Argos сѐ уште нема договор за овој тендер, па не знае ниту за понудувачи ниту за доделувања.",
+    "contracts": "Договори ({{total}})",
+    "bidders": "Понудувачи ({{total}})",
+    "biddersNotPerLot": "Порталот ги наведува овие понудувачи заедно за деловите на договорите, без да каже за кој дел понудил секој од нив.",
+    "awards": "Доделувања ({{total}})",
+    "awardTitle": "Дел {{number}}: {{subject}}",
+    "supplier": "Добавувач",
+    "numberOfOffers": "Број на понуди",
+    "highestOffer": "Највисока понуда",
+    "lowestOffer": "Најниска понуда",
+    "unitPrices": "Највисоката и најниската понуда изгледаат како цени по единица, а не како цени за целиот дел.",
+    "noKnownOffers": "Од податоците не може да се утврди чија понуда која била.",
+    "knownOffers": "Понуди со позната цена"
+  },
+  "contract": {
+    "title": "Договор {{number}}",
+    "withoutNumber": "Договор",
+    "noticeNumber": "Број на оглас",
+    "buyer": "Договорен орган",
+    "supplier": "Добавувач",
+    "groupMembers": "Членови на заедничката понуда",
+    "subcontractors": "Подизведувачи",
+    "lots": "Делови",
+    "lot": "Дел {{number}}: {{subject}}",
+    "valueWithoutVat": "Вредност без ДДВ",
+    "valueWithVat": "Вредност со ДДВ",
+    "signedOn": "Склучен на",
+    "publishedAt": "Објавен",
+    "frameworkAgreement": "Рамковна спогодба: вредноста е горна граница, а не потрошен износ.",
+    "portalLink": "Договорот на е-набавки"
+  },
+  "party": {
+    "soleTrader": "Трговец поединец",
+    "foreign": "Странски"
+  },
+  "supplier": {
+    "loading": "Се вчитува добавувачот…",
+    "notFound": "Добавувачот не е пронајден",
+    "notFoundHelp": "Во Argos нема добавувач или понудувач на оваа адреса.",
+    "failed": "Добавувачот не може да се вчита",
+    "failedHelp": "Обидете се повторно подоцна.",
+    "embs": "ЕМБС",
+    "noEmbs": "Нема во записите",
+    "edb": "ЕДБ",
+    "address": "Адреса",
+    "firstSeen": "Прв пат наведен во објавен договор",
+    "aliases": "Други пишувања на името",
+    "noAliases": "Сите записи го пишуваат името исто.",
+    "awards": "Доделувања ({{total}})",
+    "noAwards": "Argos сѐ уште не знае за доделување на овој добавувач."
   },
   "procedureType": {
     "Open": "Отворена постапка",
@@ -67,9 +120,16 @@
     "Services": "Услуги",
     "Works": "Работи"
   },
+  "offerSource": {
+    "only_offer": "единствена понуда",
+    "equal_offers": "сите понуди беа со оваа цена",
+    "contract_value": "одговара на вредноста на договорот",
+    "other_of_two": "другата од двете понуди"
+  },
   "format": {
     "denars": "{{amount}} ден.",
     "dateTime": "{{day}} {{month}} {{year}} во {{time}}",
+    "date": "{{day}} {{month}} {{year}}",
     "thousandsSeparator": ".",
     "decimalSeparator": ","
   },

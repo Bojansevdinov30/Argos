@@ -1,0 +1,588 @@
+{
+  "Id": "9f4731b6-1460-4469-a857-5cefa7dea730",
+  "AnnouncementDate": "/Date(1796557167523)/",
+  "DecisionNumber": "16006/2026",
+  "TypeOfProcedureId": 1,
+  "TypeOfProcedure": "Отворена постапка",
+  "Subject": "Услуги за физичко и патролно обезбедување - Ангажирање на агенција за обезбедување имот и лица за унапредување на безбедноста и сигурноста во училиштата и градинките во Општина Гази Баба",
+  "SubjectDetailDescription": null,
+  "SectorAgreement": "Не",
+  "ProcedureIsUnderCentralAgency": false,
+  "GroupProcurement": true,
+  "ProcurementType": "Услуги",
+  "ProcureItem": "Истражни и безбедносни услуги, освен услуги за транспорт со блиндирани возила",
+  "Consultant": false,
+  "ShipmentLocationDescription": "ООУ и ЈУДГ на Општина Гази Баба",
+  "IsDividable": false,
+  "IsFrameworkAgreement": false,
+  "IsPrivatePartnership": false,
+  "OfferType": "Најниска цена",
+  "OnlyPrice": true,
+  "InternationalAnnouncement": false,
+  "UseElectronicTools": true,
+  "ElectronicToolsAdditionalInfo": null,
+  "UseElectronicAuction": false,
+  "WithoutAuctionReason": null,
+  "EntityProcedureAdditionalInformations": null,
+  "EntityProcedureaAdditionalDescrition": null,
+  "NumberOfAgreement": null,
+  "EstimatedValueIsChanged": false,
+  "AgreementWithBJN": false,
+  "ShowVendorInformations": true,
+  "IsTerminated": false,
+  "ShouldAttachContractDocuments": false,
+  "CancellationDate": null,
+  "LawVersion": 2,
+  "CentralAgencyContractingInstitutions": [],
+  "GroupProcurementContractingInstitutions": [
+    {
+      "Id": "db69a589-3e78-4023-bbbb-43fa52f47a97",
+      "Name": "ООУ Крум Тошев",
+      "EstimatedValue": 500000.0
+    },
+    {
+      "Id": "74c82f46-0311-43a7-9e0f-f9abdaa80f84",
+      "Name": "OОУ Стив Наумов - Скопје",
+      "EstimatedValue": 700000.0
+    },
+    {
+      "Id": "c8ae0a10-2d15-44c1-a8ce-ecdd0c24cf3e",
+      "Name": "оу његош -колонија идризово",
+      "EstimatedValue": 468000.0
+    },
+    {
+      "Id": "590fa856-430f-4ed3-905b-9e50d5af6429",
+      "Name": "ЈУДГ 25 МАЈ - Скопје",
+      "EstimatedValue": 287000.0
+    },
+    {
+      "Id": "4ca3be4e-e584-426c-970c-f8bfdc563935",
+      "Name": "ОУНаум Наумовски Борче - Скопје",
+      "EstimatedValue": 677966.0
+    },
+    {
+      "Id": "4d1758ee-ce1a-4fc6-b8d2-3302ad281b9b",
+      "Name": "ОУНаум Охридски - с.Булачани",
+      "EstimatedValue": 600000.0
+    },
+    {
+      "Id": "362e7d31-aec7-4de7-b816-5388caa25138",
+      "Name": "ООУ„ 22 Ноември “ Скопје-Гази Баба",
+      "EstimatedValue": 990000.0
+    },
+    {
+      "Id": "0f6086e4-91e5-4288-bf86-75b26e933787",
+      "Name": "ООУ,,Кирил и Методиј-Стајковци",
+      "EstimatedValue": 1016949.0
+    },
+    {
+      "Id": "b3629efd-e9a2-4aab-98b5-dd74794d7fac",
+      "Name": "ОOУКрсте Мисирков - Скопје",
+      "EstimatedValue": 531000.0
+    },
+    {
+      "Id": "263f3d48-f7f3-4df8-ac3b-bd4c910b0648",
+      "Name": "ОOУ Григор Прличев - Гази Баба",
+      "EstimatedValue": 468000.0
+    },
+    {
+      "Id": "76c898c9-3fe1-4fa4-b436-f7ae974910d1",
+      "Name": "ООУ Вера Јоциќ- Скопје",
+      "EstimatedValue": 493500.0
+    },
+    {
+      "Id": "1cad0bf5-7d8d-4d70-80c8-8f7ed2e1626b",
+      "Name": "ЈУДГ Детска радост - Скопје",
+      "EstimatedValue": 84745.0
+    }
+  ],
+  "DynamicPurchaseSystem": {
+    "IsDynamicPurchaseSystem": false,
+    "DynamicPurchaseSystemDurationYears": null,
+    "DynamicPurchaseSystemDurationMonths": null
+  },
+  "BidLotSubmition": {
+    "BidLotSegmentsSubmitionStr": "",
+    "BidLotSegmentsSubmition": 0,
+    "MaxBidLotNumberForSubmition": null,
+    "HasMaxBidLotNumberAssignedPerEo": false,
+    "MaxBidLotNumberAssignedPerEo": null
+  },
+  "Criterias": [
+    {
+      "Id": "305c9a09-79b0-4c4e-a70f-b51800c01cea",
+      "Value": 11,
+      "Name": "Price",
+      "Points": 100,
+      "IsPrice": true,
+      "PointsDistribution": null
+    }
+  ],
+  "Lots": [],
+  "ContactDetails": {
+    "Id": "268a9ad3-e4f8-43cd-952e-b14200e25584",
+    "UserId": "00000000-0000-0000-0000-000000000000",
+    "CiId": "00000000-0000-0000-0000-000000000000",
+    "ContractingInstitutionName": "OОУ„Дане Крапчев“ - Скопје",
+    "ContractingInstitutionAddress": "ул: Маџари бр.9-н.Ченто",
+    "ContractingInstitutionCity": "Скопје",
+    "ContractingInstitutionPostalCode": "1000",
+    "ContractingInstitutionCategory": "Правни лица основани за задоволување на потребите од јавен интерес – Член 9 став 1 алинеја б) од Законот",
+    "ContractingInstitutionMainActivity": "Образование",
+    "ContactPerson": "Маскирано Лице",
+    "ContactPhone": "000 000 000",
+    "ContactEmail": "masked@example.invalid",
+    "ContactPage": null,
+    "ContactFax": null,
+    "WebPage": null,
+    "OrganizationLogo": null,
+    "AuthorizedPersonFullName": null,
+    "AuthorizedPersonEmail": null,
+    "AuthorizedPersonPhone": null,
+    "ContractingInstitutionEmail": null,
+    "ContractingInstitutionPhone": null
+  },
+  "OtherDetails": {
+    "Id": "97246279-c97f-4a64-9cc7-b593cc30f063",
+    "IsFrameworkAgreement": false,
+    "AgreementDurationMonths": 12,
+    "AgreementDurationDays": null,
+    "AgreementDurationYears": null,
+    "AgreementStartDate": null,
+    "AgreementEndDate": null,
+    "AllowAlternativeOffers": false
+  },
+  "FrameworkAgreement": null,
+  "Definition": {
+    "Id": "90b23637-8ece-415f-928c-b51800bfff3f",
+    "WithPreviosAnnouncement": true,
+    "AnnouncementHasChanges": false,
+    "OtherAnnouncements": false,
+    "DecisionNumber": "16006/2026",
+    "DateCreated": "/Date(1796557142393)/",
+    "RelatedEntityId": "e3528612-f965-4857-beae-3e5a02f20c6d",
+    "HadElectronicAuction": false,
+    "HadBidFinalPrice": false,
+    "HasAnnouncedAcppChange": false,
+    "EvidentListId": null
+  },
+  "Information": {
+    "Id": "ff030a18-f69d-43fb-a41b-b51800bfffaa",
+    "EntityId": "00000000-0000-0000-0000-000000000000",
+    "AssignementDate": "/Date(1793660400000)/",
+    "ContractNumber": "05-217/3",
+    "NumberOfOffers": 2,
+    "HighestOfferValue": 6979981.0,
+    "LowestOfferValue": 6365000.0,
+    "VendorId": "fd3a7c6d-91d9-4810-813f-d7c85bc805f9",
+    "VendorEmb": "6737005",
+    "VendorName": "Друштво за обезбедување на лица и имот ЕКОТ ГАРД ДООЕЛ Скопје",
+    "VendorAddress": "ЃОРЧЕ ПЕТРОВ 114",
+    "VendorCity": "СКОПЈЕ - ЃОРЧЕ ПЕТРОВ",
+    "VendorState": "Република Македонија",
+    "EstimatedValue": 8649588.8,
+    "EstimatedValueVat": null,
+    "AssignedValue": 512120.0,
+    "AssignedValueVat": null,
+    "AssignedValueWithoutVat": 434000.0,
+    "Vat": {
+      "Id": 3,
+      "Value": "18"
+    },
+    "ChangedEstimatedValue": 0.0,
+    "HasChangedEstimatedValue": false,
+    "DisableChangedEstimatedValue": false,
+    "DeliveryDate": "/Date(1796511600000)/",
+    "IsCancellation": false,
+    "GroupBidMembers": {
+      "GroupEo": false,
+      "Subcontractors": true,
+      "GroupEoMembers": [],
+      "SubcontractorMembers": [
+        {
+          "VendorUserRole": null,
+          "NewVendorAdminIsSeted": false,
+          "HomeVendor": 0,
+          "Id": "6022e090-b303-4f3e-9eb4-55ad539930b3",
+          "Username": null,
+          "Name": "Агенција за обезбедување на имот и лица  СОКОЛ-ОБЕЗБЕДУВАЊЕ ДООЕЛ Скопје",
+          "SurName": null,
+          "Embg": "5994381",
+          "Phone": null,
+          "Mobile": null,
+          "Email": null,
+          "UserStatus": false,
+          "EntityId": "00000000-0000-0000-0000-000000000000",
+          "TaxNumberVendor": null
+        }
+      ]
+    },
+    "AcppChangeOldAssignedValue": 0,
+    "VatStr": "18",
+    "DueToCrisisSituation": false,
+    "CrisisSituationType": null,
+    "CrisisSituationTypeStr": "",
+    "VendorOfferers": [
+      {
+        "HomeVendor": true,
+        "VendorType": 2,
+        "VendorStatus": 0,
+        "IsChecked": true,
+        "ForeignWithNoBeneficialOwners": false,
+        "Categories": [
+          {
+            "Key": "23341df4-ba9c-419f-a2d5-73382d29fc6d",
+            "Value": "Хотелски, угостителски, рекреативни, културни, безбедносни и спортски услуги",
+            "IsSubscribed": false,
+            "IsEntityCategory": false,
+            "Currency": "EUR",
+            "Ammount": 2500.0,
+            "AmmountForeign": 40.0
+          }
+        ],
+        "BeneficialOwners": null,
+        "Id": "e4ffd1df-be32-4776-83a2-dafca16136cf",
+        "Embs": "6090958",
+        "Name": "Друштво за обезбедување на имот и лица ПРАЕТОРИАН ДООЕЛ Скопје",
+        "TaxNumber": "4030006586091",
+        "Address": "НЕВЕНА ГЕОРГИЕВА ДУЊА, 2",
+        "Settlement": "СКОПЈЕ - КИСЕЛА ВОДА",
+        "Municipality": "КИСЕЛА ВОДА",
+        "Phone": "000 000 000",
+        "Fax": "000 000 000",
+        "Email": "masked@example.invalid",
+        "Url": "www.praetorian.com.mk",
+        "IsForeignCi": false,
+        "iFrameAnnouncements": false,
+        "iFrameAnnouncementPlans": false,
+        "iFrameContracts": false,
+        "iFrameRealizedContracts": false,
+        "Status": 0,
+        "BlockedReasons": null
+      },
+      {
+        "HomeVendor": true,
+        "VendorType": 2,
+        "VendorStatus": 0,
+        "IsChecked": true,
+        "ForeignWithNoBeneficialOwners": false,
+        "Categories": [
+          {
+            "Key": "2f89c0f7-2b9f-496c-8f6c-259802852046",
+            "Value": "Градежни работи, работи поврзани со животната средина, комунални услуги, ХТЗ опрема/производи и останати поврзани стоки/услуги",
+            "IsSubscribed": false,
+            "IsEntityCategory": false,
+            "Currency": "EUR",
+            "Ammount": 2500.0,
+            "AmmountForeign": 40.0
+          },
+          {
+            "Key": "8c3ab018-a2af-4a6d-9163-2a7dd66772d1",
+            "Value": "Образовни, правни, советодавни, маркетинг услуги и услуги за привремено вработување",
+            "IsSubscribed": false,
+            "IsEntityCategory": false,
+            "Currency": "EUR",
+            "Ammount": 2500.0,
+            "AmmountForeign": 40.0
+          },
+          {
+            "Key": "23341df4-ba9c-419f-a2d5-73382d29fc6d",
+            "Value": "Хотелски, угостителски, рекреативни, културни, безбедносни и спортски услуги",
+            "IsSubscribed": false,
+            "IsEntityCategory": false,
+            "Currency": "EUR",
+            "Ammount": 2500.0,
+            "AmmountForeign": 40.0
+          }
+        ],
+        "BeneficialOwners": null,
+        "Id": "fd3a7c6d-91d9-4810-813f-d7c85bc805f9",
+        "Embs": "6737005",
+        "Name": "Друштво за обезбедување на лица и имот ЕКОТ ГАРД ДООЕЛ Скопје",
+        "TaxNumber": "4044011505629",
+        "Address": "ЃОРЧЕ ПЕТРОВ 114",
+        "Settlement": "СКОПЈЕ - ЃОРЧЕ ПЕТРОВ",
+        "Municipality": "ЃОРЧЕ ПЕТРОВ",
+        "Phone": "000 000 000",
+        "Fax": null,
+        "Email": "masked@example.invalid",
+        "Url": null,
+        "IsForeignCi": false,
+        "iFrameAnnouncements": false,
+        "iFrameAnnouncementPlans": false,
+        "iFrameContracts": false,
+        "iFrameRealizedContracts": false,
+        "Status": 0,
+        "BlockedReasons": null
+      }
+    ],
+    "HasTransparencyNotification": false,
+    "BeneficialOwnerStage": 3,
+    "BeneficialOwners": [
+      {
+        "Id": "98bb91cd-0756-431c-8d77-b51800c0205b",
+        "FullName": "Маскирано Лице",
+        "VendorId": "fd3a7c6d-91d9-4810-813f-d7c85bc805f9"
+      }
+    ]
+  },
+  "Nomenclatures": {
+    "RefferentNomenclature": true,
+    "PrimaryMainNomenclatures": [
+      {
+        "Code": "79711000-1",
+        "Description": "Услуги за следење и алармирање"
+      },
+      {
+        "Code": "79710000-4",
+        "Description": "Услуги за безбедност"
+      },
+      {
+        "Code": "79714000-2",
+        "Description": "Услуги за надзор"
+      },
+      {
+        "Code": "79713000-5",
+        "Description": "Чуварски услуги"
+      },
+      {
+        "Code": "79715000-9",
+        "Description": "Услуги за патролирање"
+      }
+    ],
+    "PrimaryAdditionalNomenclatures": [],
+    "SecondaryMainNomenclatures": [],
+    "SecondaryAdditionalNomenclatures": []
+  },
+  "NotificationAcppsLinks": [
+    {
+      "FileId": "00000000-0000-0000-0000-000000000000",
+      "EntityFileId": "00000000-0000-0000-0000-000000000000",
+      "Tooltip": "notificationacpp",
+      "ImageUrl": "../../Images/DocumentImages/izvestuvanje.png",
+      "DocumentUrl": "PublicAccess/home.aspx#/dossie-acpp/9752440b-5db9-4826-b939-48cd2eb6955b",
+      "DocumentName": "Услуги за физичко и патролно обезбедување - Ангажирање на агенција за обезбедување имот и лица за унапредување на безбедноста и сигурноста во училиштата и градинките во Општина Гази Баба",
+      "ContractId": "00000000-0000-0000-0000-000000000000",
+      "CreationDate": null,
+      "RelatedId": "9752440b-5db9-4826-b939-48cd2eb6955b",
+      "DocumentType": 0,
+      "IsGeneratedDoc": false,
+      "IsACDoc": false
+    },
+    {
+      "FileId": "00000000-0000-0000-0000-000000000000",
+      "EntityFileId": "00000000-0000-0000-0000-000000000000",
+      "Tooltip": "notificationacpp",
+      "ImageUrl": "../../Images/DocumentImages/izvestuvanje.png",
+      "DocumentUrl": "PublicAccess/home.aspx#/dossie-acpp/d0b529d6-a4f1-4de4-a75c-7f34085e269c",
+      "DocumentName": "Услуги за физичко и патролно обезбедување - Ангажирање на агенција за обезбедување имот и лица за унапредување на безбедноста и сигурноста во училиштата и градинките во Општина Гази Баба",
+      "ContractId": "00000000-0000-0000-0000-000000000000",
+      "CreationDate": null,
+      "RelatedId": "d0b529d6-a4f1-4de4-a75c-7f34085e269c",
+      "DocumentType": 0,
+      "IsGeneratedDoc": false,
+      "IsACDoc": false
+    },
+    {
+      "FileId": "00000000-0000-0000-0000-000000000000",
+      "EntityFileId": "00000000-0000-0000-0000-000000000000",
+      "Tooltip": "notificationacpp",
+      "ImageUrl": "../../Images/DocumentImages/izvestuvanje.png",
+      "DocumentUrl": "PublicAccess/home.aspx#/dossie-acpp/4467f882-8060-4695-a318-7764142f219d",
+      "DocumentName": "Услуги за физичко и патролно обезбедување - Ангажирање на агенција за обезбедување имот и лица за унапредување на безбедноста и сигурноста во училиштата и градинките во Општина Гази Баба",
+      "ContractId": "00000000-0000-0000-0000-000000000000",
+      "CreationDate": null,
+      "RelatedId": "4467f882-8060-4695-a318-7764142f219d",
+      "DocumentType": 0,
+      "IsGeneratedDoc": false,
+      "IsACDoc": false
+    },
+    {
+      "FileId": "00000000-0000-0000-0000-000000000000",
+      "EntityFileId": "00000000-0000-0000-0000-000000000000",
+      "Tooltip": "notificationacpp",
+      "ImageUrl": "../../Images/DocumentImages/izvestuvanje.png",
+      "DocumentUrl": "PublicAccess/home.aspx#/dossie-acpp/9f4731b6-1460-4469-a857-5cefa7dea730",
+      "DocumentName": "Услуги за физичко и патролно обезбедување - Ангажирање на агенција за обезбедување имот и лица за унапредување на безбедноста и сигурноста во училиштата и градинките во Општина Гази Баба",
+      "ContractId": "00000000-0000-0000-0000-000000000000",
+      "CreationDate": null,
+      "RelatedId": "9f4731b6-1460-4469-a857-5cefa7dea730",
+      "DocumentType": 0,
+      "IsGeneratedDoc": false,
+      "IsACDoc": false
+    }
+  ],
+  "NotificationForAcpps": {
+    "NotificationForAcppTable": [
+      {
+        "LotNumbers": null,
+        "VendorName": "Друштво за обезбедување на лица и имот ЕКОТ ГАРД ДООЕЛ Скопје",
+        "Subject": "Услуги за физичко и патролно обезбедување - Ангажирање на агенција за обезбедување имот и лица за унапредување на безбедноста и сигурноста во училиштата и градинките во Општина Гази Баба",
+        "AssignedValue": 512120.0,
+        "TypeOfProcedure": "Open",
+        "TypeOfProcedureString": "Отворена постапка",
+        "TypeOfProcedureId": 1,
+        "IsTerminated": false,
+        "WithAnnouncement": true,
+        "HasPriceChange": false,
+        "ShowAssignedValue": true,
+        "EstimatedValue": 8649588.8,
+        "ChangedEstimatedValue": 0.0,
+        "EntityType": "Известување за склучен договор",
+        "EntityTypeString": "Известување за склучен договор",
+        "RealizedValue": 0,
+        "ContractingInstitutionName": "OОУ Стив Наумов - Скопје"
+      },
+      {
+        "LotNumbers": null,
+        "VendorName": "Друштво за обезбедување на лица и имот ЕКОТ ГАРД ДООЕЛ Скопје",
+        "Subject": "Услуги за физичко и патролно обезбедување - Ангажирање на агенција за обезбедување имот и лица за унапредување на безбедноста и сигурноста во училиштата и градинките во Општина Гази Баба",
+        "AssignedValue": 103840.0,
+        "TypeOfProcedure": "Open",
+        "TypeOfProcedureString": "Отворена постапка",
+        "TypeOfProcedureId": 1,
+        "IsTerminated": false,
+        "WithAnnouncement": true,
+        "HasPriceChange": false,
+        "ShowAssignedValue": true,
+        "EstimatedValue": 8649588.8,
+        "ChangedEstimatedValue": 0.0,
+        "EntityType": "Известување за склучен договор",
+        "EntityTypeString": "Известување за склучен договор",
+        "RealizedValue": 0,
+        "ContractingInstitutionName": "ЈУДГ 25 МАЈ - Скопје"
+      },
+      {
+        "LotNumbers": null,
+        "VendorName": "Друштво за обезбедување на лица и имот ЕКОТ ГАРД ДООЕЛ Скопје",
+        "Subject": "Услуги за физичко и патролно обезбедување - Ангажирање на агенција за обезбедување имот и лица за унапредување на безбедноста и сигурноста во училиштата и градинките во Општина Гази Баба",
+        "AssignedValue": 512120.0,
+        "TypeOfProcedure": "Open",
+        "TypeOfProcedureString": "Отворена постапка",
+        "TypeOfProcedureId": 1,
+        "IsTerminated": false,
+        "WithAnnouncement": true,
+        "HasPriceChange": false,
+        "ShowAssignedValue": true,
+        "EstimatedValue": 8649588.8,
+        "ChangedEstimatedValue": 0.0,
+        "EntityType": "Известување за склучен договор",
+        "EntityTypeString": "Известување за склучен договор",
+        "RealizedValue": 0,
+        "ContractingInstitutionName": "ОOУ Григор Прличев - Гази Баба"
+      },
+      {
+        "LotNumbers": null,
+        "VendorName": "Друштво за обезбедување на лица и имот ЕКОТ ГАРД ДООЕЛ Скопје",
+        "Subject": "Услуги за физичко и патролно обезбедување - Ангажирање на агенција за обезбедување имот и лица за унапредување на безбедноста и сигурноста во училиштата и градинките во Општина Гази Баба",
+        "AssignedValue": 512120.0,
+        "TypeOfProcedure": "Open",
+        "TypeOfProcedureString": "Отворена постапка",
+        "TypeOfProcedureId": 1,
+        "IsTerminated": false,
+        "WithAnnouncement": true,
+        "HasPriceChange": false,
+        "ShowAssignedValue": true,
+        "EstimatedValue": 8649588.8,
+        "ChangedEstimatedValue": 0.0,
+        "EntityType": "Известување за склучен договор",
+        "EntityTypeString": "Известување за склучен договор",
+        "RealizedValue": 0,
+        "ContractingInstitutionName": "ОOУ Григор Прличев - Гази Баба"
+      }
+    ],
+    "EstimatedValue": 8649588.8,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 1640200.0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "ContractDocuments": [
+    {
+      "FileId": "127f6c5c-4d46-4ad9-adb7-57afa8a22829",
+      "EntityFileId": "00000000-0000-0000-0000-000000000000",
+      "Tooltip": "contractfile",
+      "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+      "DocumentUrl": "/File/DownloadContractFile?fileId=127f6c5c-4d46-4ad9-adb7-57afa8a22829",
+      "DocumentName": "договор обезбедување_2026.pdf",
+      "ContractId": "90b23637-8ece-415f-928c-b51800bfff3f",
+      "CreationDate": null,
+      "RelatedId": "00000000-0000-0000-0000-000000000000",
+      "DocumentType": 19,
+      "IsGeneratedDoc": false,
+      "IsACDoc": false
+    },
+    {
+      "FileId": "49434925-a4c9-458d-b9bc-434bc864e30c",
+      "EntityFileId": "00000000-0000-0000-0000-000000000000",
+      "Tooltip": "contractfile",
+      "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+      "DocumentUrl": "/File/DownloadContractFile?fileId=49434925-a4c9-458d-b9bc-434bc864e30c",
+      "DocumentName": "Д-16006-2026-4.pdf",
+      "ContractId": "90b23637-8ece-415f-928c-b51800bfff3f",
+      "CreationDate": null,
+      "RelatedId": "00000000-0000-0000-0000-000000000000",
+      "DocumentType": 31,
+      "IsGeneratedDoc": false,
+      "IsACDoc": false
+    },
+    {
+      "FileId": "65c0ba6e-7dc4-4dbb-9660-420f115dbe80",
+      "EntityFileId": "00000000-0000-0000-0000-000000000000",
+      "Tooltip": "Друштво за обезбедување на лица и имот ЕКОТ ГАРД ДООЕЛ Скопје",
+      "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+      "DocumentUrl": "/Bids/DownloadBidFile?fileId=65c0ba6e-7dc4-4dbb-9660-420f115dbe80",
+      "DocumentName": "Финансиска понуда.pdf Друштво за обезбедување на лица и имот ЕКОТ ГАРД ДООЕЛ Скопје",
+      "ContractId": "00000000-0000-0000-0000-000000000000",
+      "CreationDate": null,
+      "RelatedId": "00000000-0000-0000-0000-000000000000",
+      "DocumentType": 37,
+      "IsGeneratedDoc": false,
+      "IsACDoc": false
+    }
+  ],
+  "ProcurementBureauOpinionDocuemnts": [],
+  "ContractChangeDocuments": [],
+  "AccpChangeReasons": [],
+  "AccpChangeAdditionalReason": null,
+  "NotificationAcppsChangeLinks": [],
+  "HasAgreementDurationChanges": false,
+  "HasAssignedValueChanges": false,
+  "HasAssignedValueWithoutVatChanges": false,
+  "HasVatChanges": false,
+  "HasContractValueChanges": false,
+  "DifferenceInValue": 0,
+  "AnnouncementEvidentNumber": "",
+  "PublishedNotiifcationByGroupMember": true,
+  "GroupMemberContractDetails": {
+    "Id": "111d2b12-3801-45f3-85f5-8a153f589ba7",
+    "UserId": "00000000-0000-0000-0000-000000000000",
+    "CiId": "00000000-0000-0000-0000-000000000000",
+    "ContractingInstitutionName": "ОOУ Григор Прличев - Гази Баба",
+    "ContractingInstitutionAddress": "ул. Гемиџиска бр. 57",
+    "ContractingInstitutionCity": "Скопје",
+    "ContractingInstitutionPostalCode": "1000",
+    "ContractingInstitutionCategory": "Правни лица основани за задоволување на потребите од јавен интерес – Член 9 став 1 алинеја б) од Законот",
+    "ContractingInstitutionMainActivity": "Образование",
+    "ContactPerson": "Маскирано Лице",
+    "ContactPhone": "000 000 000",
+    "ContactEmail": "masked@example.invalid",
+    "ContactPage": null,
+    "ContactFax": null,
+    "WebPage": null,
+    "OrganizationLogo": null,
+    "AuthorizedPersonFullName": null,
+    "AuthorizedPersonEmail": null,
+    "AuthorizedPersonPhone": null,
+    "ContractingInstitutionEmail": null,
+    "ContractingInstitutionPhone": null
+  },
+  "GroupMemberWithEstimatedValue": true,
+  "NoificationRealizedContracts": null,
+  "NoificationRealizedContractsLinks": [],
+  "Title": "Известување за склучен договор",
+  "AccpId": "00000000-0000-0000-0000-000000000000",
+  "IsChangeReportApp": false,
+  "VendorCategories": [],
+  "FrameworkAgreements": []
+}

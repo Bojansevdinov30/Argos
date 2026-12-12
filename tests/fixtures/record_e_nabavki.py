@@ -20,6 +20,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from pipeline.reading import could_be_embg
 from scraper.kinds import KINDS, KINDS_BY_NAME, NOTICE_DETAIL, NOTICES, RecordKind
 from scraper.portal import DateWindow, PortalClient, RawResponse
 
@@ -51,6 +52,8 @@ PERSON_FIELDS = {
     "CompetitionCommissionMember",
     "RealizationPersonMembersNames",
     "FullName",  # A Beneficial Owner's name
+    "SurName",  # Members of a joint Offer and subcontractors carry a surname field
+    "Username",
 }
 PHONE_FIELDS = {
     "ContactPhone",
@@ -59,6 +62,7 @@ PHONE_FIELDS = {
     "ContractingInstitutionPhone",
     "Phone",
     "Fax",
+    "Mobile",
 }
 EMAIL_FIELDS = {"ContactEmail", "AuthorizedPersonEmail", "ContractingInstitutionEmail", "Email"}
 ID_FIELDS = {"UserId"}  # The portal account of the person who published the record
@@ -69,6 +73,13 @@ _PLACEHOLDERS = (
     (ID_FIELDS, MASKED_ID),
 )
 PERSONAL_FIELDS = PERSON_FIELDS | PHONE_FIELDS | EMAIL_FIELDS | ID_FIELDS
+# Fields for a party's registration or tax number (ЕМБС, ЕДБ, or a foreign one). A value
+# that could be a person's ЕМБГ is masked, by the rule the pipeline applies
+# (pipeline.reading.could_be_embg). Members of a joint Offer and subcontractors have an
+# "Embg" that holds a company's ЕМБС (7 digits) in every record seen: anything else there
+# is masked too.
+NUMBER_FIELDS = {"VendorEmb", "Embs", "TaxNumber", "TaxNumberVendor", "Embg"}
+MASKED_EMBG = "0000000000000"  # Not a date, so no ЕМБГ
 PLACEHOLDERS = {placeholder for _, placeholder in _PLACEHOLDERS}
 # A backstop: an e-mail address anywhere else, in free text included.
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -150,11 +161,24 @@ def mask(value: Any, key: str | None = None) -> Any:
     for fields, placeholder in _PLACEHOLDERS:
         if key in fields:
             return _replace(value, placeholder)
+    if personal_number(key, value):
+        return MASKED_EMBG
     if isinstance(value, list):
-        return [mask(item) for item in value]
+        return [mask(item, key) for item in value]
     if isinstance(value, str):
         return EMAIL.sub(MASKED_EMAIL, value)
     return value
+
+
+def personal_number(key: str | None, value: Any) -> bool:
+    """Whether a number field holds what could be a person's ЕМБГ (its placeholder aside)."""
+    if key not in NUMBER_FIELDS or isinstance(value, dict | list):
+        return False
+    if value is None or value in ("", MASKED_EMBG):
+        return False
+    if key == "Embg":
+        return not (isinstance(value, str) and re.fullmatch(r"\d{7}", value))
+    return could_be_embg(value)
 
 
 def _replace(value: Any, placeholder: str) -> Any:
@@ -194,6 +218,8 @@ def _collect_personal(value: Any, key: str | None, found: set[str]) -> None:
     elif isinstance(value, str) and len(value) > 3:
         # A placeholder is no secret: the portal itself puts the nil id in UserId at times
         if key in PERSONAL_FIELDS and value not in PLACEHOLDERS:
+            found.add(value)
+        if personal_number(key, value):
             found.add(value)
         found.update(match.group() for match in EMAIL.finditer(value))
 

@@ -36,12 +36,16 @@ const inSkopje = new Intl.DateTimeFormat('en-US', {
 export function useFormat() {
   const { t } = useTranslation()
 
-  /** An amount in denars, e.g. "1.500.000,00 ден." in Macedonian. */
-  function denars(value: number): string {
+  /** An amount without its currency, e.g. "1.500.000,00" in Macedonian. */
+  function amount(value: number): string {
     const [whole, cents] = Math.abs(value).toFixed(2).split('.')
     const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, t('format.thousandsSeparator'))
-    const amount = `${value < 0 ? '−' : ''}${grouped}${t('format.decimalSeparator')}${cents}`
-    return t('format.denars', { amount })
+    return `${value < 0 ? '−' : ''}${grouped}${t('format.decimalSeparator')}${cents}`
+  }
+
+  /** An amount in denars, e.g. "1.500.000,00 ден." in Macedonian. */
+  function denars(value: number): string {
+    return t('format.denars', { amount: amount(value) })
   }
 
   /** A moment, as the date and time in Skopje, e.g. "5 декември 2026 во 12:03". */
@@ -57,5 +61,15 @@ export function useFormat() {
     })
   }
 
-  return { denars, dateTime }
+  /** A calendar day given as YYYY-MM-DD, e.g. "12 ноември 2026". */
+  function date(day: string): string {
+    const [year, month, dayOfMonth] = day.split('-').map(Number)
+    return t('format.date', {
+      day: dayOfMonth,
+      month: t(`month.${MONTHS[month - 1]}`),
+      year,
+    })
+  }
+
+  return { amount, denars, dateTime, date }
 }

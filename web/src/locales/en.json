@@ -23,6 +23,10 @@
     "title": "Risk indicators in public procurement",
     "empty": "No data yet."
   },
+  "common": {
+    "notKnown": "Not known",
+    "noDate": "Not given"
+  },
   "tender": {
     "loading": "Loading the Tender…",
     "notFound": "Tender not found",
@@ -38,13 +42,62 @@
     "estimateNotPublished": "Not published",
     "publishedAt": "Published",
     "bidDeadline": "Bid deadline",
-    "noDate": "Not given",
     "lots": "Lots ({{total}})",
     "lot": "Lot {{number}}",
     "source": "Source",
     "portalLink": "The notice on e-nabavki",
     "snapshotFetched": "Fetched on",
-    "snapshotHash": "SHA-256 of the snapshot"
+    "snapshotHash": "SHA-256 of the snapshot",
+    "noContracts": "Argos has no Contract for this Tender yet, so it knows no Bidders or Awards either.",
+    "contracts": "Contracts ({{total}})",
+    "bidders": "Bidders ({{total}})",
+    "biddersNotPerLot": "The portal lists these Bidders for the Contracts' Lots together, without saying which Lot each one bid for.",
+    "awards": "Awards ({{total}})",
+    "awardTitle": "Lot {{number}}: {{subject}}",
+    "supplier": "Supplier",
+    "numberOfOffers": "Number of offers",
+    "highestOffer": "Highest offer",
+    "lowestOffer": "Lowest offer",
+    "unitPrices": "The highest and lowest offer look like prices per unit, not prices for the whole Lot.",
+    "noKnownOffers": "The data do not show whose offer was which.",
+    "knownOffers": "Offers with a known price"
+  },
+  "contract": {
+    "title": "Contract {{number}}",
+    "withoutNumber": "Contract",
+    "noticeNumber": "Notice number",
+    "buyer": "Buyer",
+    "supplier": "Supplier",
+    "groupMembers": "Members of the joint Offer",
+    "subcontractors": "Subcontractors",
+    "lots": "Lots",
+    "lot": "Lot {{number}}: {{subject}}",
+    "valueWithoutVat": "Value without VAT",
+    "valueWithVat": "Value with VAT",
+    "signedOn": "Signed on",
+    "publishedAt": "Published",
+    "frameworkAgreement": "A framework agreement: its value is a ceiling, not what was spent.",
+    "portalLink": "The Contract on e-nabavki"
+  },
+  "party": {
+    "soleTrader": "Sole Trader",
+    "foreign": "Foreign"
+  },
+  "supplier": {
+    "loading": "Loading the Supplier…",
+    "notFound": "Supplier not found",
+    "notFoundHelp": "Argos has no Supplier or Bidder at this address.",
+    "failed": "The Supplier could not be loaded",
+    "failedHelp": "Please try again later.",
+    "embs": "ЕМБС (registration number)",
+    "noEmbs": "None in the records",
+    "edb": "ЕДБ (tax number)",
+    "address": "Address",
+    "firstSeen": "First named in a published Contract",
+    "aliases": "Other spellings of its name",
+    "noAliases": "Every record spells its name the same way.",
+    "awards": "Awards ({{total}})",
+    "noAwards": "Argos knows of no Award to it yet."
   },
   "procedureType": {
     "Open": "Open procedure",
@@ -67,9 +120,16 @@
     "Services": "Services",
     "Works": "Works"
   },
+  "offerSource": {
+    "only_offer": "the only offer",
+    "equal_offers": "every offer had this price",
+    "contract_value": "matches the Contract's value",
+    "other_of_two": "the other of the two offers"
+  },
   "format": {
     "denars": "MKD {{amount}}",
     "dateTime": "{{day}} {{month}} {{year}}, {{time}}",
+    "date": "{{day}} {{month}} {{year}}",
     "thousandsSeparator": ",",
     "decimalSeparator": "."
   },

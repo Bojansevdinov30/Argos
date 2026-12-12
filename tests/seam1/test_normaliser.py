@@ -6,7 +6,7 @@ agree with the portal's own text, e.g. "22.12.2026 во 09:00 часот" is 08:
 
 import copy
 import json
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -21,7 +21,7 @@ from scraper import local_store, snapshot_log
 from scraper.local_store import LocalStore
 from scraper.portal import SOURCE, RawResponse
 from scraper.snapshot_log import ContentUnavailable
-from tests.support.databases import empty_all_tables
+from tests.support.databases import core_rows_as_json, empty_all_tables
 from tests.support.portal import RECORDING, load_recorded_notices
 
 PORTAL_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie/"
@@ -322,7 +322,7 @@ def test_contact_person_fields_never_reach_the_core_tables(database: Engine) -> 
     }
     assert contact_values, "the fixtures must hold (masked) contact details to check against"
 
-    everything = json.dumps(all_core_rows(database), ensure_ascii=False, default=str)
+    everything = core_rows_as_json(database)
     assert [value for value in contact_values if value in everything] == []
 
 
@@ -360,21 +360,6 @@ def core_tables(engine: Engine) -> dict[str, list[tuple[Any, ...]]]:
                 for row in connection.execute(text(f"select * from {table} order by {order}"))
             ]
             for table, order in CORE_TABLES.items()
-        }
-
-
-def all_core_rows(engine: Engine) -> dict[str, Sequence[Any]]:
-    """Every row of every table but the snapshot log and the bookkeeping, as JSON."""
-    with engine.connect() as connection:
-        tables = connection.execute(
-            text(
-                "select tablename from pg_tables where schemaname = 'public'"
-                " and tablename not in ('snapshot', 'alembic_version', 'pipeline_run')"
-            )
-        ).scalars()
-        return {
-            table: connection.execute(text(f"select row_to_json(t) from {table} t")).scalars().all()
-            for table in tables
         }
 
 

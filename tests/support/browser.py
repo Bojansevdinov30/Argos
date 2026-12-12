@@ -1,14 +1,37 @@
-"""Checks every screen of the web app must pass, in the browser smoke tests."""
+"""For the browser smoke tests: the checks every screen of the web app must pass, and the
+ways the tests find what a page shows, by the Macedonian catalogue's text."""
 
 import json
+import re
 from typing import Any
 
-from playwright.sync_api import Page
+from playwright.sync_api import Locator, Page
 
 from db import REPO_ROOT
+from tests.support import catalogues
+from tests.support.app import ACCESS_CODE
 
 AXE = REPO_ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js"
 FAILING_IMPACTS = {"serious", "critical"}
+MK = catalogues.load()["mk"]
+
+
+def sign_in(page: Page) -> None:
+    """Pass the access gate the page is showing."""
+    page.get_by_label(MK["gate.codeLabel"]).fill(ACCESS_CODE)
+    page.get_by_role("button", name=MK["gate.submit"]).click()
+
+
+def fact(page: Page | Locator, label_key: str) -> Locator:
+    """The value the page (or a part of it) gives next to a label."""
+    term = page.get_by_role("term").filter(has_text=re.compile(f"^{re.escape(MK[label_key])}$"))
+    return term.locator("xpath=following-sibling::dd[1]")
+
+
+def region(page: Page, key: str, total: int | None = None) -> Locator:
+    """The section whose heading is the catalogue's text for `key`, with this total."""
+    name = MK[key] if total is None else MK[key].replace("{{total}}", str(total))
+    return page.get_by_role("region", name=name)
 
 
 def assert_accessible(page: Page) -> None:

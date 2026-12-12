@@ -1,4 +1,4 @@
-"""Tenders: one Tender in detail, with the snapshot it was read from."""
+"""Tenders: one Tender in detail, with its Contracts and the snapshot it was read from."""
 
 from datetime import UTC, datetime
 from uuid import UUID
@@ -7,8 +7,10 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from api import paths
+from api import contracts, paths
+from api.contracts import TenderContracts
 from api.database import DatabaseConnection
+from api.values import amount, utc
 from db.schema import buyer, lot, snapshot, tender
 
 router = APIRouter(prefix=f"{paths.API}/tenders")
@@ -34,7 +36,9 @@ class Snapshot(BaseModel):
     entry_hash: str  # The snapshot log's hash for the entry, which places it in the chain
 
 
-class Tender(BaseModel):
+class Tender(TenderContracts):
+    """A Tender, with the Bidders, Awards and Contracts of `TenderContracts`."""
+
     id: UUID
     notice_number: str
     subject: str
@@ -55,8 +59,9 @@ class Tender(BaseModel):
 
 @router.get("/{tender_id}", responses={404: {"description": "No such Tender"}})
 def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
-    """One Tender: its Buyer, Procedure Type, CPV codes, estimate, dates and Lots, plus a
-    link to its page on e-nabavki and the snapshot it was read from."""
+    """One Tender: its Buyer, Procedure Type, CPV codes, estimate, dates and Lots, its
+    Bidders, Awards and Contracts, a link to its page on e-nabavki and the snapshot it was
+    read from."""
     try:
         key = UUID(tender_id)
     except ValueError:
@@ -80,6 +85,7 @@ def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
     lots = connection.execute(
         select(lot.c.number, lot.c.subject).where(lot.c.tender_id == key).order_by(lot.c.number)
     )
+    of_contracts = contracts.of_tender(connection, key)
     return Tender(
         id=row.id,
         notice_number=row.notice_number,
@@ -90,9 +96,9 @@ def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
         procedure_type=row.procedure_type,
         contract_type=row.contract_type,
         cpv_codes=row.cpv_codes,
-        estimated_value=float(row.estimated_value) if row.estimated_value is not None else None,
-        published_at=_utc(row.published_at),
-        bid_deadline=_utc(row.bid_deadline),
+        estimated_value=amount(row.estimated_value),
+        published_at=utc(row.published_at),
+        bid_deadline=utc(row.bid_deadline),
         is_divided=row.is_divided,
         has_e_auction=row.has_e_auction,
         is_framework_agreement=row.is_framework_agreement,
@@ -103,9 +109,8 @@ def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
             content_hash=row.content_hash,
             entry_hash=row.entry_hash,
         ),
+        bidders=of_contracts.bidders,
+        bidders_exact_per_lot=of_contracts.bidders_exact_per_lot,
+        awards=of_contracts.awards,
+        contracts=of_contracts.contracts,
     )
-
-
-def _utc(moment: datetime | None) -> datetime | None:
-    """In UTC, whatever time zone the database session reads it in."""
-    return moment.astimezone(UTC) if moment is not None else None

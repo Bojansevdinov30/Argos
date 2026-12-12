@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:all-pages": "tsc -b && vite build --mode all-pages",
     "typecheck": "tsc -b",
     "lint": "oxlint --deny-warnings",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
     "force-graph": "^1.52.1",
     "i18next": "^27.2.12",
     "react": "^19.3.1",

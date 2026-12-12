@@ -89,25 +89,29 @@ export function HomePage({ search }: { search: string }) {
   return (
     <main className="page">
       <h1>{t('home.title')}</h1>
-      <p className="note">{t('home.note')}</p>
-      <p className="note">
-        <GeneratedBadge text={t('generated.homeNote')} />
-      </p>
-      <nav className="lists" aria-label={t('home.listsLabel')}>
-        <ul>
-          {LISTS.map((list) => (
-            <li key={list}>
-              <a
-                href={listPath({ list, sort: shown.sort, page: 1 })}
-                aria-current={list === shown.list ? 'page' : undefined}
-              >
-                {t(`home.list.${list}`)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <SortForm shown={shown} />
+      <div className="intro">
+        <p className="note">{t('home.note')}</p>
+        <p className="note">
+          <GeneratedBadge text={t('generated.homeNote')} />
+        </p>
+      </div>
+      <div className="toolbar">
+        <nav className="lists" aria-label={t('home.listsLabel')}>
+          <ul>
+            {LISTS.map((list) => (
+              <li key={list}>
+                <a
+                  href={listPath({ list, sort: shown.sort, page: 1 })}
+                  aria-current={list === shown.list ? 'page' : undefined}
+                >
+                  {t(`home.list.${list}`)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <SortForm shown={shown} />
+      </div>
       <Ranking shown={shown} />
     </main>
   )
@@ -255,7 +259,7 @@ function Explanation({ indicators }: { indicators: IndicatorCounts[] }) {
   const inLanguage = useInLanguage()
 
   return (
-    <div>
+    <div className="explanation-block">
       <h4>{t('home.explanation')}</h4>
       <dl className="facts explanation">
         {indicators.map((indicator) => (

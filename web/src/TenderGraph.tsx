@@ -12,12 +12,12 @@ import {
   WEAK_TIES,
 } from './sandbox.ts'
 
-const BUYER_COLOR = '#1d4e89'
+const BUYER_COLOR = '#1b1718'
 const BIDDER_COLOR = '#2a9d8f'
 const WINNER_COLOR = '#146356'
-const BUYER_PERSON = '#6c9bd2'
+const BUYER_PERSON = '#8f8583'
 const BIDDER_PERSON = '#7cc7bd'
-const BOTH_SIDES = '#d9480f'
+const BOTH_SIDES = '#ba1629'
 const OTHER_PERSON = '#adb5bd'
 const ROLE_LINK = 'rgba(74, 85, 99, 0.5)'
 const BID_LINK = 'rgba(29, 78, 137, 0.16)'
@@ -318,7 +318,7 @@ export function TenderGraph({
           context.fill()
           if (node.focus) {
             context.lineWidth = 2.5
-            context.strokeStyle = on ? '#d9480f' : DIMMED
+            context.strokeStyle = on ? '#ba1629' : DIMMED
             context.stroke()
           }
           below = half + 3

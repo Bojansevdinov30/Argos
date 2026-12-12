@@ -23,18 +23,50 @@
   padding-right: 0.25rem;
 }
 
-.sandbox__side > .page__section:first-child,
+.sandbox__side {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.sandbox__side > .page__section,
 .sandbox__side h2 {
   margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sandbox__side > .sandbox__card {
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--text);
+}
+
+.sandbox__graph > h3,
+.sandbox__side h3 {
+  margin-bottom: 0.75rem;
+}
+
+.sandbox__bidders {
+  margin: 0.5rem 0 2rem;
+}
+
+/* A tie's heading names the two organisations: plain, not a label. */
+.sandbox__list h4 {
+  color: var(--text);
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .sandbox__banner {
+  max-width: 48rem;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--banner-text);
-  border-radius: 0.375rem;
+  border: 1px solid var(--banner-rule);
+  border-radius: var(--radius);
   background: var(--banner);
   color: var(--banner-text);
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
 .sandbox__filters {
@@ -44,7 +76,7 @@
   margin: 0.75rem 0 0;
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--rule);
-  border-radius: 0.375rem;
+  border-radius: var(--radius);
 }
 
 .sandbox__filters legend {
@@ -66,15 +98,18 @@
 }
 
 .sandbox__level--high {
-  background: #fde2d4;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
 }
 
 .sandbox__level--medium {
-  background: #fff1c2;
+  color: #774800;
+  background: #fbefd2;
 }
 
 .sandbox__level--low {
-  background: #e8edf4;
+  color: var(--quiet);
+  background: var(--sunken);
 }
 
 .sandbox__path {
@@ -102,14 +137,17 @@
 .sandbox__relation {
   display: block;
   font-style: italic;
-  color: var(--muted, #4a5563);
+  color: var(--quiet);
 }
 
 .sandbox__person {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--link, #1d4e89);
+  color: var(--accent);
+  font-weight: 550;
+  text-decoration-color: rgb(13 92 140 / 0.3);
+  text-underline-offset: 0.2em;
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -119,18 +157,36 @@
 .sandbox__clear,
 .sandbox__card-head button {
   min-height: 44px;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid #8aa0bd;
-  border-radius: 0.375rem;
-  background: #ffffff;
+  padding: 0.25rem 0.875rem;
+  color: var(--text);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
   font: inherit;
   font-size: 0.875rem;
+  font-weight: 550;
   cursor: pointer;
+  transition:
+    border-color 0.15s var(--ease),
+    transform 0.1s var(--ease);
+}
+
+.sandbox__show:hover,
+.sandbox__clear:hover,
+.sandbox__card-head button:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.sandbox__show:active,
+.sandbox__clear:active,
+.sandbox__card-head button:active {
+  transform: scale(0.98);
 }
 
 .sandbox__show[aria-pressed='true'] {
-  background: #13263f;
-  border-color: #13263f;
+  background: var(--text);
+  border-color: var(--text);
   color: #ffffff;
 }
 
@@ -139,7 +195,8 @@
 }
 
 .sandbox__card {
-  border: 2px solid #13263f;
+  border-color: var(--text);
+  box-shadow: 0 4px 16px -6px rgb(20 24 29 / 0.18);
 }
 
 .sandbox__card-head {
@@ -163,7 +220,8 @@
 }
 
 .sandbox__facts dt {
-  font-weight: 600;
+  color: var(--quiet);
+  font-weight: 550;
 }
 
 .sandbox__facts dd {
@@ -185,7 +243,8 @@
 }
 
 .sandbox__crumbs {
-  margin: 0.5rem 0 1rem;
+  margin: 2.5rem 0 1rem;
+  font-size: 0.9375rem;
 }
 
 .sandbox__focus {
@@ -194,10 +253,11 @@
 
 .sandbox__kind {
   margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 650;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.1em;
 }
 
 .sandbox__list h4 {
@@ -211,13 +271,25 @@
 
 .sandbox__table-wrap {
   overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
 }
 
 .sandbox__table {
   width: 100%;
+  min-width: 46rem;
+  overflow-wrap: normal;
   border-collapse: collapse;
   font-size: 0.9375rem;
-  background: #ffffff;
+  background: var(--surface);
+}
+
+.sandbox__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.sandbox__table tbody tr:hover {
+  background: #fdfbf7;
 }
 
 .sandbox__table th,
@@ -229,8 +301,12 @@
 }
 
 .sandbox__table thead th {
-  font-size: 0.8125rem;
-  background: #eef2f7;
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--cream);
 }
 
 .sandbox__table tbody th {
@@ -240,4 +316,22 @@
 .sandbox__table .sandbox__number {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* A company's or Tender's page in the sandbox: room between its headings and blocks. */
+main.page > h2 {
+  margin-top: 0.25rem;
+}
+
+main.page > h3 {
+  margin: 2.25rem 0 0.75rem;
+}
+
+main.page > h2 + .note + h3 {
+  margin-top: 2rem;
+}
+
+.sandbox__staff {
+  margin: 0;
+  padding-left: 1.25rem;
 }

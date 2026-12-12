@@ -1,4 +1,5 @@
 import { BuyerPage } from './BuyerPage.tsx'
+import { SANDBOX_ONLY } from './features.ts'
 import { Header } from './Header.tsx'
 import { HomePage } from './HomePage.tsx'
 import { ModelPage } from './ModelPage.tsx'
@@ -19,9 +20,18 @@ const SANDBOX_PATH = /^\/sandbox\/?$/
  * /buyers/{id} (for the period in its query string), search results at /search?q=, the
  * graph of Awards with the experimental model's scores at /model, the synthetic network of
  * people at /sandbox, the home page with the
- * ranked lists everywhere else.
+ * ranked lists everywhere else. While the demo shows only the sandbox (`SANDBOX_ONLY`),
+ * every address opens it.
  */
 export function App() {
+  if (SANDBOX_ONLY) {
+    return (
+      <>
+        <Header />
+        <SandboxPage search={window.location.search} />
+      </>
+    )
+  }
   const path = window.location.pathname
   const tenderId = TENDER_PATH.exec(path)?.[1]
   const supplierId = SUPPLIER_PATH.exec(path)?.[1]

@@ -1,11 +1,44 @@
 /* The badge on every Risk Indicator and score that rests on generated demo data. */
 .badge--generated {
   display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid var(--banner-text);
-  border-radius: 0.25rem;
+  padding: 0.5rem 0.75rem 0.5rem 2rem;
+  position: relative;
+  border: 1px solid var(--banner-rule);
+  border-radius: var(--radius);
   background: var(--banner);
   color: var(--banner-text);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+/* An "i" before the text. */
+.badge--generated::before {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--banner);
+  background: var(--banner-text);
+  border-radius: 50%;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  content: 'i';
+}
+
+/* Inside a line of text, such as beside a score, it is a small tag. */
+.facts__line .badge--generated,
+summary .badge--generated {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.facts__line .badge--generated::before,
+summary .badge--generated::before {
+  display: none;
 }

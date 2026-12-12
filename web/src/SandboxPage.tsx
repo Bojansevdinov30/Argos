@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApi } from './api.ts'
+import mark from './assets/argos-mark.png'
 import { useFormat } from './format.ts'
 import {
   type Highlight,
@@ -34,13 +35,14 @@ export function SandboxPage({ search }: { search: string }) {
 
   return (
     <main className="page page--wide">
-      <h1>{t('sandbox.title')}</h1>
-      <p className="marks">
-        <span className="mark mark--experimental">{t('sandbox.synthetic')}</span>
-      </p>
-      <p className="sandbox__banner" role="note">
-        {t('sandbox.banner')}
-      </p>
+      <div className={`hero${companyId || tenderId ? ' hero--compact' : ''}`}>
+        <div className="hero__text">
+          <p className="eyebrow">{t('sandbox.eyebrow')}</p>
+          <h1>{t('sandbox.title')}</h1>
+          {!companyId && !tenderId && <p className="hero__lead">{t('sandbox.intro')}</p>}
+        </div>
+        <img className="hero__mark" src={mark} alt="" width="220" height="220" />
+      </div>
       {state.status === 'loading' ? (
         <output>{t('sandbox.loading')}</output>
       ) : state.status !== 'loaded' ? (
@@ -121,7 +123,6 @@ function CompanyList({ network }: { network: SandboxNetwork }) {
 
   return (
     <section className="page__section" aria-labelledby="sandbox-companies">
-      <p className="note">{t('sandbox.intro')}</p>
       <h2 id="sandbox-companies">{t('sandbox.companies.title')}</h2>
       <p className="note">{t('sandbox.companies.intro')}</p>
       <div className="sandbox__table-wrap">

@@ -100,7 +100,7 @@ uv run pytest -m "not browser"     # everything but the browser smoke tests
 uv run pytest tests/seam2          # one area
 ```
 
-The full run needs the local Postgres, the built web app (`npm run build --prefix web`) and Chromium. Each run creates a throwaway database named `argos_test_…` on the Postgres server, migrates it, and drops it at the end. Runs never share state or leave databases behind. Tests never mock the database and never hit live websites.
+The full run needs the local Postgres, the web app built with every page (`npm run build:all-pages --prefix web`; a plain build shows only the Institutional sandbox, see `web/src/features.ts`) and Chromium. Each run creates a throwaway database named `argos_test_…` on the Postgres server, migrates it, and drops it at the end. Runs never share state or leave databases behind. Tests never mock the database and never hit live websites.
 
 - **Seam 1, the pipeline** (`tests/seam1/`, `tests/test_migrations.py`): run the pipeline, then check the database state it leaves. The migrations must build an empty database and take it down again, match `db/schema.py`, and enable row level security on every table.
 - **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the pages, the noindex header, the meta endpoints, the Tender, Supplier and Buyer details with their Risk Scores and evidence cards, search, and the ranked lists (`/api/rankings/tenders`, `buyers` and `suppliers`): their order and its tie-breaks, the family sort, paging, and the Risk Indicator counts that explain each score.

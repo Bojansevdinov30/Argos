@@ -127,7 +127,7 @@ function Group({
   return (
     <section className="page__section" aria-labelledby={id}>
       <h2 id={id}>{heading}</h2>
-      <ol className="cards">{children}</ol>
+      <ol className="cards cards--links">{children}</ol>
       {found.has_more && (
         <p className="note">{t('search.more', { shown: found.results.length })}</p>
       )}

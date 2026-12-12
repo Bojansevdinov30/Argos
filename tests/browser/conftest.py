@@ -6,7 +6,7 @@ or critical violations) and fit the screen without sideways scrolling, so every 
 screen inherits both checks. Call `assert_accessible` mid-test for screens passed
 through on the way.
 
-Needs the built web app (`npm run build` in web/) and Chromium
+Needs the web app built with every page (`npm run build:all-pages` in web/) and Chromium
 (`uv run playwright install chromium`).
 """
 
@@ -34,7 +34,7 @@ DESKTOP = {"width": 1280, "height": 800}
 def live_server(throwaway_database_url: URL) -> Iterator[str]:
     """The whole service (API and built web app) on a local port, for the run's database."""
     if not (WEB_DIST / "index.html").is_file():
-        pytest.fail("Browser tests need the built web app: run `npm run build` in web/.", False)
+        pytest.fail("Browser tests need the built web app: run `npm run build:all-pages` in web/.", False)
 
     app = create_app(make_settings(throwaway_database_url, WEB_DIST))
     listener = socket.socket()

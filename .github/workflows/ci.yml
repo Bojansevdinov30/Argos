@@ -58,11 +58,13 @@ jobs:
           uv run ruff format --check .
           uv run mypy
 
+      # The browser tests cover every page, so they run on a build that shows them all; the
+      # deployed demo shows only the Institutional sandbox (web/src/features.ts).
       - name: Lint, type-check and build the web app
         working-directory: web
         run: |
           npm run lint
-          npm run build
+          npm run build:all-pages
 
       - name: Install Chromium for the browser smoke tests
         run: uv run playwright install --with-deps chromium

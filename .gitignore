@@ -27,6 +27,7 @@ dist/
 .env
 .env.*
 !.env.example
+!web/.env.all-pages
 .claude/settings.local.json
 
 # Agent skills: restored on each machine from skills-lock.json with `npx skills install`

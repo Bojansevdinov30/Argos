@@ -459,6 +459,7 @@
     }
   },
   "sandbox": {
+    "eyebrow": "Institutional View",
     "title": "Institutional sandbox: the network of people",
     "synthetic": "Synthetic data",
     "banner": "Every institution, company, person, address, school and ID number on this page is made up. No record is attached to a real Buyer, Supplier or person, and every ID number has a deliberately wrong check digit.",
@@ -512,7 +513,7 @@
     },
     "person": {
       "title": "Person card",
-      "embg": "ID number (synthetic)",
+      "embg": "ID number",
       "personKey": "Person Key",
       "born": "Year of birth",
       "address": "Address",

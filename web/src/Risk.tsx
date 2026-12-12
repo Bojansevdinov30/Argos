@@ -90,10 +90,22 @@ export function ScoreText({ score }: { score: Score }) {
           ? t('risk.noData')
           : t('risk.score', { score: Math.round(score.score) })}
       </span>
+      {score.score !== null && <Meter score={score.score} />}
       <span className="facts__line facts__line--quiet">
         {t('risk.coverage', { coverage: format.share(score.coverage) })}
       </span>
     </>
+  )
+}
+
+/** A score's share of 100 as a bar, in the colour of its band: below 34, 34 to 66, 67 up.
+ * Only a picture of the figure beside it, so screen readers skip it. */
+function Meter({ score }: { score: number }) {
+  const band = score >= 67 ? 'high' : score >= 34 ? 'mid' : 'low'
+  return (
+    <span className={`meter meter--${band}`} aria-hidden="true">
+      <span className="meter__fill" style={{ width: `${Math.max(2, Math.min(100, score))}%` }} />
+    </span>
   )
 }
 

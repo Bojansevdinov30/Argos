@@ -9,9 +9,10 @@ from urllib.parse import parse_qsl
 
 import pytest
 
+from pipeline.snapshots import search_model
 from scraper.kinds import KINDS, KINDS_BY_NAME, NOTICES
 from scraper.portal import DateWindow
-from tests.fixtures.copy_from_log import SETS
+from tests.fixtures.copy_from_log import SETS, CaseSet
 from tests.fixtures.record_e_nabavki import (
     EMAIL,
     MASKED_EMAIL,
@@ -67,18 +68,24 @@ def test_each_copied_case_is_kept_under_the_request_argos_sent_for_it(name: str)
         else:
             row = json.loads((FIXTURES / name / f"{case}.json").read_text(encoding="utf-8"))
             assert row["Id"] == entry["record_id"]
-            assert entry["request_body"] == _list_request_like(case_set.url, entry["request_body"])
+            assert entry["request_body"] == _list_request_like(case_set, entry["request_body"])
 
 
-def _list_request_like(url: str, body: str) -> str:
-    """The request Argos sends for the list page with this body's period, start and length."""
-    (kind,) = [kind for kind in KINDS if kind.list_url == url]
+def _list_request_like(case_set: CaseSet, body: str) -> str:
+    """The request Argos sends for the list page of the set's kind with this body's period,
+    start and length. Contracts and Direct Purchases share one list URL: the set's kind is
+    the one whose search model the body's matches."""
     fields = dict(parse_qsl(body, keep_blank_values=True))
-    model = json.loads(fields["Discriminator"])
+    model = search_model(body)
     window = DateWindow(
-        datetime.strptime(model["PeriodFrom"], "%d.%m.%Y").date(),
-        datetime.strptime(model["PeriodTo"], "%d.%m.%Y").date(),
+        datetime.strptime(str(model["PeriodFrom"]), "%d.%m.%Y").date(),
+        datetime.strptime(str(model["PeriodTo"]), "%d.%m.%Y").date(),
     )
+    (kind,) = [
+        kind
+        for kind in KINDS
+        if kind.list_url == case_set.url and kind.search_model(window) == model
+    ]
     return kind.list_request(window, int(fields["start"]), int(fields["length"])).body
 
 

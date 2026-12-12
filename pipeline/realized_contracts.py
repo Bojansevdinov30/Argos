@@ -48,7 +48,7 @@ from uuid import UUID
 
 from sqlalchemy import Connection, select
 
-from db.schema import award, contract, realized_contract, snapshot, supplier_alias
+from db.schema import award, contract, realized_contract, supplier_alias
 from pipeline.reading import (
     comparable_name,
     json_object,
@@ -58,6 +58,7 @@ from pipeline.reading import (
     text,
     whole_number,
 )
+from pipeline.snapshots import request_bodies
 from pipeline.writing import Row, upsert
 from scraper import snapshot_log
 from scraper.kinds import REALIZED_CONTRACT_DETAIL
@@ -148,15 +149,9 @@ def report_page(report_id: UUID) -> str:
 def _requested_ids(connection: Connection, snapshots: tuple[Snapshot, ...]) -> dict[int, UUID]:
     """The report each snapshot answers, by its portal id, as the request for it names it.
 
-    The record itself doesn't hold that id, and the snapshot log's reader gives the
-    content alone, so the requests are read from the log here."""
-    requests = connection.execute(
-        select(snapshot.c.id, snapshot.c.request_body).where(
-            snapshot.c.id.in_([entry.id for entry in snapshots])
-        )
-    )
+    The record itself doesn't hold that id."""
     ids: dict[int, UUID] = {}
-    for snapshot_id, request_body in requests:
+    for snapshot_id, request_body in request_bodies(connection, snapshots).items():
         try:
             request = json_object(json.loads(request_body))
         except ValueError:

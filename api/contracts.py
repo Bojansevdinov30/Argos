@@ -76,7 +76,7 @@ class TenderContracts(BaseModel):
 def of_tender(connection: Connection, tender_id: UUID) -> TenderContracts:
     """The Tender's Contracts, Awards and Bidders."""
     contracts = connection.execute(
-        select(contract, *_supplier_columns())
+        select(contract, *supplier_columns())
         .join(supplier, supplier.c.id == contract.c.supplier_id)
         .where(contract.c.tender_id == tender_id)
         .order_by(
@@ -87,7 +87,7 @@ def of_tender(connection: Connection, tender_id: UUID) -> TenderContracts:
         return TenderContracts(bidders=[], bidders_exact_per_lot=None, awards=[], contracts=[])
     ids = [row.id for row in contracts]
     parties = connection.execute(
-        select(bidder.c.contract_id, bidder.c.role, *_supplier_columns())
+        select(bidder.c.contract_id, bidder.c.role, *supplier_columns())
         .join(supplier, supplier.c.id == bidder.c.supplier_id)
         .where(bidder.c.contract_id.in_(ids))
         .order_by(supplier.c.name, supplier.c.id)
@@ -96,7 +96,7 @@ def of_tender(connection: Connection, tender_id: UUID) -> TenderContracts:
     later = after_signing.of_contracts(connection, ids)
     return TenderContracts(
         bidders=list(
-            {row.ref_id: _supplier(row) for row in parties if row.role == "bidder"}.values()
+            {row.ref_id: supplier_ref(row) for row in parties if row.role == "bidder"}.values()
         ),
         bidders_exact_per_lot=all(row.bidders_exact_per_lot for row in contracts),
         awards=awards,
@@ -104,7 +104,7 @@ def of_tender(connection: Connection, tender_id: UUID) -> TenderContracts:
             Contract(
                 id=row.id,
                 contract_number=row.contract_number,
-                supplier=_supplier(row),
+                supplier=supplier_ref(row),
                 group_members=_named(parties, row.id, "group_member"),
                 subcontractors=_named(parties, row.id, "subcontractor"),
                 lot_numbers=[award.lot_number for award in awards if award.contract_id == row.id],
@@ -130,14 +130,14 @@ def _awards(connection: Connection, contract_ids: list[UUID]) -> list[Award]:
             offer.c.lot_number,
             offer.c.price,
             offer.c.source,
-            *_supplier_columns(),
+            *supplier_columns(),
         )
         .join(supplier, supplier.c.id == offer.c.supplier_id)
         .where(offer.c.contract_id.in_(contract_ids))
         .order_by(offer.c.price, supplier.c.name)
     ).all()
     awards = connection.execute(
-        select(award, *_supplier_columns())
+        select(award, *supplier_columns())
         .join(contract, contract.c.id == award.c.contract_id)
         .join(supplier, supplier.c.id == contract.c.supplier_id)
         .where(award.c.contract_id.in_(contract_ids))
@@ -148,13 +148,13 @@ def _awards(connection: Connection, contract_ids: list[UUID]) -> list[Award]:
             lot_number=row.lot_number,
             subject=row.subject,
             contract_id=row.contract_id,
-            supplier=_supplier(row),
+            supplier=supplier_ref(row),
             number_of_offers=row.number_of_offers,
             highest_offer=amount(row.highest_offer),
             lowest_offer=amount(row.lowest_offer),
             offers_are_unit_prices=row.offers_are_unit_prices,
             offers=[
-                Offer(supplier=_supplier(known), price=float(known.price), source=known.source)
+                Offer(supplier=supplier_ref(known), price=float(known.price), source=known.source)
                 for known in offers
                 if (known.contract_id, known.lot_number) == (row.contract_id, row.lot_number)
             ],
@@ -163,8 +163,8 @@ def _awards(connection: Connection, contract_ids: list[UUID]) -> list[Award]:
     ]
 
 
-def _supplier_columns() -> list[Label[object]]:
-    """The columns `_supplier` reads: a Supplier's, named apart from any table's own."""
+def supplier_columns() -> list[Label[object]]:
+    """The columns `supplier_ref` reads: a Supplier's, named apart from any table's own."""
     return [
         supplier.c.id.label("ref_id"),
         supplier.c.name.label("ref_name"),
@@ -173,7 +173,8 @@ def _supplier_columns() -> list[Label[object]]:
     ]
 
 
-def _supplier(row: Row[object]) -> SupplierRef:
+def supplier_ref(row: Row[*tuple[object, ...]]) -> SupplierRef:
+    """The Supplier a row selected with `supplier_columns` names."""
     return SupplierRef(
         id=row.ref_id,
         name=row.ref_name,
@@ -184,5 +185,5 @@ def _supplier(row: Row[object]) -> SupplierRef:
 
 def _named(parties: Sequence[Row[object]], contract_id: UUID, role: str) -> list[SupplierRef]:
     return [
-        _supplier(row) for row in parties if row.contract_id == contract_id and row.role == role
+        supplier_ref(row) for row in parties if row.contract_id == contract_id and row.role == role
     ]

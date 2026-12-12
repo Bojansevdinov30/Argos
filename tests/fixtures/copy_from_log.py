@@ -15,7 +15,8 @@ a `cases.json` that says what each case shows.
 
 A set of detail records keeps each record whole, under the request that fetched it. A
 set of list rows (for the kinds fetched from their lists alone) keeps the one row, with
-the request of the list page it was on.
+the request of the list page it was on. Contracts and Direct Purchases share one list
+URL; a row is found by its Id, which is the row's own, so on the page of its own list.
 """
 
 import json
@@ -35,6 +36,7 @@ from scraper.kinds import (
     ANNEX_DETAIL,
     CANCELLATIONS,
     CONTRACT_DETAIL,
+    DIRECT_PURCHASES,
     NOTICE_DETAIL,
     REALIZED_CONTRACT_DETAIL,
     Detail,
@@ -200,6 +202,80 @@ SETS = {
                 "0a355344-0323-409a-bffd-0d994c84c32b",
                 "Notice 21453/2026, fetched after its cancellation: its CancellationDocuments "
                 "link to it (cancellation-cases/whole-tender).",
+            ),
+        },
+    ),
+    "direct-purchase-cases": CaseSet(
+        DIRECT_PURCHASES.list_url,
+        None,
+        {
+            "buyer-of-a-contract": (
+                "8522c089-6ffb-4879-91dc-429c0ebf0ae9",
+                "Goods (ampoules), 5,670 on 19.11.2026, by the Buyer of"
+                " contract-cases/unit-prices, from ЕМБС 5389917, a Bidder in"
+                " contract-cases/realized-in-part.",
+            ),
+            "services": (
+                "69b50a77-7a33-4752-94a2-1caf0a37628c",
+                "Services (plane tickets), 43,400 on 12.11.2026, by the same Buyer.",
+            ),
+            "same-supplier-first": (
+                "24de3987-b53d-4dda-8c6e-6a2498a21748",
+                "Goods, 2,016 on 04.11.2026, by the same Buyer, from ЕМБС 6417078.",
+            ),
+            "same-supplier-again": (
+                "2a03f4b5-a38d-4008-9352-c04ceae13f4e",
+                "Goods, 12,350 on 23.11.2026, by the same Buyer, from ЕМБС 6417078 again.",
+            ),
+            "supplier-of-a-contract": (
+                "afb74ca4-8283-4ddf-9c03-f3be06868c23",
+                "Services, 18,800 on 02.11.2026, from ЕМБС 4057643 (МАКПЕТРОЛ), the Supplier of "
+                "contract-cases/awarded-the-lower-of-two-offers.",
+            ),
+            "special-services": (
+                "15456646-a809-4301-a368-0fa1e91f0831",
+                "Hotel and catering services (EvidenceItemType 5, TypeOfProcedure 20), 2,500 on "
+                "26.08.2026: the row names its category of special services.",
+            ),
+            "no-embs": (
+                "f241352a-260f-4005-a711-06fcbc279052",
+                "Services, 4,255 on 28.09.2026: the row gives no ЕМБС for its Supplier.",
+            ),
+            "earlier-year": (
+                "c93112fa-ecd5-49d8-aa85-14a614c903b9",
+                "Goods, 2,260 on 04.11.2025, reported in December 2026, by ЈП ЕКО СТРУГА, a Buyer "
+                "no recorded notice or Contract names, from ЕМБС 5533864.",
+            ),
+            "earlier-year-services": (
+                "2d9d59f9-6ce6-4fd2-b70c-021eb61b0b08",
+                "Services (postal), 14,718 on 23.12.2025, by ЈП ЕКО СТРУГА.",
+            ),
+            "this-year": (
+                "8b80535a-eef3-490e-a509-6963b0d5025d",
+                "Goods, 16,575 on 24.08.2026, by ЈП ЕКО СТРУГА, from ЕМБС 5533864 again.",
+            ),
+            "works": (
+                "0ca67a0d-c8d7-4ce2-9c8e-6fb1ffa833d0",
+                "Works (a repair), 4,720 on 01.02.2025.",
+            ),
+            "call-off-by-the-buyer-of-a-contract": (
+                "16983d4c-bd62-4a84-8b10-a163a4b22262",
+                "A Contract concluded under the framework agreement of notice 08817/2026"
+                " (EvidenceItemType 4), Goods, 3,495,290.98 on 10.11.2026, from ЕМБС 6717110,"
+                " by Општина Аеродром, the Buyer of contract-cases/framework-agreement (another"
+                " agreement).",
+            ),
+            "call-off-from-the-supplier-of-a-contract": (
+                "61c5066a-6b4c-4e04-901a-22f2463f7fc4",
+                "A Contract concluded under the framework agreement of notice 17450/2026, Goods,"
+                " 30,000 on 27.11.2026, by Општина Конче, from ЕМБС 4057643, the Supplier of"
+                " contract-cases/awarded-the-lower-of-two-offers.",
+            ),
+            "call-off-without-its-agreement": (
+                "50681671-2d87-4759-a2ea-a7bad11979e0",
+                "A Contract concluded under the framework agreement of notice 16273/2026, whose"
+                " Contract record no fixture has: Goods, 516,130.90 on 16.11.2026, from ЕМБС"
+                " 5283965, by the hospital of the recorded notices 21617/2026 and 21618/2026.",
             ),
         },
     ),

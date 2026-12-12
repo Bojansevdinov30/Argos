@@ -130,7 +130,8 @@ buyer = Table(
         "id",
         Text,
         primary_key=True,
-        comment="Curated ID, built from the normalised name and address.",
+        comment="Curated ID, built from the normalised name and address; from the name alone "
+        "for a Buyer that only the Direct Purchases list names.",
     ),
     Column("name", Text, nullable=False, comment="The latest spelling seen."),
     Column("address", Text),
@@ -207,9 +208,14 @@ supplier = Table(
         comment="The Bidder list says it is not domestic; where no list says, it has a "
         "registration number that is not an ЕМБС. Not knowing is not foreign.",
     ),
-    Column("first_seen", Date, comment="When a Contract record naming it was first published."),
+    Column(
+        "first_seen",
+        Date,
+        comment="When a Contract record, Direct Purchase or Contract concluded under a "
+        "framework agreement naming it was first published.",
+    ),
     comment="A Bidder or Supplier: every party a Contract record names, whether or not it "
-    "won an Award.",
+    "won an Award, and every Supplier the Direct Purchases list names by its ЕМБС.",
 )
 
 supplier_alias = Table(
@@ -217,7 +223,8 @@ supplier_alias = Table(
     metadata,
     Column("supplier_id", Text, ForeignKey("supplier.id", ondelete="CASCADE"), primary_key=True),
     Column("name", Text, primary_key=True),
-    comment="Every spelling of a Supplier's name that the Contract records use.",
+    comment="Every spelling of a Supplier's name that the Contract records and the Direct "
+    "Purchases list use.",
 )
 
 contract = Table(
@@ -235,6 +242,12 @@ contract = Table(
     Column("buyer_id", Text, ForeignKey("buyer.id"), nullable=False, index=True),
     Column("supplier_id", Text, ForeignKey("supplier.id"), nullable=False, index=True),
     Column("subject", Text, nullable=False),
+    Column(
+        "procedure_type",
+        Text,
+        comment="Its Tender's Procedure Type: the portal's code, as notices give it (e.g. "
+        "Open); in the record's words where Argos knows no code for it.",
+    ),
     Column("contract_number", Text, comment="The Buyer's own number for it."),
     Column("signed_on", Date),
     Column("published_at", DateTime(timezone=True)),
@@ -522,4 +535,93 @@ cancellation = Table(
         comment="The snapshot (a page of the cancellations list) this row was read from.",
     ),
     comment="The cancellation of a Tender, or of some of its Lots.",
+)
+
+direct_purchase = Table(
+    "direct_purchase",
+    metadata,
+    Column("id", Uuid, primary_key=True, comment="The portal's id for the row that reports it."),
+    Column(
+        "buyer_id",
+        Text,
+        ForeignKey("buyer.id"),
+        nullable=False,
+        index=True,
+        comment="The Buyer that a Tender or Contract names by the row's name, where exactly "
+        "one does; else a Buyer known by that name alone.",
+    ),
+    Column(
+        "supplier_id",
+        Text,
+        ForeignKey("supplier.id"),
+        index=True,
+        comment="The Supplier, by the ЕМБС the row gives; null where it gives none, as for a "
+        "Supplier who may be a natural person.",
+    ),
+    Column("subject", Text),
+    Column("contract_type", Text, comment="Goods, Services or Works."),
+    Column(
+        "service_category",
+        Text,
+        comment="For special services, their category as the portal names it, e.g. Hotel and "
+        "catering services.",
+    ),
+    Column("purchased_on", Date, comment="The day of the purchase's contract."),
+    Column("published_at", DateTime(timezone=True), comment="When the Buyer reported it."),
+    Column("value_with_vat", Numeric(18, 2), comment="Denars. The row gives no value without VAT."),
+    Column(
+        "snapshot_id",
+        BigInteger,
+        ForeignKey("snapshot.id"),
+        nullable=False,
+        comment="The snapshot (a page of the Direct Purchases list) this row was read from.",
+    ),
+    comment="A purchase below the threshold at which the procurement law applies, which a "
+    "Buyer reports quarterly. Not a Tender: it has no notice, Offers or Lots.",
+)
+
+call_off = Table(
+    "call_off",
+    metadata,
+    Column("id", Uuid, primary_key=True, comment="The portal's id for the row that reports it."),
+    Column(
+        "buyer_id",
+        Text,
+        ForeignKey("buyer.id"),
+        nullable=False,
+        index=True,
+        comment="The Buyer that a Tender or Contract names by the row's name, where exactly "
+        "one does; else a Buyer known by that name alone. It need not be the framework "
+        "agreement's Buyer.",
+    ),
+    Column(
+        "supplier_id",
+        Text,
+        ForeignKey("supplier.id"),
+        index=True,
+        comment="The Supplier, by the ЕМБС the row gives; null where it gives none.",
+    ),
+    Column(
+        "framework_agreement_id",
+        Uuid,
+        ForeignKey("contract.id"),
+        index=True,
+        comment="The framework agreement's Contract, the record the portal links the row to; "
+        "null until Argos has that record.",
+    ),
+    Column("notice_number", Text, comment="The framework agreement's notice, as the row names it."),
+    Column("subject", Text),
+    Column("contract_type", Text, comment="Goods, Services or Works."),
+    Column("signed_on", Date, comment="The day the contract was concluded."),
+    Column("published_at", DateTime(timezone=True), comment="When the Buyer reported it."),
+    Column("value_with_vat", Numeric(18, 2), comment="Denars. The row gives no value without VAT."),
+    Column(
+        "snapshot_id",
+        BigInteger,
+        ForeignKey("snapshot.id"),
+        nullable=False,
+        comment="The snapshot (a page of the Direct Purchases list) this row was read from.",
+    ),
+    comment="A Contract concluded under a framework agreement, as the Buyer reports it "
+    "quarterly in the Direct Purchases list. Neither a Direct Purchase nor a Tender.",
 )

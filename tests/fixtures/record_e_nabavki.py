@@ -77,8 +77,9 @@ PERSONAL_FIELDS = PERSON_FIELDS | PHONE_FIELDS | EMAIL_FIELDS | ID_FIELDS
 # that could be a person's ЕМБГ is masked, by the rule the pipeline applies
 # (pipeline.reading.could_be_embg). Members of a joint Offer and subcontractors have an
 # "Embg" that holds a company's ЕМБС (7 digits) in every record seen: anything else there
-# is masked too.
-NUMBER_FIELDS = {"VendorEmb", "Embs", "TaxNumber", "TaxNumberVendor", "Embg"}
+# is masked too. VendorMB is the Supplier's ЕМБС in the rows of the Contracts and Direct
+# Purchases lists, padded with spaces.
+NUMBER_FIELDS = {"VendorEmb", "VendorMB", "Embs", "TaxNumber", "TaxNumberVendor", "Embg"}
 MASKED_EMBG = "0000000000000"  # Not a date, so no ЕМБГ
 PLACEHOLDERS = {placeholder for _, placeholder in _PLACEHOLDERS}
 # A backstop: an e-mail address anywhere else, in free text included.

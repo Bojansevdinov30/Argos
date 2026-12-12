@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useApi } from './api.ts'
+import { BuyerLink } from './BuyerLink.tsx'
 import { DateTime, Day, Fact, NotLoaded } from './Facts.tsx'
 import { useFormat } from './format.ts'
 import { SupplierMarks } from './SupplierLink.tsx'
@@ -123,7 +124,9 @@ function Award({ award }: { award: AwardedContract }) {
       </h3>
       <dl className="facts">
         <Fact label={t('contract.noticeNumber')}>{award.notice_number}</Fact>
-        <Fact label={t('contract.buyer')}>{award.buyer.name}</Fact>
+        <Fact label={t('contract.buyer')}>
+          <BuyerLink buyer={award.buyer} />
+        </Fact>
         <Fact label={t('contract.lots')}>
           <ul className="parties">
             {award.lots.map((lot) => (

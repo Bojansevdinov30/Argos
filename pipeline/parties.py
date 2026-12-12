@@ -1,4 +1,5 @@
-"""Parties: the Suppliers and Bidders Contract records name, one row each.
+"""Parties: the Suppliers and Bidders that Contract records and the Direct Purchases list
+name, one row each.
 
 - Suppliers and Bidders are keyed by ЕМБС, and every spelling of a name is kept as an
   alias. The name is the spelling in the latest-published record; within one record the
@@ -11,6 +12,8 @@
   says, it is foreign when its record gives a registration number that is not a 7-digit
   ЕМБС. Not knowing is not foreign.
 - Sole Traders are known by name: "трговец поединец", or "ТП" as a word.
+- A party is first seen on the day the first record naming it was published: a Contract
+  record, a Direct Purchase or a Contract concluded under a framework agreement.
 """
 
 import re

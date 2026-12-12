@@ -8,10 +8,12 @@ import {
   RealizationFacts,
 } from './AfterSigning.tsx'
 import { useApi } from './api.ts'
+import { BuyerLink } from './BuyerLink.tsx'
 import { type Cancellation, type Cancelled, Cancellations } from './Cancellations.tsx'
 import { DateTime, Day, Fact, NotLoaded } from './Facts.tsx'
 import { useFormat } from './format.ts'
 import { type SupplierRef, SupplierLink } from './SupplierLink.tsx'
+import { useTypeNames } from './typeNames.ts'
 
 type Offer = { supplier: SupplierRef; price: number; source: string }
 
@@ -71,24 +73,6 @@ type Tender = {
   contracts: Contract[]
 }
 
-// The Procedure Types and contract types the catalogues name; any other code shows as is.
-const PROCEDURE_TYPES = [
-  'Open',
-  'Restricted',
-  'ProcedureForTalkingWithPreviousAnnouncement',
-  'CompetitiveDialogue',
-  'BidForChoosingIdealSolution',
-  'ProcedureForTalkingWithoutPreviousAnnouncement',
-  'QualificationSystem',
-  'ProcedureWithoutPreviousAnnouncement',
-  'LowEstimatedValueProcedure',
-  'SimplifiedOpenProcedure',
-  'ConcurrentNegotiation',
-  'InovationalPartnership',
-  'SpecialServices',
-  'LowEstimatedValueProcedureEMarket',
-] as const
-const CONTRACT_TYPES = ['Goods', 'Services', 'Works'] as const
 // How an Offer's price is known, as the API words it.
 const OFFER_SOURCES = ['only_offer', 'equal_offers', 'contract_value', 'other_of_two'] as const
 
@@ -118,17 +102,8 @@ export function TenderPage({ id }: { id: string }) {
 function TenderDetail({ tender }: { tender: Tender }) {
   const { t } = useTranslation()
   const format = useFormat()
+  const names = useTypeNames()
   const buyerPlace = [tender.buyer.address, tender.buyer.city].filter(Boolean).join(', ')
-
-  function procedureTypeName(code: string): string {
-    const known = PROCEDURE_TYPES.find((type) => type === code)
-    return known ? t(`procedureType.${known}`) : code
-  }
-
-  function contractTypeName(code: string): string {
-    const known = CONTRACT_TYPES.find((type) => type === code)
-    return known ? t(`contractType.${known}`) : code
-  }
 
   return (
     <main className="page">
@@ -137,12 +112,14 @@ function TenderDetail({ tender }: { tender: Tender }) {
       <dl className="facts">
         <Fact label={t('tender.noticeNumber')}>{tender.notice_number}</Fact>
         <Fact label={t('tender.buyer')}>
-          <span className="facts__line">{tender.buyer.name}</span>
+          <span className="facts__line">
+            <BuyerLink buyer={tender.buyer} />
+          </span>
           {buyerPlace && <span className="facts__line facts__line--quiet">{buyerPlace}</span>}
         </Fact>
-        <Fact label={t('tender.procedureType')}>{procedureTypeName(tender.procedure_type)}</Fact>
+        <Fact label={t('tender.procedureType')}>{names.procedureType(tender.procedure_type)}</Fact>
         {tender.contract_type && (
-          <Fact label={t('tender.contractType')}>{contractTypeName(tender.contract_type)}</Fact>
+          <Fact label={t('tender.contractType')}>{names.contractType(tender.contract_type)}</Fact>
         )}
         <Fact label={t('tender.cpvCodes')}>{tender.cpv_codes.join(', ')}</Fact>
         <Fact label={t('tender.estimatedValue')}>

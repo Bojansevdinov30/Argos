@@ -55,7 +55,9 @@ class Supplier(BaseModel):
     city: str | None
     is_sole_trader: bool
     is_foreign: bool
-    first_seen: date | None  # When a Contract record naming it was first published
+    # When a Contract record, Direct Purchase or Contract concluded under a framework
+    # agreement naming it was first published
+    first_seen: date | None
     awards: list[AwardedContract]  # Newest first
 
 

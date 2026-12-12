@@ -16,7 +16,7 @@ import pytest
 from sqlalchemy import Engine
 
 import pipeline
-from tests.support import annexes, cancellations, contracts, realized_contracts
+from tests.support import annexes, cancellations, contracts, direct_purchases, realized_contracts
 from tests.support.contracts import case, relabelled
 from tests.support.databases import core_rows_as_json, rows
 from tests.support.portal import RECORDING, Exchange, load_recorded_notices
@@ -53,6 +53,8 @@ CORE_TABLES = {
     "annex": "id",
     "realized_contract": "id",
     "cancellation": "id",
+    "direct_purchase": "id",
+    "call_off": "id",
 }
 
 
@@ -118,6 +120,46 @@ def test_a_contract_has_its_duration_as_signed(database: Engine) -> None:
         ("16612/2026", "05-358", 12, 365, date(2026, 11, 2), date(2027, 11, 1)),
         ("18807/2026", "Су-02.бр.661/26", 7, None, None, None),
     ]
+
+
+def test_a_contract_has_its_tenders_procedure_type_as_notices_name_it(database: Engine) -> None:
+    contracts.load(
+        database,
+        case("unit-prices"),
+        case("awarded-the-higher-of-two-offers"),
+        case("realized-in-part"),
+    )
+
+    assert rows(database, "select notice_number, procedure_type from contract order by 1") == [
+        ("16612/2026", "LowEstimatedValueProcedure"),
+        ("16970/2026", "Open"),
+        ("18487/2026", "SimplifiedOpenProcedure"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("procedure_type_id", "words", "procedure_type"),
+    [
+        (
+            7,
+            "Постапка со преговарање без претходно објавување на оглас",
+            "ProcedureForTalkingWithoutPreviousAnnouncement",
+        ),
+        (9, "Оглас за воспоставување на квалификациски систем", "QualificationSystem"),
+        (17, "Посебни услуги", "SpecialServices"),
+        (99, "Нова  постапка", "Нова постапка"),  # A code Argos doesn't know: in words
+        (None, None, None),
+    ],
+)
+def test_a_procedure_type_no_recorded_notice_names_is_known_by_its_words(
+    database: Engine, procedure_type_id: int | None, words: str | None, procedure_type: str | None
+) -> None:
+    def name_the_procedure(record: dict[str, Any]) -> None:
+        record.update(TypeOfProcedureId=procedure_type_id, TypeOfProcedure=words)
+
+    contracts.load(database, changed(case("unit-prices"), name_the_procedure))
+
+    assert rows(database, "select procedure_type from contract") == [(procedure_type,)]
 
 
 def test_a_framework_agreement_is_marked_as_one(database: Engine) -> None:
@@ -640,6 +682,22 @@ def test_running_the_normaliser_again_on_the_same_snapshots_changes_nothing(
     before = core_tables(database)
     assert all(before.values()), "every core table must have rows for this test to mean much"
     assert linked(database) == {"annex": 1, "realized_contract": 2, "cancellation": 2}
+    assert rows(
+        database,
+        "select"
+        " count(*) filter (where exists (select from contract c where c.buyer_id = d.buyer_id)),"
+        " count(*) filter"
+        " (where exists (select from contract c where c.supplier_id = d.supplier_id))"
+        " from direct_purchase d",
+    ) == [(4, 1)], "Direct Purchases must share Buyers and a Supplier with Contracts"
+    assert rows(
+        database,
+        "select count(framework_agreement_id),"
+        " count(*) filter (where exists (select from contract c where c.buyer_id = o.buyer_id)),"
+        " count(*) filter"
+        " (where exists (select from contract c where c.supplier_id = o.supplier_id))"
+        " from call_off o",
+    ) == [(1, 3, 2)], "Contracts under framework agreements must share them too, one linked"
 
     pipeline.run(database)
     contracts.load(database, *every_kind())
@@ -690,6 +748,7 @@ def test_contact_and_personal_fields_never_reach_the_core_tables(database: Engin
         "FullName": "Тест Сопственик",
         "SurName": "Тестовски",
         "Username": "test.username",
+        "PersonInCharge": "Тест Одговорнолице",  # In the rows of the Direct Purchases list
     }
 
     def fill_personal_fields(value: Any) -> None:
@@ -713,13 +772,15 @@ def test_contact_and_personal_fields_never_reach_the_core_tables(database: Engin
             changed(report, fill_personal_fields)
             for report in realized_contracts.every_realized_contract()
         ),
+        *(changed(page, fill_personal_fields) for page in direct_purchases.every_page()),
     ]
     contracts.load(database, *exchanges)
     assert rows(
         database,
         "select (select count(*) from annex), (select count(*) from realized_contract),"
-        " (select count(*) from realized_contract where contract_id is not null)",
-    ) == [(5, 5, 2)]
+        " (select count(*) from realized_contract where contract_id is not null),"
+        " (select count(*) from direct_purchase), (select count(*) from call_off)",
+    ) == [(5, 5, 2, 12, 4)]
 
     filled = changed(case("subcontractor"), fill_personal_fields).json()
     assert filled["Information"]["BeneficialOwners"], "the record must name Beneficial Owners"
@@ -735,7 +796,7 @@ def personal_values(value: Any, key: str | None = None) -> set[str]:
     personal = {
         "ContactPerson", "ContactPhone", "ContactEmail", "ContactFax", "AuthorizedPersonFullName",
         "AuthorizedPersonEmail", "AuthorizedPersonPhone", "Phone", "Fax", "Email", "Mobile",
-        "FullName", "SurName", "Username",
+        "FullName", "SurName", "Username", "PersonInCharge",
     }  # fmt: skip
     if isinstance(value, dict):
         return {found for name, item in value.items() for found in personal_values(item, name)}
@@ -773,9 +834,12 @@ def offers(engine: Engine) -> list[tuple[Any, ...]]:
 
 def every_kind() -> list[Exchange]:
     """A record of every kind the normaliser reads, some of them linked to each other: every
-    recorded Contract, Annex, realized-Contract record and page of cancellations, and the
-    notice of a cancellation case, with one Annex pointed at a Contract and one cancellation
-    at a recorded notice."""
+    recorded Contract, Annex, realized-Contract record, page of cancellations and page of
+    the Direct Purchases list, and the notice of a cancellation case, with one Annex pointed
+    at a Contract and one cancellation at a recorded notice. Four Direct Purchases are by the
+    Buyer of a Contract, and one from the Supplier of another. Of the four Contracts concluded
+    under framework agreements, three are by Buyers of Contracts, two from Suppliers of
+    Contracts, and one is linked to its framework agreement."""
     laptops, hygiene = cancellations.recorded_rows()
     return [
         *contracts.every_contract(),
@@ -788,6 +852,8 @@ def every_kind() -> list[Exchange]:
         ),
         *(cancellations.case_page(name) for name in cancellations.CASE_NAMES),
         cancellations.cancelled_notice(),  # The whole-tender case's notice
+        *direct_purchases.every_page(),  # Some by Buyers and from Suppliers of Contracts
+        direct_purchases.recorded_framework_agreement(),
     ]
 
 

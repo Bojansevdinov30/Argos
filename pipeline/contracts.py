@@ -12,6 +12,8 @@ record). From it Argos reads:
   and its subcontractors (Information.GroupBidMembers);
 - the Contract's number, dates and value with and without VAT, and its duration as
   signed (OtherDetails, read by `pipeline.durations`);
+- its Tender's Procedure Type: the portal's id for it (TypeOfProcedureId), and its name in
+  words (TypeOfProcedure);
 - the realized-Contract reports it links to (NoificationRealizedContractsLinks, sic; read
   by `pipeline.realized_contracts`). A record fetched before its report was published
   links to none.
@@ -29,6 +31,14 @@ Rules, from 529 live records of December 2026 (the rules for Suppliers and Bidde
 - A Contract is linked to the one Tender with its notice number, once Argos has it.
 - A Buyer's name, address and category come from its notices: a Contract record only adds
   a Buyer that no notice gives.
+- The Procedure Type is kept as notices give it, by the portal's code: notices give the
+  code with the same id (TypeOfProcedureId 1 is Open, 13 LowEstimatedValueProcedure and 14
+  SimplifiedOpenProcedure, in notices and in the annexes list's TypeOfProcedureStr). No
+  notice seen had ids 7, 9 or 17: their words in the records are the legal names of the
+  codes ProcedureForTalkingWithoutPreviousAnnouncement ("Постапка со преговарање без
+  претходно објавување на оглас"), QualificationSystem ("Оглас за воспоставување на
+  квалификациски систем") and SpecialServices ("Посебни услуги"). Of 529 records 521 had
+  ids 1, 13 or 14. Another id is kept in the record's words.
 """
 
 import itertools
@@ -41,7 +51,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Connection, delete, exists, select
+from sqlalchemy import Connection, select
 
 from db.schema import award, bidder, buyer, contract, offer, supplier, tender
 from pipeline import durations
@@ -83,6 +93,15 @@ from scraper.snapshot_log import Snapshot
 _log = logging.getLogger(__name__)
 
 _BATCH = 200  # Records written together
+# The portal's code for a Procedure Type, as notices give it, by its id (TypeOfProcedureId).
+_PROCEDURE_TYPES = {
+    1: "Open",
+    7: "ProcedureForTalkingWithoutPreviousAnnouncement",
+    9: "QualificationSystem",
+    13: "LowEstimatedValueProcedure",
+    14: "SimplifiedOpenProcedure",
+    17: "SpecialServices",
+}
 
 
 @dataclass(frozen=True)
@@ -106,12 +125,15 @@ class _Contract:
         return exact
 
 
-def normalise_contracts(connection: Connection) -> None:
-    """Write the latest snapshot of every Contract record into the Supplier, Contract, Award,
-    Bidder and Offer tables, and remove the Suppliers that no row names any more."""
+def normalise_contracts(connection: Connection, parties: Parties) -> None:
+    """Write the latest snapshot of every Contract record into the Contract, Award, Bidder
+    and Offer tables, and let `parties` learn what each says about its parties.
+
+    Their parties get a provisional Supplier row, which `Parties.write` brings up to date
+    once every record that names parties has been seen.
+    """
     tenders = _tenders_by_notice_number(connection)
     notice_buyers = set(connection.scalars(select(tender.c.buyer_id).distinct()))
-    parties = Parties()
     snapshots = snapshot_log.current(connection, SOURCE, CONTRACT_DETAIL.url)
     for batch in itertools.batched(snapshots, _BATCH):
         records = list(_readable(batch))
@@ -123,13 +145,6 @@ def normalise_contracts(connection: Connection) -> None:
                 snapshot_id=record.contract["snapshot_id"],
             )
         _write(connection, records, tenders, notice_buyers, parties)
-    parties.write(connection)
-    named = (
-        exists().where(contract.c.supplier_id == supplier.c.id),
-        exists().where(bidder.c.supplier_id == supplier.c.id),
-        exists().where(offer.c.supplier_id == supplier.c.id),
-    )
-    connection.execute(delete(supplier).where(*(~name for name in named)))
 
 
 def contract_page(contract_id: UUID) -> str:
@@ -163,9 +178,8 @@ def _write(
     notice_buyers: set[str],
     parties: Parties,
 ) -> None:
-    """Write a batch of records. Their parties get a provisional row, which
-    `Parties.write` brings up to date once every record has been seen. Their Buyers are
-    written only where no notice gives them, the latest snapshot's spelling winning."""
+    """Write a batch of records, their parties' provisional rows, and their Buyers where no
+    notice gives them, the latest snapshot's spelling winning."""
     if not records:
         return
     ids = [record.id for record in records]
@@ -259,6 +273,7 @@ def _read_contract(snapshot: Snapshot) -> _Contract | None:
             "buyer_id": buyer_id,
             "supplier_id": supplier_party.key,
             "subject": subject,
+            "procedure_type": _procedure_type(record),
             "contract_number": text(information.get("ContractNumber")),
             "signed_on": portal_date(information.get("AssignementDate")),
             "published_at": portal_datetime(record.get("AnnouncementDate")),
@@ -277,6 +292,15 @@ def _read_contract(snapshot: Snapshot) -> _Contract | None:
         lots=lots,
         parties=parties,
     )
+
+
+def _procedure_type(record: dict[str, Any]) -> str | None:
+    """The Tender's Procedure Type, by the portal's code; in the record's words where Argos
+    knows no code for its id."""
+    procedure_type_id = whole_number(record.get("TypeOfProcedureId"))
+    if procedure_type_id in _PROCEDURE_TYPES:
+        return _PROCEDURE_TYPES[procedure_type_id]
+    return text(record.get("TypeOfProcedure"))
 
 
 def _supplier(information: dict[str, Any]) -> Party | None:

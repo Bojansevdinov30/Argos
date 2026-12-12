@@ -88,7 +88,10 @@ def test_a_buyer_has_its_spending_procedure_types_top_suppliers_and_direct_purch
     response = signed_in.get(f"/api/buyers/{dental_clinic}?from=2026-01-01&to=2026-12-31")
 
     assert response.status_code == 200
-    assert response.json() == {
+    buyer = response.json()
+    for of_risk in ("risk_scores", "indicator_results"):  # test_pair_and_annex_risk.py
+        buyer.pop(of_risk)
+    assert buyer == {
         "id": dental_clinic,
         "name": DENTAL_CLINIC,
         "address": "Ул. Majka Tereзa 17",

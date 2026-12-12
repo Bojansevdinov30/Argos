@@ -2,6 +2,14 @@ import { useTranslation } from 'react-i18next'
 import { type EvidenceCard, type IndicatorView, SourceFacts, type Texts } from './Evidence.tsx'
 import { Fact } from './Facts.tsx'
 import { useFormat } from './format.ts'
+import {
+  LargeAnnexIncreaseFigures,
+  LargeAnnexIncreaseTitle,
+} from './LargeAnnexIncreaseEvidence.tsx'
+import {
+  RepeatedSingleBidderFigures,
+  RepeatedSingleBidderTitle,
+} from './RepeatedSingleBidderEvidence.tsx'
 import { SingleOfferFigures, SingleOfferTitle } from './SingleOfferEvidence.tsx'
 import { useTypeNames } from './typeNames.ts'
 
@@ -20,6 +28,11 @@ export type RiskScores = {
  * fields every card has. */
 const VIEWS: Partial<Record<string, IndicatorView>> = {
   single_offer: { Title: SingleOfferTitle, Figures: SingleOfferFigures },
+  large_annex_increase: { Title: LargeAnnexIncreaseTitle, Figures: LargeAnnexIncreaseFigures },
+  repeated_single_bidder: {
+    Title: RepeatedSingleBidderTitle,
+    Figures: RepeatedSingleBidderFigures,
+  },
 }
 
 /** The text in the visitor's language, or in Macedonian while it has none. */
@@ -73,14 +86,29 @@ function ScoreText({ score }: { score: Score }) {
   )
 }
 
-/** A subject's Risk Indicator results, each opening its evidence card. */
-export function IndicatorResults({ results }: { results: EvidenceCard[] }) {
+/** A list of Risk Indicator results, each opening its evidence card. By default, those of
+ * the page's subject; a page with another list (such as a Tender's results about its
+ * Buyer–Supplier pairs) gives it its own id, heading, note and text for an empty list. */
+export function IndicatorResults({
+  results,
+  id = 'risk-results',
+  heading,
+  note,
+  empty,
+}: {
+  results: EvidenceCard[]
+  id?: string
+  heading?: string
+  note?: string
+  empty?: string
+}) {
   const { t } = useTranslation()
   return (
-    <section className="page__section" aria-labelledby="risk-results">
-      <h2 id="risk-results">{t('risk.results', { total: results.length })}</h2>
+    <section className="page__section" aria-labelledby={id}>
+      <h2 id={id}>{heading ?? t('risk.results', { total: results.length })}</h2>
+      {note && <p className="note">{note}</p>}
       {results.length === 0 ? (
-        <p>{t('risk.noResults')}</p>
+        <p>{empty ?? t('risk.noResults')}</p>
       ) : (
         <ol className="cards">
           {results.map((result) => (

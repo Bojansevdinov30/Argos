@@ -15,13 +15,15 @@ Wording follows ADR-0001: a Risk Indicator is a prompt for review, never a verdi
 Albanian may lag behind: where a text has no Albanian yet, the sentence's `sq` is null.
 """
 
+import re
 import string
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
 from typing import Any, Literal, get_args
 
-from pipeline import single_offer
+from pipeline import large_annex_increase, repeated_single_bidder, single_offer
 from pipeline.parties import EMBS_PATTERN
 
 CATALOGUE_VERSION = 1  # The written catalogue's version, and the weights version of Risk Scores
@@ -74,6 +76,11 @@ def supplier_may_receive_a_risk_score(supplier: str) -> str:
     whatever its key. Any other party could be a natural person (ADR-0001), so it gets no
     Buyer–Supplier pair result and no Risk Score."""
     return f"({supplier}.id ~ '^{EMBS_PATTERN}$' or {supplier}.is_sole_trader)"
+
+
+def may_receive_a_risk_score(supplier_id: str, is_sole_trader: bool) -> bool:
+    """The same rule in Python, for a Supplier's id and whether it is a Sole Trader."""
+    return is_sole_trader or re.fullmatch(EMBS_PATTERN, supplier_id) is not None
 
 
 @dataclass(frozen=True)
@@ -135,6 +142,8 @@ class Indicator:
     results_query: str
     # The evidence fields that order its results in a list, such as a Tender's.
     order_by: tuple[str, ...]
+    # The evidence fields that hold a day (an ISO date), which a sentence shows as a day.
+    days: tuple[str, ...] = ()
 
     def reason(self, code: str) -> NoDataReason:
         return next(reason for reason in self.no_data_reasons if reason.code == code)
@@ -160,7 +169,11 @@ class Indicator:
             template = self.template.in_language(language)
             if template is None:
                 return None
-            values = {**self.parameters, **evidence}
+            values = {
+                **self.parameters,
+                **evidence,
+                **{name: date.fromisoformat(evidence[name]) for name in self.days},
+            }
             return template.format(
                 **{key: _formatted(values[key], language) for key in placeholders(template)}
             )
@@ -180,10 +193,14 @@ def placeholders(template: str) -> set[str]:
 
 
 def _formatted(value: Any, language: Language) -> str:
-    """A placeholder's value as the sentence shows it: amounts and percentages to two
-    decimals, texts as published."""
+    """A placeholder's value as the sentence shows it: days as calendar days, amounts and
+    percentages to two decimals, texts as published."""
     if isinstance(value, bool):
         raise TypeError("A sentence has no place for a yes or no")
+    if isinstance(value, date):
+        if language == "en":
+            return f"{value.day} {_MONTHS[value.month - 1]} {value.year}"
+        return f"{value.day:02}.{value.month:02}.{value.year}"
     if isinstance(value, int):
         return str(value)
     if isinstance(value, float | Decimal):
@@ -193,6 +210,21 @@ def _formatted(value: Any, language: Language) -> str:
         return english.replace(",", " ").replace(".", ",").replace(" ", ".")
     return str(value)
 
+
+_MONTHS = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
 
 # The sentences of results that are not triggered (the written catalogue's "Shared sentences").
 NOT_TRIGGERED_SENTENCE = Wording(
@@ -205,7 +237,7 @@ NO_DATA_SENTENCE = Wording(
 )
 
 SINGLE_OFFER = Indicator(
-    id="single_offer",
+    id=single_offer.INDICATOR_ID,
     name=Wording(mk="Само една понуда", en="Single offer"),
     family="procedural_abuse",
     level="lot",
@@ -252,5 +284,118 @@ SINGLE_OFFER = Indicator(
     order_by=("notice_number", "lot_number"),
 )
 
-CATALOGUE: tuple[Indicator, ...] = (SINGLE_OFFER,)
+LARGE_ANNEX_INCREASE = Indicator(
+    id=large_annex_increase.INDICATOR_ID,
+    name=Wording(mk="Големо зголемување на вредноста со анекси", en="Large Annex value increase"),
+    family="procedural_abuse",
+    level="contract",
+    is_absolute=True,
+    weight=1,
+    parameters={"min_increase_percent": 20.0},
+    no_data_reasons=(
+        NoDataReason(
+            large_annex_increase.ANNEX_ORDER_UNKNOWN,
+            Wording(
+                mk="Анексите на овој договор немаат датум на објавување, па нивниот редослед "
+                "не е познат.",
+                en="Annexes to this Contract lack publication dates, so their order is unknown.",
+            ),
+        ),
+        NoDataReason(
+            large_annex_increase.CONTRACT_DATE_MISSING,
+            Wording(
+                mk="Записот на договорот не го наведува ниту датумот на склучување ниту "
+                "датумот на објавување.",
+                en="The Contract's record gives neither its signing date nor its publication date.",
+            ),
+        ),
+        NoDataReason(
+            large_annex_increase.ANNEX_VALUE_MISSING,
+            Wording(
+                mk="Анекс на овој договор не наведува употреблива вредност пред или по него.",
+                en="An Annex to this Contract gives no usable value before or after it.",
+            ),
+        ),
+        NoDataReason(
+            large_annex_increase.ANNEXES_NOT_FETCHED,
+            Wording(
+                mk="Argos сѐ уште ги нема преземено сите анекси објавени откако е склучен "
+                "договорот.",
+                en="Argos has not yet fetched every Annex published since the Contract was signed.",
+            ),
+        ),
+    ),
+    evidence_fields=large_annex_increase.EVIDENCE_FIELDS,
+    template=Wording(
+        mk="Индикатор за ризик за преглед: по анексите, вредноста на договорот "
+        "{contract_label} од тендерот со број на оглас {notice_number} е за "
+        "{increase_percent}% повисока, од {value_before} на {value_now} денари со ДДВ. Argos "
+        "го означува секое зголемување од {min_increase_percent}% или повеќе. Тоа е повод за "
+        "преглед, а не заклучок.",
+        en="Risk Indicator for review: after its Annexes, the value of Contract "
+        "{contract_label} of the Tender with notice number {notice_number} is "
+        "{increase_percent}% higher, from {value_before} to {value_now} denars with VAT. "
+        "Argos marks an increase of {min_increase_percent}% or more. This is a prompt for "
+        "review, not a conclusion.",
+    ),
+    counts_for=(CountsFor("tender", "share", applies="always"),),
+    results_query=large_annex_increase.RESULTS_QUERY,
+    order_by=("notice_number", "contract_id"),
+)
+
+REPEATED_SINGLE_BIDDER = Indicator(
+    id=repeated_single_bidder.INDICATOR_ID,
+    name=Wording(
+        mk="Ист единствен понудувач кај ист договорен орган",
+        en="Repeated single Bidder at one Buyer",
+    ),
+    family="connected_supplier",
+    level="buyer_supplier_pair",
+    is_absolute=True,
+    weight=1,
+    parameters={"min_tenders": 3, "window_months": 24},
+    no_data_reasons=(
+        NoDataReason(
+            repeated_single_bidder.OFFER_COUNTS_UNKNOWN,
+            Wording(
+                mk="За некои од тендерите на овој пар бројот на понуди не е познат, а со нив "
+                "парот би можел да го достигне прагот.",
+                en="Some of this pair's Tenders lack a usable number of offers, and with them "
+                "the pair could reach the threshold.",
+            ),
+        ),
+        NoDataReason(
+            repeated_single_bidder.CONTRACTS_NOT_FETCHED,
+            Wording(
+                mk="Argos сѐ уште ги нема преземено сите договори објавени во овој период.",
+                en="Argos has not yet fetched every Contract published in the window.",
+            ),
+        ),
+    ),
+    evidence_fields=repeated_single_bidder.EVIDENCE_FIELDS,
+    template=Wording(
+        mk="Индикатор за ризик за преглед: од {window_start} до {window_end}, добавувачот "
+        "{supplier_name} склучи договори со договорниот орган {buyer_name} во "
+        "{single_offer_tenders} различни тендери, во секој од нив како единствен понудувач за "
+        "барем еден дел. Argos го означува ова од {min_tenders} тендери нагоре. Тоа е повод за "
+        "преглед на овој пар договорен орган–добавувач, а не заклучок.",
+        en="Risk Indicator for review: from {window_start} to {window_end}, Supplier "
+        "{supplier_name} signed Contracts with Buyer {buyer_name} in {single_offer_tenders} "
+        "different Tenders, in each as the only Bidder for at least one Lot. Argos marks this "
+        "from {min_tenders} Tenders up. This is a prompt to review this Buyer–Supplier pair, "
+        "not a conclusion.",
+    ),
+    # Buyer: always. Supplier: when it may receive a Risk Score, which the scorer's
+    # "always" already keeps to (`supplier_may_receive_a_risk_score`).
+    counts_for=(
+        CountsFor("buyer", "any", applies="always"),
+        CountsFor("supplier", "any", applies="always"),
+    ),
+    results_query=repeated_single_bidder.RESULTS_QUERY,
+    order_by=("buyer_name", "supplier_name"),
+    days=repeated_single_bidder.DAYS,
+)
+
+# In the order the engine computes them: repeated_single_bidder reads single_offer's results.
+CATALOGUE: tuple[Indicator, ...] = (SINGLE_OFFER, LARGE_ANNEX_INCREASE, REPEATED_SINGLE_BIDDER)
 BY_ID: Mapping[str, Indicator] = {indicator.id: indicator for indicator in CATALOGUE}

@@ -4,6 +4,7 @@ import { useApi } from './api.ts'
 import { BuyerLink, type BuyerRef } from './BuyerLink.tsx'
 import { NotLoaded } from './Facts.tsx'
 import { SupplierLink, type SupplierRef } from './SupplierLink.tsx'
+import { TenderLink } from './TenderLink.tsx'
 
 const SEPARATOR = ' · ' // Between the facts on one line of a result
 
@@ -76,7 +77,7 @@ function Results({ found, query }: { found: SearchResults; query: string }) {
         {tenders.results.map((tender) => (
           <li key={tender.id} className="card">
             <h3>
-              <a href={`/tenders/${encodeURIComponent(tender.id)}`}>{tender.subject}</a>
+              <TenderLink id={tender.id}>{tender.subject}</TenderLink>
             </h3>
             <p className="note">
               {[t('search.noticeNumber', { number: tender.notice_number }), tender.buyer.name].join(

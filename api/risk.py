@@ -14,10 +14,11 @@ from typing import Any, Literal, NamedTuple
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import Connection, select
+from sqlalchemy import ColumnElement, Connection, func, select
 
-from db.schema import indicator_result, risk_score, snapshot
+from db.schema import contract, indicator_result, risk_score, snapshot
 from pipeline.catalogue import (
+    BUYER_SUPPLIER_PAIR,
     BY_ID,
     CATALOGUE,
     CATALOGUE_VERSION,
@@ -120,13 +121,40 @@ def scores_of(connection: Connection, subject_type: SubjectType, subject_id: str
 
 
 def results_of_tender(connection: Connection, tender_id: UUID) -> list[EvidenceCard]:
-    """The results that count for the Tender, with their evidence cards: by indicator, in the
-    catalogue's order, then each indicator's results in its own order."""
-    rows = list(
-        connection.execute(
-            select(indicator_result).where(indicator_result.c.tender_id == tender_id)
-        )
+    """The results that count for the Tender (its Lots' and its Contracts'), with their
+    evidence cards: by indicator, in the catalogue's order, then each indicator's results
+    in its own order."""
+    return _results(connection, indicator_result.c.tender_id == tender_id)
+
+
+def pair_results_of_tender(connection: Connection, tender_id: UUID) -> list[EvidenceCard]:
+    """The results about the Buyer–Supplier pairs the Tender's Contracts form (its Buyer
+    with each of its Suppliers), with their evidence cards. They are about the pairs and
+    count for their Buyer and Supplier, never for the Tender."""
+    pairs = select(func.concat(contract.c.buyer_id, ":", contract.c.supplier_id)).where(
+        contract.c.tender_id == tender_id
     )
+    # By the primary key (indicator_id, subject_key): no scan of every result.
+    return _results(
+        connection,
+        indicator_result.c.indicator_id.in_(_PAIR_INDICATORS)
+        & indicator_result.c.subject_key.in_(pairs),
+    )
+
+
+def results_of_buyer(connection: Connection, buyer_id: str) -> list[EvidenceCard]:
+    """The results that count for the Buyer (its pairs'), with their evidence cards."""
+    return _results(connection, indicator_result.c.buyer_id == buyer_id)
+
+
+def results_of_supplier(connection: Connection, supplier_id: str) -> list[EvidenceCard]:
+    """The results that count for the Supplier (its pairs'), with their evidence cards.
+    A Supplier that may not receive a Risk Score has none: none is ever written."""
+    return _results(connection, indicator_result.c.supplier_id == supplier_id)
+
+
+def _results(connection: Connection, condition: ColumnElement[bool]) -> list[EvidenceCard]:
+    rows = list(connection.execute(select(indicator_result).where(condition)))
     snapshots = _snapshots(connection, {i for row in rows for i in _snapshot_ids(row.evidence)})
     known = [row for row in rows if row.indicator_id in BY_ID]
     known.sort(key=lambda row: _place(BY_ID[row.indicator_id], row.evidence, row.subject_key))
@@ -134,6 +162,9 @@ def results_of_tender(connection: Connection, tender_id: UUID) -> list[EvidenceC
 
 
 _CATALOGUE_ORDER = {indicator.id: place for place, indicator in enumerate(CATALOGUE)}
+_PAIR_INDICATORS = [
+    indicator.id for indicator in CATALOGUE if indicator.level == BUYER_SUPPLIER_PAIR
+]
 
 
 def _place(indicator: Indicator, evidence: Mapping[str, Any], subject_key: str) -> tuple[Any, ...]:

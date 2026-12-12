@@ -74,7 +74,8 @@ type Tender = {
   awards: Award[]
   contracts: Contract[]
   risk_scores: RiskScores
-  indicator_results: EvidenceCard[]
+  indicator_results: EvidenceCard[] // Its Lots' and its Contracts': they count for it
+  pair_results: EvidenceCard[] // About the pairs of its Buyer and Suppliers: they don't
 }
 
 // How an Offer's price is known, as the API words it.
@@ -154,6 +155,13 @@ function TenderDetail({ tender }: { tender: Tender }) {
       </section>
 
       <IndicatorResults results={tender.indicator_results} />
+      <IndicatorResults
+        results={tender.pair_results}
+        id="pair-results"
+        heading={t('tender.pairResults', { total: tender.pair_results.length })}
+        note={t('tender.pairResultsNote')}
+        empty={t('tender.noPairResults')}
+      />
 
       {tender.contracts.length === 0 ? (
         <section className="page__section" aria-labelledby="tender-contracts">

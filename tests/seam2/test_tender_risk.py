@@ -20,6 +20,7 @@ from tests.support import contracts
 from tests.support.contracts import case, relabelled
 from tests.support.databases import rows
 from tests.support.portal import RECORDING, load_recorded_notices
+from tests.support.risk import FAMILIES, NO_FAMILY_DATA
 from tests.support.wording import verdict_words
 
 FETCHED_AT = datetime(2026, 12, 11, 21, 30, tzinfo=UTC)
@@ -28,14 +29,6 @@ COMPUTERS = "04032da8-b939-4932-b8e7-c92c4c9e93fc"  # 21618/2026, undivided
 SOLE_TRADER = "9094d5a5-ff79-440b-b9d4-42d8bf25f6b3"  # A Contract record with one offer
 CONTRACT_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-acpp/"
 NOTICE_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie/"
-FAMILIES = [
-    "restrictive_specification",
-    "collusion",
-    "connected_supplier",
-    "price_anomaly",
-    "procedural_abuse",
-]
-NO_FAMILY_DATA = {"score": None, "coverage": 0.0}
 
 
 @pytest.fixture
@@ -88,22 +81,27 @@ def test_a_tender_has_its_family_scores_and_the_composite_with_their_coverage(
 
     tender = signed_in.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
 
-    # Lots 1-3 with one offer each, Lots 4 and 5 without a Contract record.
+    # Lots 1-3 with one offer each, Lots 4 and 5 without a Contract record. Its two
+    # Contracts have no data for large_annex_increase (no Annexes fetched): coverage 0.
     assert families(tender) == {
         **dict.fromkeys(FAMILIES[:4], NO_FAMILY_DATA),
-        "procedural_abuse": {"score": 100.0, "coverage": pytest.approx(0.6)},
+        "procedural_abuse": {"score": 100.0, "coverage": pytest.approx(0.3)},
     }
     assert tender["risk_scores"]["composite"] == {
         "score": 100.0,
-        "coverage": pytest.approx(0.12),
+        "coverage": pytest.approx(0.06),
     }
+    contract_ids = sorted(record.json()["Id"] for record in contracts.recorded_contracts())
     assert [item["subject_key"] for item in tender["indicator_results"]] == [
-        f"21617/2026:{lot}" for lot in range(1, 6)
+        *(f"21617/2026:{lot}" for lot in range(1, 6)),
+        *contract_ids,
     ]
     assert [item["state"] for item in tender["indicator_results"]] == [
         "triggered",
         "triggered",
         "triggered",
+        "no_data",
+        "no_data",
         "no_data",
         "no_data",
     ]

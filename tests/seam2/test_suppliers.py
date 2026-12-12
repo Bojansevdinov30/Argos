@@ -26,6 +26,8 @@ def test_a_supplier_has_its_embs_aliases_details_and_awards(
     assert response.status_code == 200
     supplier = response.json()
     [award] = supplier.pop("awards")
+    for of_risk in ("risk_scores", "indicator_results"):  # test_pair_and_annex_risk.py
+        supplier.pop(of_risk)
     assert supplier == {
         "id": TOZ_MK,
         "embs": TOZ_MK,

@@ -78,7 +78,8 @@ def test_a_result_is_stored_with_its_indicator_family_level_coverage_and_run(
     assert rows(
         database,
         "select indicator_id, family, level, is_absolute, has_data, run_id, catalogue_version,"
-        " tender_id, buyer_id, supplier_id from indicator_result",
+        " tender_id, buyer_id, supplier_id from indicator_result"
+        " where indicator_id = 'single_offer'",
     ) == [("single_offer", "procedural_abuse", "lot", True, True, run_id, 1, None, None, None)]
 
 

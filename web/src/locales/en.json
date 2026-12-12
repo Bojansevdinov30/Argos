@@ -79,7 +79,10 @@
     "lowestOffer": "Lowest offer",
     "unitPrices": "The highest and lowest offer look like prices per unit, not prices for the whole Lot.",
     "noKnownOffers": "The data do not show whose offer was which.",
-    "knownOffers": "Offers with a known price"
+    "knownOffers": "Offers with a known price",
+    "pairResults": "Risk Indicators about its Buyer–Supplier pairs ({{total}})",
+    "pairResultsNote": "These Risk Indicators are about the pair of this Tender's Buyer and each of its Suppliers, across all their Tenders. They count for that Buyer's and Supplier's Risk Scores, not for this Tender's.",
+    "noPairResults": "Argos has no Risk Indicators about the Buyer–Supplier pairs of this Tender."
   },
   "contract": {
     "title": "Contract {{number}}",
@@ -163,7 +166,9 @@
     "aliases": "Other spellings of its name",
     "noAliases": "Every record spells its name the same way.",
     "awards": "Awards ({{total}})",
-    "noAwards": "Argos knows of no Award to it yet."
+    "noAwards": "Argos knows of no Award to it yet.",
+    "noRiskResults": "Argos has no Risk Indicators about this Supplier's Buyer–Supplier pairs.",
+    "noRiskScore": "Argos gives no Risk Score to a party that could be a natural person. This party has no ЕМБС and is not a Sole Trader, so Argos can't tell that it isn't a person."
   },
   "buyer": {
     "loading": "Loading the Buyer…",
@@ -202,7 +207,8 @@
     "directPurchasesEveryYear": "Every year Argos knows of, whatever the period chosen above, by the day of each purchase.",
     "serviceCategories": "Special services, by category",
     "noDirectPurchases": "Argos knows of no Direct Purchase by this Buyer.",
-    "contractTypeNotKnown": "Type of contract not known"
+    "contractTypeNotKnown": "Type of contract not known",
+    "noRiskResults": "Argos has no Risk Indicators about this Buyer's Buyer–Supplier pairs."
   },
   "procedureType": {
     "Open": "Open procedure",
@@ -292,5 +298,40 @@
     "contractRecords": "Contracts for the Lot ({{total}})",
     "publishedAt": "Published",
     "contractLink": "The Contract on e-nabavki"
+  },
+  "largeAnnexIncrease": {
+    "title": "Contract {{label}}: {{indicator}}",
+    "contractValue": "Contract value with VAT, as its record gives it",
+    "valueBefore": "Value before the first Annex, with VAT",
+    "valueNow": "Value after the last Annex, with VAT",
+    "increase": "Increase through the Annexes",
+    "largestSingleIncrease": "Largest increase by one Annex",
+    "fetchedThrough": "Annexes fetched through",
+    "annexes": "Annexes to the Contract ({{total}})",
+    "noAnnexes": "Argos has no Annex to this Contract.",
+    "publishedAt": "Published",
+    "oldValue": "Value before the Annex, with VAT",
+    "newValue": "Value after the Annex, with VAT",
+    "annexIncrease": "Increase",
+    "legalGrounds": "Legal grounds",
+    "annexLink": "The Annex on e-nabavki"
+  },
+  "repeatedSingleBidder": {
+    "title": "{{indicator}}: {{buyer}} and {{supplier}}",
+    "aboutThePair": "This Risk Indicator is about the Buyer–Supplier pair. It counts for the Risk Scores of the Buyer and the Supplier.",
+    "buyer": "Buyer",
+    "supplier": "Supplier",
+    "window": "Period",
+    "fetchedCompletely": "Contracts in the period",
+    "windowComplete": "Argos has fetched every Contract published in the period",
+    "windowIncomplete": "Argos has not yet fetched every Contract published in the period",
+    "singleOfferTenders": "Tenders with only one offer for at least one Lot",
+    "unknownTenders": "Tenders whose number of offers is not known",
+    "competedTenders": "Tenders with more than one offer for each Lot",
+    "tenders": "Tenders with only one offer ({{total}})",
+    "singleOfferLots": "Lots with only one offer",
+    "contractDay": "Day of the Contract",
+    "contractLink": "The Contract on e-nabavki",
+    "unknownNoticeNumbers": "Notice numbers of the Tenders whose number of offers is not known"
   }
 }

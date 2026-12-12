@@ -42,9 +42,10 @@ from sqlalchemy import (
     union_all,
 )
 
-from api import paths
+from api import paths, risk
 from api.contracts import SupplierRef, supplier_columns, supplier_ref
 from api.database import DatabaseConnection
+from api.risk import EvidenceCard, RiskScores
 from db.schema import buyer, call_off, contract, direct_purchase, supplier, tender
 from pipeline.reading import PORTAL_TIME_ZONE
 
@@ -115,6 +116,9 @@ class Buyer(BaseModel):
     procedure_types: list[ProcedureTypeShare]  # The most spending first
     top_suppliers: list[TopSupplier]  # The most spending first
     direct_purchases_by_year: list[YearOfDirectPurchases]  # Newest first
+    risk_scores: RiskScores  # Per Scheme Family and composite, each with its coverage
+    # The Risk Indicator results about its Buyer–Supplier pairs, with their evidence cards.
+    indicator_results: list[EvidenceCard]
 
 
 @router.get(
@@ -135,7 +139,8 @@ def buyer_detail(
     ] = None,
 ) -> Buyer:
     """One Buyer: its details, its spending in a period, its Procedure Type mix and top
-    Suppliers in that period, and its Direct Purchases summed per year."""
+    Suppliers in that period, its Direct Purchases summed per year, and its Risk Scores
+    and its pairs' Risk Indicator results with their evidence (whatever the period)."""
     row = connection.execute(select(buyer).where(buyer.c.id == buyer_id)).one_or_none()
     if row is None:
         raise HTTPException(status_code=404, detail="buyer_not_found")
@@ -151,6 +156,8 @@ def buyer_detail(
         procedure_types=_procedure_types(connection, row.id, period),
         top_suppliers=_top_suppliers(connection, row.id, period),
         direct_purchases_by_year=_direct_purchases_by_year(connection, row.id),
+        risk_scores=risk.scores_of(connection, "buyer", row.id),
+        indicator_results=risk.results_of_buyer(connection, row.id),
     )
 
 

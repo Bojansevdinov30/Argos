@@ -25,6 +25,7 @@ Buyer or Supplier.
 
 from pipeline.evidence import source
 
+INDICATOR_ID = "single_offer"
 NO_CONTRACT_RECORD = "no_contract_record"
 OFFER_COUNT_MISSING = "offer_count_missing"
 OFFER_COUNT_CONTRADICTS_SUPPLIERS = "offer_count_contradicts_suppliers"

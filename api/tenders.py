@@ -63,8 +63,12 @@ class Tender(TenderContracts):
     portal_url: str
     snapshot: Snapshot
     risk_scores: RiskScores  # Per Scheme Family and composite, each with its coverage
-    # Its Lots' Risk Indicator results, each with its evidence card: by indicator, then Lot.
+    # The Risk Indicator results that count for it, its Lots' and its Contracts', each with
+    # its evidence card: by indicator, then in each indicator's order.
     indicator_results: list[EvidenceCard]
+    # The results about the Buyer–Supplier pairs its Contracts form (its Buyer with each of
+    # its Suppliers). They count for that Buyer and Supplier, never for the Tender.
+    pair_results: list[EvidenceCard]
 
 
 @router.get("/{tender_id}", responses={404: {"description": "No such Tender"}})
@@ -129,4 +133,5 @@ def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
         contracts=of_contracts.contracts,
         risk_scores=risk.scores_of(connection, "tender", str(key)),
         indicator_results=risk.results_of_tender(connection, key),
+        pair_results=risk.pair_results_of_tender(connection, key),
     )

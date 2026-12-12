@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApi } from './api.ts'
+import type { EvidenceCard } from './Evidence.tsx'
 import { Day, Fact, NotLoaded } from './Facts.tsx'
 import { useFormat } from './format.ts'
+import { IndicatorResults, type RiskScores, RiskScoresSection } from './Risk.tsx'
 import { type SupplierRef, SupplierLink } from './SupplierLink.tsx'
 import { useTypeNames } from './typeNames.ts'
 
@@ -45,6 +47,8 @@ type Buyer = {
   procedure_types: ProcedureTypeShare[]
   top_suppliers: TopSupplier[]
   direct_purchases_by_year: YearOfDirectPurchases[]
+  risk_scores: RiskScores // Whatever the period
+  indicator_results: EvidenceCard[] // About its Buyer–Supplier pairs
 }
 
 /** One Buyer: its spending in a period, its Procedure Type mix and top Suppliers in that
@@ -94,6 +98,8 @@ function BuyerDetail({ buyer }: { buyer: Buyer }) {
         <Fact label={t('buyer.address')}>{place || t('common.notKnown')}</Fact>
         <Fact label={t('buyer.category')}>{buyer.category ?? t('common.notKnown')}</Fact>
       </dl>
+      <RiskScoresSection scores={buyer.risk_scores} />
+      <IndicatorResults results={buyer.indicator_results} empty={t('buyer.noRiskResults')} />
       <PeriodForm period={buyer.period} />
       <Spending spending={buyer.spending} />
       <ProcedureTypes shares={buyer.procedure_types} />

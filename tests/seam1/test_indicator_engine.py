@@ -1,10 +1,11 @@
 """Seam 1, the indicator engine and the scorer, with a stand-in indicator.
 
 These are tests of the engine (`pipeline.indicators`) and the scorer (`pipeline.scorer`),
-not of a Risk Indicator: the code catalogue has no Buyer–Supplier pair indicator yet, so a
-stand-in shaped like repeated_single_bidder gives one triggered result for every Buyer and
-Supplier with a Contract between them, counting for both. Contract records go through the
-pipeline as usual; then the engine and the scorer run on the stand-in alone.
+not of a Risk Indicator: a stand-in shaped like repeated_single_bidder gives one triggered
+result for every Buyer and Supplier with a Contract between them, counting for both, so the
+engine's rules show apart from that indicator's formula (test_repeated_single_bidder.py).
+Contract records go through the pipeline as usual; then the engine and the scorer run on the
+stand-in alone.
 
 The rules they keep come from the written catalogue (docs/indicator-catalogue.md):
 - no Buyer–Supplier pair result is written for a Supplier that may not receive a Risk
@@ -23,7 +24,7 @@ from pipeline.catalogue import CountsFor, Indicator, Wording
 from pipeline.indicators import compute_indicators
 from pipeline.scorer import score
 from tests.support import contracts
-from tests.support.contracts import case
+from tests.support.contracts import case, without_a_number
 from tests.support.databases import rows
 from tests.support.records import changed
 
@@ -44,10 +45,6 @@ EVERY_PAIR_TRIGGERED = Indicator(
     " c.buyer_id, c.supplier_id, '{}'::jsonb as evidence from contract c",
     order_by=(),
 )
-
-
-def without_a_number(record: dict[str, Any]) -> None:
-    record["Information"]["VendorEmb"] = None
 
 
 def run_engine_and_scorer(engine: Engine, indicator: Indicator) -> None:

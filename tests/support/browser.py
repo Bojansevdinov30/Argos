@@ -16,6 +16,17 @@ FAILING_IMPACTS = {"serious", "critical"}
 MK = catalogues.load()["mk"]
 
 
+def score_text(value: int) -> str:
+    """A Risk Score as the page shows it."""
+    return MK["risk.score"].replace("{{score}}", str(value))
+
+
+def coverage_text(percent: int) -> str:
+    """A coverage, in whole percent, as the page shows it."""
+    share = MK["format.percent"].replace("{{value}}", str(percent))
+    return MK["risk.coverage"].replace("{{coverage}}", share)
+
+
 def sign_in(page: Page) -> None:
     """Pass the access gate the page is showing."""
     page.get_by_label(MK["gate.codeLabel"]).fill(ACCESS_CODE)

@@ -14,7 +14,7 @@ from playwright.sync_api import Locator, Page, expect
 from sqlalchemy import Engine
 
 from tests.support import contracts
-from tests.support.browser import MK, fact, region, sign_in
+from tests.support.browser import MK, coverage_text, fact, region, score_text, sign_in
 from tests.support.contracts import relabelled
 from tests.support.portal import RECORDING, load_recorded_notices
 
@@ -25,15 +25,6 @@ COMPUTERS = "04032da8-b939-4932-b8e7-c92c4c9e93fc"  # 21618/2026, undivided
 HYGIENE_LOTS_1_2 = "a2e2537d-0017-4136-b8d2-232c40f3eefd"  # Lots 1 and 2, one offer each
 CONTRACT_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-acpp/"
 NOTICE_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie/"
-
-
-def score(value: int) -> str:
-    return MK["risk.score"].replace("{{score}}", str(value))
-
-
-def coverage(percent: int) -> str:
-    share = MK["format.percent"].replace("{{value}}", str(percent))
-    return MK["risk.coverage"].replace("{{coverage}}", share)
 
 
 def open_result(page: Page, lot: int) -> Locator:
@@ -57,18 +48,19 @@ def test_a_visitor_sees_a_tenders_risk_scores_and_opens_an_evidence_card(
     sign_in(page)
 
     scores = region(page, "risk.scores")
-    # Lots 1-3 had one offer each; Lots 4 and 5 have no Contract record yet.
-    expect(fact(scores, "risk.composite")).to_have_text(f"{score(100)}{coverage(12)}")
+    # Lots 1-3 had one offer each; Lots 4 and 5 have no Contract record yet. Its two
+    # Contracts have no data for large_annex_increase yet, which halves the coverage.
+    expect(fact(scores, "risk.composite")).to_have_text(f"{score_text(100)}{coverage_text(6)}")
     expect(fact(scores, "schemeFamily.procedural_abuse")).to_have_text(
-        f"{score(100)}{coverage(60)}"
+        f"{score_text(100)}{coverage_text(30)}"
     )
     for family in ("restrictive_specification", "collusion", "connected_supplier"):
         expect(fact(scores, f"schemeFamily.{family}")).to_have_text(
-            f"{MK['risk.noData']}{coverage(0)}"
+            f"{MK['risk.noData']}{coverage_text(0)}"
         )
 
-    results = region(page, "risk.results", 5)
-    expect(results.locator("summary")).to_have_count(5)
+    results = region(page, "risk.results", 7)  # Its 5 Lots and its 2 Contracts
+    expect(results.locator("summary")).to_have_count(7)
     card = open_result(page, 1)
     expect(card).to_contain_text("е поднесена само една понуда")
     expect(card).to_contain_text(MK["risk.state.triggered"])
@@ -90,11 +82,11 @@ def test_a_tender_without_data_shows_no_data_in_words_never_0(page: Page, databa
     sign_in(page)
 
     scores = region(page, "risk.scores")
-    expect(fact(scores, "risk.composite")).to_have_text(f"{MK['risk.noData']}{coverage(0)}")
+    expect(fact(scores, "risk.composite")).to_have_text(f"{MK['risk.noData']}{coverage_text(0)}")
     expect(fact(scores, "schemeFamily.procedural_abuse")).to_have_text(
-        f"{MK['risk.noData']}{coverage(0)}"
+        f"{MK['risk.noData']}{coverage_text(0)}"
     )
-    expect(scores).not_to_contain_text(score(0))
+    expect(scores).not_to_contain_text(score_text(0))
 
     card = open_result(page, 1)
     expect(card).to_contain_text(MK["risk.state.no_data"])

@@ -12,15 +12,19 @@
   }
 }
 
-.sandbox__graph {
-  position: sticky;
-  top: 0.5rem;
-}
+/* On a wide screen the graph stays in view while the list beside it scrolls. On a phone the
+   two stack, and neither sticks or scrolls inside the page. */
+@media (min-width: 60.0625rem) {
+  .sandbox__graph {
+    position: sticky;
+    top: 0.5rem;
+  }
 
-.sandbox__side {
-  max-height: calc(70vh + 12rem);
-  overflow-y: auto;
-  padding-right: 0.25rem;
+  .sandbox__side {
+    max-height: calc(70vh + 12rem);
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
 }
 
 .sandbox__side {
@@ -239,7 +243,15 @@
 }
 
 .sandbox__canvas {
-  height: 62vh;
+  height: min(62vh, 34rem);
+  min-height: 20rem;
+}
+
+@media (min-width: 60.0625rem) {
+  .sandbox__canvas {
+    height: 62vh;
+    max-height: none;
+  }
 }
 
 .sandbox__crumbs {
@@ -334,4 +346,503 @@ main.page > h2 + .note + h3 {
 .sandbox__staff {
   margin: 0;
   padding-left: 1.25rem;
+}
+
+/* ---------------------------------------------------------------- The first screen */
+
+@media (prefers-reduced-motion: no-preference) {
+  .sandbox__hero .hero__text {
+    animation: sandbox-rise 0.6s var(--ease) both;
+  }
+
+  .sandbox__hero .hero__mark {
+    animation: sandbox-rise 0.6s 0.12s var(--ease) both;
+  }
+}
+
+@keyframes sandbox-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* The size of the network: four numbers under the lead. */
+.sandbox__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  max-width: 44rem;
+  margin: 2rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 40rem) {
+  .sandbox__stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.sandbox__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.125rem;
+}
+
+.sandbox__stats dt {
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+
+.sandbox__stats dd {
+  margin: 0;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* How it works: three numbered steps. */
+.sandbox__how {
+  margin-top: 2.5rem;
+}
+
+.sandbox__how-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* On a phone the step's number sits beside its title and text. */
+@media (max-width: 47.9375rem) {
+  .sandbox__how-list li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    padding: 1rem 1.125rem;
+  }
+
+  .sandbox__how-number {
+    grid-row: span 2;
+    margin: 0.1875rem 0 0;
+  }
+}
+
+@media (min-width: 48rem) {
+  .sandbox__how {
+    margin-top: 3.5rem;
+  }
+
+  .sandbox__how-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.sandbox__how-list li {
+  padding: 1.25rem 1.25rem 1.375rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+.sandbox__how-list li:hover {
+  border-color: var(--rule-strong);
+  box-shadow: 0 2px 10px -4px rgb(20 24 29 / 0.1);
+}
+
+.sandbox__how-number {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sandbox__how-list h3 {
+  margin-bottom: 0.375rem;
+}
+
+.sandbox__how-list p {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.sandbox__how + .page__section {
+  margin-top: 3rem;
+}
+
+/* ---------------------------------------------------------------- Filters and sorting */
+
+.sandbox__toolbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.sandbox__field {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.sandbox__field--search,
+.sandbox__field--sort {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 48rem) {
+  .sandbox__toolbar {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .sandbox__field--search {
+    grid-column: auto;
+  }
+
+  /* On a wide screen the column headings sort the table. */
+  .sandbox__field--sort {
+    display: none;
+  }
+}
+
+.sandbox__field label {
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.sandbox__field input,
+.sandbox__field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition:
+    border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+
+.sandbox__field input {
+  padding-left: 2.25rem;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23998f89' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3.25 3.25'/%3E%3C/svg%3E")
+    no-repeat left 0.75rem center / 1rem;
+}
+
+.sandbox__field input::placeholder {
+  color: var(--faint);
+}
+
+.sandbox__field select {
+  padding-right: 2.25rem;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235f5753' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 0.875rem;
+  cursor: pointer;
+  appearance: none;
+}
+
+.sandbox__field input:hover,
+.sandbox__field select:hover {
+  border-color: var(--quiet);
+}
+
+.sandbox__field input:focus,
+.sandbox__field select:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.sandbox__count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 44px;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.sandbox__reset {
+  min-height: 44px;
+  padding: 0.25rem 0.875rem;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s var(--ease),
+    transform 0.1s var(--ease);
+}
+
+.sandbox__reset:hover {
+  background: var(--accent-soft);
+}
+
+.sandbox__reset:active {
+  transform: scale(0.98);
+}
+
+.sandbox__empty {
+  padding: 2.5rem 1rem;
+  color: var(--quiet);
+  text-align: center;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+/* A column heading that sorts: the whole heading is the button. */
+.sandbox__table thead th[aria-sort],
+.sandbox__table thead th:has(.sandbox__sort) {
+  padding: 0;
+}
+
+.sandbox__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transition: color 0.15s var(--ease);
+}
+
+.sandbox__number .sandbox__sort {
+  justify-content: flex-end;
+}
+
+.sandbox__sort:hover,
+.sandbox__sort[data-active] {
+  color: var(--text);
+}
+
+.sandbox__sort-icon {
+  flex: none;
+  width: 0.5rem;
+  height: 0.75rem;
+  fill: currentColor;
+}
+
+.sandbox__sort[data-active] .sandbox__sort-icon {
+  color: var(--accent);
+}
+
+/* Each row leads to one page: its link covers the row. */
+.sandbox__table tbody tr {
+  position: relative;
+  transition: background-color 0.15s var(--ease);
+}
+
+.sandbox__table tbody .sandbox__cell--name a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.sandbox__table tbody tr:hover .sandbox__cell--name a {
+  color: var(--accent-strong);
+  text-decoration-color: currentColor;
+}
+
+.sandbox__outcome--won {
+  color: #0f5b45;
+  background: #dff3ea;
+}
+
+/* ---------------------------------------------------------------- Tables on a phone */
+
+/* Under 48rem each row becomes a card: its name on top, then each value under its label. */
+@media (max-width: 47.9375rem) {
+  .sandbox__table-wrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .sandbox__table,
+  .sandbox__table tbody {
+    display: block;
+    min-width: 0;
+    background: none;
+  }
+
+  .sandbox__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .sandbox__table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .sandbox__table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.875rem 1rem;
+    padding: 1rem 1.125rem 1.125rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    transition:
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  .sandbox__table tbody tr:hover {
+    background: var(--surface);
+    border-color: var(--rule-strong);
+    box-shadow: 0 6px 18px -8px rgb(20 24 29 / 0.18);
+    transform: translateY(-2px);
+  }
+
+  .sandbox__table tbody tr > * {
+    order: 3;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .sandbox__table tbody td[data-label]::before {
+    display: block;
+    margin-bottom: 0.125rem;
+    color: var(--quiet);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    content: attr(data-label);
+  }
+
+  /* Each value under its label; a label that wraps keeps the values on one line. */
+  .sandbox__table tbody td[data-label] {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .sandbox__table tbody .sandbox__number {
+    font-size: 1.125rem;
+    font-weight: 650;
+    text-align: left;
+  }
+
+  .sandbox__table tbody .sandbox__cell--name {
+    order: 0;
+    grid-column: 1 / -1;
+    font-size: 1.0625rem;
+  }
+
+  .sandbox__table tbody tr > .sandbox__cell--strongest {
+    order: 1;
+    grid-column: 1 / -1;
+    margin-top: -0.375rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* A company: its sector across two columns, its city in the third. */
+  .sandbox__table--companies tbody .sandbox__cell--sector {
+    grid-column: span 2;
+  }
+
+  /* A Tender: number and outcome on top, its subject, then buyer, date and bidders. */
+  .sandbox__table--tenders tbody .sandbox__cell--name {
+    grid-column: 1 / 3;
+  }
+
+  .sandbox__table--tenders tbody .sandbox__cell--outcome {
+    order: 0;
+    grid-column: 3;
+    justify-self: end;
+    align-self: start;
+  }
+
+  .sandbox__table--tenders tbody .sandbox__cell--subject {
+    order: 1;
+    grid-column: 1 / -1;
+    margin-top: -0.5rem;
+    font-weight: 550;
+  }
+
+  .sandbox__table--tenders tbody .sandbox__cell--buyer {
+    order: 2;
+    grid-column: 1 / -1;
+  }
+
+  .sandbox__table--tenders tbody .sandbox__cell--published {
+    grid-column: span 2;
+  }
+
+  .sandbox__table--tenders .sandbox__cell--bidders {
+    font-size: 1rem;
+  }
+}
+
+/* A phone: the graph's legend in two columns, the person card's labels above their values. */
+@media (max-width: 40rem) {
+  .sandbox .graph__legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+  }
+
+  .sandbox__facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+
+  .sandbox__card-head {
+    flex-wrap: wrap;
+  }
+
+  .sandbox__bidders {
+    line-height: 1.75;
+  }
+}
+
+/* A tie's badge and an outcome stay on one line. */
+.sandbox__table .mark {
+  white-space: nowrap;
+}
+
+/* The clear button's text lines up with the table's right edge. */
+.sandbox__reset {
+  margin-right: -0.875rem;
 }

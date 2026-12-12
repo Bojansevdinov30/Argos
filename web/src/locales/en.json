@@ -459,11 +459,62 @@
     }
   },
   "sandbox": {
-    "eyebrow": "Institutional View",
-    "title": "Institutional sandbox: the network of people",
+    "eyebrow": "For oversight institutions",
+    "title": "Institutional view: the network of people",
     "synthetic": "Synthetic data",
     "banner": "Every institution, company, person, address, school and ID number on this page is made up. No record is attached to a real Buyer, Supplier or person, and every ID number has a deliberately wrong check digit.",
-    "intro": "Argos cannot see who works at a company or who is whose relative: that data is held by registries only oversight institutions can read. This page shows what Argos would do with it in the Institutional View. People are joined across registries by their personal ID number (ЕМБГ), not by name. The risk always sits on the Buyer–Supplier pair, never on a person.",
+    "intro": "Argos joins the registries oversight institutions already keep, and for every Tender shows the people who stand between the Buyer and its Bidders. An inspector sees relatives, shared addresses and classmates in seconds, each record with its source.",
+    "stats": {
+      "label": "The network at a glance",
+      "companies": "Companies",
+      "tenders": "Tenders",
+      "persons": "People",
+      "ties": "Ties between people"
+    },
+    "steps": {
+      "label": "How it works",
+      "join": {
+        "title": "Joins the registries",
+        "text": "Central Registry, Employment Agency, civil registry, the Interior and Education ministries and DKSK, joined by personal ID number (ЕМБГ), never by name."
+      },
+      "find": {
+        "title": "Finds the ties",
+        "text": "Parent, spouse, the same address or the same class: up to three steps between the Buyer and a Bidder."
+      },
+      "flag": {
+        "title": "Marks the pair",
+        "text": "The strength of a tie goes on the Buyer–Supplier pair, for review. People never receive a risk score."
+      }
+    },
+    "filters": {
+      "label": "Filters and sorting",
+      "search": "Search companies",
+      "searchPlaceholder": "Company name",
+      "sector": "Sector",
+      "allSectors": "All sectors",
+      "city": "City",
+      "allCities": "All cities",
+      "sort": "Sort by",
+      "shown": "Showing {{shown}} of {{total}} companies",
+      "reset": "Clear filters",
+      "empty": "No company matches the filters.",
+      "sortBy": "Sort by {{field}}",
+      "option": "{{field}}, {{order}}",
+      "order": {
+        "text": {
+          "asc": "A–Z",
+          "desc": "Z–A"
+        },
+        "number": {
+          "asc": "least to most",
+          "desc": "most to least"
+        },
+        "strength": {
+          "asc": "weakest first",
+          "desc": "strongest first"
+        }
+      }
+    },
     "loading": "Loading the network…",
     "failed": "The network could not be loaded. Please try again.",
     "legend": {

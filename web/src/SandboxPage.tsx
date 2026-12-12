@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApi } from './api.ts'
 import mark from './assets/argos-mark.png'
@@ -18,7 +18,9 @@ import './sandbox.css'
 
 // The drawing library is most of the app's weight: loaded only when a graph is shown.
 const TenderGraph = lazy(() =>
-  import('./TenderGraph.tsx').then((module) => ({ default: module.TenderGraph })),
+  import('./TenderGraph.tsx').then((module) => ({
+    default: module.TenderGraph,
+  })),
 )
 
 /**
@@ -33,16 +35,20 @@ export function SandboxPage({ search }: { search: string }) {
   const companyId = params.get('company')
   const tenderId = params.get('tender')
 
+  const landing = !companyId && !tenderId
+
   return (
     <main className="page page--wide">
-      <div className={`hero${companyId || tenderId ? ' hero--compact' : ''}`}>
+      <div className={`hero sandbox__hero${landing ? '' : ' hero--compact'}`}>
         <div className="hero__text">
           <p className="eyebrow">{t('sandbox.eyebrow')}</p>
           <h1>{t('sandbox.title')}</h1>
-          {!companyId && !tenderId && <p className="hero__lead">{t('sandbox.intro')}</p>}
+          {landing && <p className="hero__lead">{t('sandbox.intro')}</p>}
+          {landing && state.status === 'loaded' && <Stats network={state.data} />}
         </div>
         <img className="hero__mark" src={mark} alt="" width="220" height="220" />
       </div>
+      {landing && <Steps />}
       {state.status === 'loading' ? (
         <output>{t('sandbox.loading')}</output>
       ) : state.status !== 'loaded' ? (
@@ -52,9 +58,54 @@ export function SandboxPage({ search }: { search: string }) {
       ) : companyId ? (
         <CompanyView network={state.data} companyId={companyId} />
       ) : (
-        <CompanyList network={state.data} />
+        <CompanyList network={state.data} params={params} />
       )}
     </main>
+  )
+}
+
+/** The size of the network, under the lead on the first screen. */
+function Stats({ network }: { network: SandboxNetwork }) {
+  const { t } = useTranslation()
+  const stats = [
+    ['companies', network.organisations.filter((o) => o.kind === 'supplier').length],
+    ['tenders', network.tenders.length],
+    ['persons', network.persons.length],
+    ['ties', network.ties.length],
+  ] as const
+  return (
+    <dl className="sandbox__stats" aria-label={t('sandbox.stats.label')}>
+      {stats.map(([key, value]) => (
+        <div key={key}>
+          <dt>{t(`sandbox.stats.${key}`)}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** What the Institutional View does, in three steps. */
+function Steps() {
+  const { t } = useTranslation()
+  const steps = ['join', 'find', 'flag'] as const
+  return (
+    <section className="sandbox__how" aria-labelledby="sandbox-how">
+      <h2 id="sandbox-how" className="visually-hidden">
+        {t('sandbox.steps.label')}
+      </h2>
+      <ol className="sandbox__how-list">
+        {steps.map((step, i) => (
+          <li key={step}>
+            <span className="sandbox__how-number" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3>{t(`sandbox.steps.${step}.title`)}</h3>
+            <p>{t(`sandbox.steps.${step}.text`)}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -95,75 +146,326 @@ function LevelMark({ connection }: { connection: SandboxConnection | null }) {
   )
 }
 
-/** Every company, those with the strongest ties first. */
-function CompanyList({ network }: { network: SandboxNetwork }) {
+type SortKey = 'name' | 'sector' | 'city' | 'bids' | 'won' | 'connected' | 'strongest'
+type Direction = 'asc' | 'desc'
+type Sorting = { key: SortKey; direction: Direction }
+type CompanyRow = {
+  company: SandboxOrganisation
+  sector: string
+  bids: number
+  won: number
+  connected: number
+  strongest: SandboxConnection | null
+}
+
+const SORT_KEYS: readonly SortKey[] = [
+  'strongest',
+  'name',
+  'sector',
+  'city',
+  'bids',
+  'won',
+  'connected',
+]
+// The table's columns in order; the counts are right-aligned.
+const COLUMNS: readonly SortKey[] = [
+  'name',
+  'sector',
+  'city',
+  'bids',
+  'won',
+  'connected',
+  'strongest',
+]
+const NUMBER_COLUMNS = new Set<SortKey>(['bids', 'won', 'connected'])
+const DIRECTIONS: readonly Direction[] = ['asc', 'desc']
+const DEFAULT_SORT: Sorting = { key: 'strongest', direction: 'desc' }
+// The words a sort order is said in: letters for names, amounts for counts, strength for ties.
+const ORDER_WORDS: Record<SortKey, 'text' | 'number' | 'strength'> = {
+  name: 'text',
+  sector: 'text',
+  city: 'text',
+  bids: 'number',
+  won: 'number',
+  connected: 'number',
+  strongest: 'strength',
+}
+const collator = new Intl.Collator(['mk', 'sq', 'en'], {
+  sensitivity: 'base',
+  numeric: true,
+})
+
+function readSorting(params: URLSearchParams): Sorting {
+  const key = params.get('sort')
+  if (!SORT_KEYS.includes(key as SortKey)) return DEFAULT_SORT
+  return {
+    key: key as SortKey,
+    direction: params.get('dir') === 'desc' ? 'desc' : 'asc',
+  }
+}
+
+/** Two rows by one column, ascending. Ties in that column fall back to the name. */
+function compareBy(key: SortKey, a: CompanyRow, b: CompanyRow): number {
+  switch (key) {
+    case 'name':
+      return collator.compare(a.company.name, b.company.name)
+    case 'sector':
+      return collator.compare(a.sector, b.sector)
+    case 'city':
+      return collator.compare(a.company.city ?? '', b.company.city ?? '')
+    case 'strongest':
+      // A company with no tie sorts below the weakest tie.
+      return (
+        (a.strongest?.strength ?? -1) - (b.strongest?.strength ?? -1) || a.connected - b.connected
+      )
+    default:
+      return a[key] - b[key]
+  }
+}
+
+/** Every company, those with the strongest ties first: filtered by sector, city or name,
+ * and sorted by any column. The choices stay in the address, so Back returns to them. */
+function CompanyList({ network, params }: { network: SandboxNetwork; params: URLSearchParams }) {
   const { t } = useTranslation()
-  const rows = network.organisations
-    .filter((o) => o.kind === 'supplier')
-    .map((company) => {
-      const bids = network.tenders.filter((tender) => tender.bidders.includes(company.id))
-      const strongest = bids
-        .map((tender) => strongestFor(tender, company.id))
-        .filter((c): c is SandboxConnection => c !== null)
-        .sort((a, b) => b.strength - a.strength)
-      return {
-        company,
-        bids: bids.length,
-        won: bids.filter((tender) => tender.winner_id === company.id).length,
-        connected: strongest.length,
-        strongest: strongest[0] ?? null,
-      }
-    })
+  const [query, setQuery] = useState(params.get('q') ?? '')
+  const [sector, setSector] = useState(params.get('sector') ?? '')
+  const [city, setCity] = useState(params.get('city') ?? '')
+  const [sorting, setSorting] = useState<Sorting>(() => readSorting(params))
+
+  const all = useMemo<CompanyRow[]>(
+    () =>
+      network.organisations
+        .filter((o) => o.kind === 'supplier')
+        .map((company) => {
+          const bids = network.tenders.filter((tender) => tender.bidders.includes(company.id))
+          const strongest = bids
+            .map((tender) => strongestFor(tender, company.id))
+            .filter((c): c is SandboxConnection => c !== null)
+            .sort((a, b) => b.strength - a.strength)
+          return {
+            company,
+            sector: company.sector ? t(`sandbox.sector.${company.sector}`) : '',
+            bids: bids.length,
+            won: bids.filter((tender) => tender.winner_id === company.id).length,
+            connected: strongest.length,
+            strongest: strongest[0] ?? null,
+          }
+        }),
+    [network, t],
+  )
+  const sectors = useMemo(
+    () =>
+      [
+        ...new Map(all.filter((r) => r.company.sector).map((r) => [r.company.sector!, r.sector])),
+      ].sort((a, b) => collator.compare(a[1], b[1])),
+    [all],
+  )
+  const cities = useMemo(
+    () =>
+      [...new Set(all.map((r) => r.company.city).filter((c): c is string => !!c))].sort(
+        collator.compare,
+      ),
+    [all],
+  )
+
+  const needle = query.trim().toLocaleLowerCase()
+  const sign = sorting.direction === 'asc' ? 1 : -1
+  const rows = all
+    .filter(
+      (r) =>
+        (!sector || r.company.sector === sector) &&
+        (!city || r.company.city === city) &&
+        (!needle || r.company.name.toLocaleLowerCase().includes(needle)),
+    )
     .sort(
       (a, b) =>
-        (b.strongest?.strength ?? 0) - (a.strongest?.strength ?? 0) ||
-        b.connected - a.connected ||
-        a.company.name.localeCompare(b.company.name),
+        sign * compareBy(sorting.key, a, b) || collator.compare(a.company.name, b.company.name),
     )
+  const filtered = Boolean(needle || sector || city)
+  const changed = filtered || sorting.key !== DEFAULT_SORT.key || sorting.direction !== 'desc'
+
+  // Keep the choices in the address without adding a history entry for each keystroke.
+  useEffect(() => {
+    const next = new URLSearchParams()
+    if (query.trim()) next.set('q', query.trim())
+    if (sector) next.set('sector', sector)
+    if (city) next.set('city', city)
+    if (sorting.key !== DEFAULT_SORT.key || sorting.direction !== DEFAULT_SORT.direction) {
+      next.set('sort', sorting.key)
+      next.set('dir', sorting.direction)
+    }
+    const search = next.toString()
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${search ? `?${search}` : ''}`,
+    )
+  }, [query, sector, city, sorting])
+
+  // A first click sorts from least to most (A to Z); a second click turns the order round.
+  const sortBy = (key: SortKey) =>
+    setSorting((current) =>
+      current.key === key
+        ? { key, direction: current.direction === 'asc' ? 'desc' : 'asc' }
+        : { key, direction: 'asc' },
+    )
+  const reset = () => {
+    setQuery('')
+    setSector('')
+    setCity('')
+    setSorting(DEFAULT_SORT)
+  }
+  const label = (key: SortKey) => t(`sandbox.companies.${key}`)
+
+  const header = (key: SortKey, numeric: boolean) => {
+    const active = sorting.key === key
+    return (
+      <th
+        key={key}
+        scope="col"
+        className={numeric ? 'sandbox__number' : undefined}
+        aria-sort={active ? (sorting.direction === 'asc' ? 'ascending' : 'descending') : undefined}
+      >
+        <button
+          type="button"
+          className="sandbox__sort"
+          data-active={active || undefined}
+          onClick={() => sortBy(key)}
+        >
+          {label(key)}
+          <SortIcon direction={active ? sorting.direction : null} />
+        </button>
+      </th>
+    )
+  }
 
   return (
     <section className="page__section" aria-labelledby="sandbox-companies">
       <h2 id="sandbox-companies">{t('sandbox.companies.title')}</h2>
       <p className="note">{t('sandbox.companies.intro')}</p>
-      <div className="sandbox__table-wrap">
-        <table className="sandbox__table">
-          <thead>
-            <tr>
-              <th scope="col">{t('sandbox.companies.name')}</th>
-              <th scope="col">{t('sandbox.companies.sector')}</th>
-              <th scope="col">{t('sandbox.companies.city')}</th>
-              <th scope="col" className="sandbox__number">
-                {t('sandbox.companies.bids')}
-              </th>
-              <th scope="col" className="sandbox__number">
-                {t('sandbox.companies.won')}
-              </th>
-              <th scope="col" className="sandbox__number">
-                {t('sandbox.companies.connected')}
-              </th>
-              <th scope="col">{t('sandbox.companies.strongest')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ company, bids, won, connected, strongest }) => (
-              <tr key={company.id}>
-                <th scope="row">
-                  <a href={companyHref(company.id)}>{company.name}</a>
-                </th>
-                <td>{company.sector && t(`sandbox.sector.${company.sector}`)}</td>
-                <td>{company.city}</td>
-                <td className="sandbox__number">{bids}</td>
-                <td className="sandbox__number">{won}</td>
-                <td className="sandbox__number">{connected}</td>
-                <td>
-                  <LevelMark connection={strongest} />
-                </td>
-              </tr>
+      <search className="sandbox__toolbar" aria-label={t('sandbox.filters.label')}>
+        <div className="sandbox__field sandbox__field--search">
+          <label htmlFor="sandbox-q">{t('sandbox.filters.search')}</label>
+          <input
+            id="sandbox-q"
+            type="search"
+            value={query}
+            placeholder={t('sandbox.filters.searchPlaceholder')}
+            autoComplete="off"
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
+        <div className="sandbox__field">
+          <label htmlFor="sandbox-sector">{t('sandbox.filters.sector')}</label>
+          <select
+            id="sandbox-sector"
+            value={sector}
+            onChange={(event) => setSector(event.target.value)}
+          >
+            <option value="">{t('sandbox.filters.allSectors')}</option>
+            {sectors.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
             ))}
-          </tbody>
-        </table>
+          </select>
+        </div>
+        <div className="sandbox__field">
+          <label htmlFor="sandbox-city">{t('sandbox.filters.city')}</label>
+          <select id="sandbox-city" value={city} onChange={(event) => setCity(event.target.value)}>
+            <option value="">{t('sandbox.filters.allCities')}</option>
+            {cities.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="sandbox__field sandbox__field--sort">
+          <label htmlFor="sandbox-sort">{t('sandbox.filters.sort')}</label>
+          <select
+            id="sandbox-sort"
+            value={`${sorting.key}:${sorting.direction}`}
+            onChange={(event) => {
+              const [key, direction] = event.target.value.split(':') as [SortKey, Direction]
+              setSorting({ key, direction })
+            }}
+          >
+            {SORT_KEYS.flatMap((key) =>
+              DIRECTIONS.map((direction) => (
+                <option key={`${key}:${direction}`} value={`${key}:${direction}`}>
+                  {t('sandbox.filters.option', {
+                    field: label(key),
+                    order: t(`sandbox.filters.order.${ORDER_WORDS[key]}.${direction}`),
+                  })}
+                </option>
+              )),
+            )}
+          </select>
+        </div>
+      </search>
+      <div className="sandbox__count">
+        <output className="note">
+          {t('sandbox.filters.shown', {
+            shown: rows.length,
+            total: all.length,
+          })}
+        </output>
+        {changed && (
+          <button type="button" className="sandbox__reset" onClick={reset}>
+            {t('sandbox.filters.reset')}
+          </button>
+        )}
       </div>
+      {rows.length === 0 ? (
+        <p className="sandbox__empty">{t('sandbox.filters.empty')}</p>
+      ) : (
+        <div className="sandbox__table-wrap">
+          <table className="sandbox__table sandbox__table--companies">
+            <thead>
+              <tr>{COLUMNS.map((key) => header(key, NUMBER_COLUMNS.has(key)))}</tr>
+            </thead>
+            <tbody>
+              {rows.map(({ company, sector: sectorName, bids, won, connected, strongest }) => (
+                <tr key={company.id}>
+                  <th scope="row" className="sandbox__cell--name">
+                    <a href={companyHref(company.id)}>{company.name}</a>
+                  </th>
+                  <td className="sandbox__cell--sector" data-label={label('sector')}>
+                    {sectorName}
+                  </td>
+                  <td className="sandbox__cell--city" data-label={label('city')}>
+                    {company.city}
+                  </td>
+                  <td className="sandbox__number" data-label={label('bids')}>
+                    {bids}
+                  </td>
+                  <td className="sandbox__number" data-label={label('won')}>
+                    {won}
+                  </td>
+                  <td className="sandbox__number" data-label={label('connected')}>
+                    {connected}
+                  </td>
+                  <td className="sandbox__cell--strongest">
+                    <LevelMark connection={strongest} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
+  )
+}
+
+/** The arrows beside a column's name: both when it is not the sort, one when it is. */
+function SortIcon({ direction }: { direction: Direction | null }) {
+  return (
+    <svg className="sandbox__sort-icon" viewBox="0 0 10 14" aria-hidden="true">
+      <path d="M5 1 9 5.5H1z" opacity={direction === 'desc' ? 0.25 : direction ? 1 : 0.45} />
+      <path d="M5 13 1 8.5h8z" opacity={direction === 'asc' ? 0.25 : direction ? 1 : 0.45} />
+    </svg>
   )
 }
 
@@ -200,7 +502,7 @@ function CompanyView({ network, companyId }: { network: SandboxNetwork; companyI
       </ul>
       <h3>{t('sandbox.company.tenders', { count: tenders.length })}</h3>
       <div className="sandbox__table-wrap">
-        <table className="sandbox__table">
+        <table className="sandbox__table sandbox__table--tenders">
           <thead>
             <tr>
               <th scope="col">{t('sandbox.company.published')}</th>
@@ -217,19 +519,33 @@ function CompanyView({ network, companyId }: { network: SandboxNetwork; companyI
           <tbody>
             {tenders.map((tender) => (
               <tr key={tender.id}>
-                <td>{format.date(tender.published)}</td>
-                <th scope="row">
+                <td
+                  className="sandbox__cell--published"
+                  data-label={t('sandbox.company.published')}
+                >
+                  {format.date(tender.published)}
+                </td>
+                <th scope="row" className="sandbox__cell--name">
                   <a href={tenderHref(tender.id, companyId)}>{tender.number}</a>
                 </th>
-                <td>{tender.subject}</td>
-                <td>{organisations.get(tender.buyer_id)?.name}</td>
-                <td className="sandbox__number">{tender.bidders.length}</td>
-                <td>
-                  {tender.winner_id === companyId
-                    ? t('sandbox.company.won')
-                    : t('sandbox.company.lost')}
+                <td className="sandbox__cell--subject">{tender.subject}</td>
+                <td className="sandbox__cell--buyer" data-label={t('sandbox.company.buyer')}>
+                  {organisations.get(tender.buyer_id)?.name}
                 </td>
-                <td>
+                <td
+                  className="sandbox__number sandbox__cell--bidders"
+                  data-label={t('sandbox.company.bidders')}
+                >
+                  {tender.bidders.length}
+                </td>
+                <td className="sandbox__cell--outcome">
+                  {tender.winner_id === companyId ? (
+                    <span className="mark sandbox__outcome--won">{t('sandbox.company.won')}</span>
+                  ) : (
+                    <span className="mark">{t('sandbox.company.lost')}</span>
+                  )}
+                </td>
+                <td className="sandbox__cell--strongest">
                   <LevelMark connection={strongestFor(tender, companyId)} />
                 </td>
               </tr>
@@ -370,7 +686,12 @@ function Connections({
                   ? t('sandbox.tender.bidders_kind')
                   : t('sandbox.tender.buyer_bidder')}
               </p>
-              <h4>{t('sandbox.tender.between', { from: from?.name, to: to?.name })}</h4>
+              <h4>
+                {t('sandbox.tender.between', {
+                  from: from?.name,
+                  to: to?.name,
+                })}
+              </h4>
               <p className="marks">
                 <LevelMark connection={connection} />
               </p>
@@ -387,7 +708,9 @@ function Connections({
                     <p className="sandbox__path-title">
                       {path.ties.length === 0
                         ? t('sandbox.tender.samePerson')
-                        : t('sandbox.tender.path', { strength: path.strength.toFixed(2) })}
+                        : t('sandbox.tender.path', {
+                            strength: path.strength.toFixed(2),
+                          })}
                     </p>
                     <ol className="sandbox__steps">
                       {path.persons.map((id, i) => {
@@ -424,7 +747,11 @@ function Connections({
                         onHighlight(
                           shown
                             ? null
-                            : { path, fromId: connection.from_id, toId: connection.to_id },
+                            : {
+                                path,
+                                fromId: connection.from_id,
+                                toId: connection.to_id,
+                              },
                         )
                       }
                     >
@@ -453,6 +780,16 @@ function PersonCard({
 }) {
   const { t } = useTranslation()
   const { persons, organisations } = useLookups(network)
+  const card = useRef<HTMLElement>(null)
+  // On a narrow screen the card opens below the graph, out of sight: bring it into view.
+  useEffect(() => {
+    if (!window.matchMedia('(max-width: 60rem)').matches) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    card.current?.scrollIntoView({
+      behavior: still ? 'auto' : 'smooth',
+      block: 'start',
+    })
+  }, [id])
   const person = persons.get(id)
   if (!person) return null
 
@@ -465,7 +802,9 @@ function PersonCard({
   const children = related('parent', (tie) => tie.a === id)
   const names = (people: SandboxPerson[]) =>
     people.length ? people.map((p) => p.name).join(', ') : t('sandbox.person.none')
-  const civil = t('sandbox.person.source', { source: t('sandbox.source.civil_registry') })
+  const civil = t('sandbox.person.source', {
+    source: t('sandbox.source.civil_registry'),
+  })
   const education = t('sandbox.person.source', {
     source: t('sandbox.source.education_ministry'),
   })
@@ -477,19 +816,27 @@ function PersonCard({
     [
       t('sandbox.person.address'),
       person.address,
-      t('sandbox.person.source', { source: t('sandbox.source.interior_ministry') }),
+      t('sandbox.person.source', {
+        source: t('sandbox.source.interior_ministry'),
+      }),
     ],
     [
       t('sandbox.person.school'),
       person.school
-        ? t('sandbox.person.graduated', { name: person.school.name, year: person.school.year })
+        ? t('sandbox.person.graduated', {
+            name: person.school.name,
+            year: person.school.year,
+          })
         : t('sandbox.person.none'),
       education,
     ],
     [
       t('sandbox.person.faculty'),
       person.faculty
-        ? t('sandbox.person.graduated', { name: person.faculty.name, year: person.faculty.year })
+        ? t('sandbox.person.graduated', {
+            name: person.faculty.name,
+            year: person.faculty.year,
+          })
         : t('sandbox.person.none'),
       education,
     ],
@@ -502,7 +849,11 @@ function PersonCard({
   const roles = network.roles.filter((r) => r.person_id === id)
 
   return (
-    <section className="page__section card sandbox__card" aria-labelledby="sandbox-person">
+    <section
+      ref={card}
+      className="page__section card sandbox__card"
+      aria-labelledby="sandbox-person"
+    >
       <div className="sandbox__card-head">
         <h2 id="sandbox-person">
           {person.name}
@@ -534,7 +885,9 @@ function PersonCard({
                       organisation: organisations.get(role.organisation_id)?.name,
                     })}
                     <span className="note sandbox__source">
-                      {t('sandbox.person.source', { source: t(`sandbox.source.${role.source}`) })}
+                      {t('sandbox.person.source', {
+                        source: t(`sandbox.source.${role.source}`),
+                      })}
                     </span>
                   </span>
                 ))}

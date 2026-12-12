@@ -24,6 +24,7 @@ import pytest
 from sqlalchemy import Engine
 
 import pipeline
+from pipeline.catalogue import CATALOGUE_VERSION
 from tests.support import annexes, contracts, records
 from tests.support.annexes import annexing
 from tests.support.backfill_windows import fetched_completely
@@ -199,5 +200,5 @@ def test_a_score_names_its_weights_version_and_run(database: Engine) -> None:
     run_id = pipeline.run(database)
 
     assert rows(database, "select distinct weights_version, run_id from risk_score") == [
-        (1, run_id)
+        (CATALOGUE_VERSION, run_id)
     ]

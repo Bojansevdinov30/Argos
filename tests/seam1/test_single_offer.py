@@ -20,6 +20,7 @@ import pytest
 from sqlalchemy import Engine
 
 import pipeline
+from pipeline.catalogue import CATALOGUE_VERSION
 from tests.support import contracts, records
 from tests.support.contracts import case, relabelled
 from tests.support.databases import core_rows_as_json, rows
@@ -80,7 +81,20 @@ def test_a_result_is_stored_with_its_indicator_family_level_coverage_and_run(
         "select indicator_id, family, level, is_absolute, has_data, run_id, catalogue_version,"
         " tender_id, buyer_id, supplier_id from indicator_result"
         " where indicator_id = 'single_offer'",
-    ) == [("single_offer", "procedural_abuse", "lot", True, True, run_id, 1, None, None, None)]
+    ) == [
+        (
+            "single_offer",
+            "procedural_abuse",
+            "lot",
+            True,
+            True,
+            run_id,
+            CATALOGUE_VERSION,
+            None,
+            None,
+            None,
+        )
+    ]
 
 
 def test_each_lot_of_a_divided_tender_has_its_own_result(database: Engine) -> None:

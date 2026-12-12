@@ -391,7 +391,8 @@
   "nav": {
     "label": "Sections",
     "lists": "Ranked lists",
-    "model": "Graph of Awards"
+    "model": "Graph of Awards",
+    "sandbox": "Network of people (synthetic)"
   },
   "model": {
     "title": "Graph of Awards: Buyers, Suppliers and unexpected Award links",
@@ -425,7 +426,8 @@
       "contracts_other": "{{count}} Contracts",
       "score": "how expected the model finds it: {{score}}",
       "unexpected": "among the most unexpected",
-      "rank": "more unexpected than {{percent}} of the scored pairs"
+      "rank": "more unexpected than {{percent}} of the scored pairs",
+      "underOnePercent": "under 1%"
     },
     "evidence": {
       "supplierOtherBuyers_one": "The Supplier has {{count}} other Buyer.",
@@ -443,7 +445,7 @@
     },
     "find": "Find a company",
     "findPlaceholder": "Type a name",
-    "onlyUnexpected": "Only the {{count}} most unexpected Award links",
+    "onlyUnexpected": "Only the {{count}} most unexpected Award links, with their companies' other links",
     "graphLabel": "Graph of {{buyers}} Buyers and {{suppliers}} Suppliers linked by {{links}} Buyer–Supplier pairs. The Table view lists the same pairs as text.",
     "legend": {
       "buyer": "Buyer",
@@ -454,6 +456,148 @@
     "table": {
       "unexpected": "The {{count}} most unexpected Award links, for review",
       "mostContracts": "The {{count}} pairs with the most Contracts"
+    }
+  },
+  "sandbox": {
+    "title": "Institutional sandbox: the network of people",
+    "synthetic": "Synthetic data",
+    "banner": "Every institution, company, person, address, school and ID number on this page is made up. No record is attached to a real Buyer, Supplier or person, and every ID number has a deliberately wrong check digit.",
+    "intro": "Argos cannot see who works at a company or who is whose relative: that data is held by registries only oversight institutions can read. This page shows what Argos would do with it in the Institutional View. People are joined across registries by their personal ID number (ЕМБГ), not by name. The risk always sits on the Buyer–Supplier pair, never on a person.",
+    "loading": "Loading the network…",
+    "failed": "The network could not be loaded. Please try again.",
+    "legend": {
+      "buyer": "Buyer",
+      "buyerPerson": "Person at a Buyer",
+      "supplierPerson": "Person at a Bidder",
+      "bothSides": "Person on both sides",
+      "other": "Relative or other person",
+      "bidder": "Bidder",
+      "winner": "Winning Bidder"
+    },
+    "tie": {
+      "parent": "Parent and child",
+      "spouse": "Spouses",
+      "sibling": "Siblings",
+      "same_address": "Same address",
+      "school_class": "Same secondary-school year",
+      "faculty_class": "Same faculty year"
+    },
+    "relation": {
+      "parentOf": "parent of",
+      "childOf": "child of",
+      "spouse": "spouse of",
+      "sibling": "sibling of",
+      "same_address": "lives at the same address as",
+      "school_class": "in the same secondary-school year as",
+      "faculty_class": "in the same faculty year as"
+    },
+    "role": {
+      "head": "head",
+      "procurement_officer": "procurement officer",
+      "committee_member": "evaluation committee member",
+      "owner": "owner",
+      "director": "director",
+      "manager": "manager",
+      "employee": "employee"
+    },
+    "source": {
+      "central_registry": "Central Registry",
+      "employment_agency": "Employment Service Agency",
+      "civil_registry": "Civil registry (Office for Registry Books)",
+      "interior_ministry": "Ministry of Interior",
+      "education_ministry": "Ministry of Education and Science",
+      "anticorruption_register": "State Commission (DKSK), register of elected and appointed persons",
+      "procurement_notice": "Notice on the procurement portal",
+      "buyer_decision": "The Buyer's decision"
+    },
+    "person": {
+      "title": "Person card",
+      "embg": "ID number (synthetic)",
+      "personKey": "Person Key",
+      "born": "Year of birth",
+      "address": "Address",
+      "school": "Secondary school",
+      "faculty": "Faculty",
+      "graduated": "{{name}}, class of {{year}}",
+      "mother": "Mother",
+      "father": "Father",
+      "spouse": "Spouse",
+      "siblings": "Siblings",
+      "children": "Children",
+      "roles": "Roles",
+      "roleAt": "{{role}}, {{organisation}}",
+      "source": "Source: {{source}}",
+      "none": "No record",
+      "close": "Close the card",
+      "noScore": "People never receive a Risk Score. The card shows which registry each record would come from."
+    },
+    "tip": {
+      "born": "b. {{year}}",
+      "contracts_one": "{{count}} Contract",
+      "contracts_other": "{{count}} Contracts"
+    },
+    "companies": {
+      "title": "Companies",
+      "intro": "Pick a company to see the Tenders it bid in, then a Tender to see the people who connect its Buyer and Bidders.",
+      "name": "Company",
+      "city": "City",
+      "sector": "Sector",
+      "bids": "Tenders",
+      "won": "Won",
+      "connected": "Tenders with ties",
+      "strongest": "Strongest tie",
+      "none": "No ties"
+    },
+    "sector": {
+      "roads": "Roads",
+      "medical": "Medical supplies",
+      "construction": "Construction",
+      "cleaning": "Cleaning and waste",
+      "it": "IT",
+      "office": "Office supplies",
+      "energy": "Energy",
+      "print": "Printing",
+      "consulting": "Consulting",
+      "water": "Water supply"
+    },
+    "company": {
+      "back": "All companies",
+      "staff": "People at the company",
+      "tenders_one": "{{count}} Tender it bid in",
+      "tenders_other": "{{count}} Tenders it bid in",
+      "published": "Published",
+      "number": "Number",
+      "subject": "Subject",
+      "buyer": "Buyer",
+      "bidders": "Bidders",
+      "outcome": "Outcome",
+      "won": "Won",
+      "lost": "Lost",
+      "connections": "The company's ties"
+    },
+    "tender": {
+      "facts": "{{buyer}} · published {{date}} · {{value}}",
+      "bidders": "Bidders",
+      "winner": "winner",
+      "graph": "Connected people, up to {{max}} ties",
+      "none": "No people connect the Buyer and the Bidders within {{max}} ties.",
+      "connections": "Ties in this Tender",
+      "buyer_bidder": "Buyer and Bidder",
+      "bidders_kind": "Two Bidders",
+      "biddersNote": "Two Bidders in the same Tender, joined through their people: possible coordinated bidding, for review.",
+      "between": "{{from}} ↔ {{to}}",
+      "strength": "Strength {{strength}}",
+      "samePerson": "The same person (same ID number) is on both sides",
+      "path": "Path of strength {{strength}}",
+      "show": "Highlight on the graph",
+      "shown": "Highlighted on the graph",
+      "graphLabel": "A graph of the Buyer, {{bidders}} Bidders and the {{persons}} people who connect them. The list beside the graph gives the same ties as text.",
+      "howTo": "Hover over a person or a line for details, click a person to open their card. Scroll to zoom, drag to move."
+    },
+    "level": {
+      "high": "Strong tie",
+      "medium": "Medium tie",
+      "low": "Weak tie"
     }
   }
 }

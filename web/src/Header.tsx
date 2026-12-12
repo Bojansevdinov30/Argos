@@ -16,6 +16,7 @@ export function Header({ searchQuery }: { searchQuery?: string }) {
         <nav className="header__nav" aria-label={t('nav.label')}>
           <a href="/">{t('nav.lists')}</a>
           <a href="/model">{t('nav.model')}</a>
+          <a href="/sandbox">{t('nav.sandbox')}</a>
         </nav>
         {searchQuery !== undefined && (
           <search className="header__search">

@@ -8,6 +8,7 @@ import {
   evidenceSentences,
   MOST_UNEXPECTED,
   mostUnexpected,
+  scoreText,
 } from './awardLinks.ts'
 
 const BUYER_COLOR = '#1d4e89'
@@ -70,7 +71,14 @@ export function AwardGraph({ data }: { data: AwardGraphData }) {
 
   const { nodes, links, byName } = useMemo(() => {
     const unexpected = mostUnexpected(data.links)
-    const shown = onlyUnexpected ? data.links.filter((link) => unexpected.has(link)) : data.links
+    // The most unexpected links, with the other links of the companies at their ends.
+    const marked = new Set<string>()
+    for (const link of unexpected) marked.add(`b:${link.buyer_id}`).add(`s:${link.supplier_id}`)
+    const shown = onlyUnexpected
+      ? data.links.filter(
+          (link) => marked.has(`b:${link.buyer_id}`) || marked.has(`s:${link.supplier_id}`),
+        )
+      : data.links
     const nodes = new Map<string, Node>()
     const add = (kind: Kind, entityId: string, name: string, city: string | null) => {
       const id = `${kind === 'buyer' ? 'b' : 's'}:${entityId}`
@@ -172,7 +180,7 @@ export function AwardGraph({ data }: { data: AwardGraphData }) {
       ]
       if (award.score !== null) {
         lines.push(
-          escapeHtml(t('model.tip.score', { score: format.share(award.score) })) +
+          escapeHtml(t('model.tip.score', { score: scoreText(award.score, t, format.share) })) +
             (link.unexpected ? ` <em>${escapeHtml(t('model.tip.unexpected'))}</em>` : ''),
         )
         if (award.rank_percentile !== null)

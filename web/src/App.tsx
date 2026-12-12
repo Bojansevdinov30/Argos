@@ -2,6 +2,7 @@ import { BuyerPage } from './BuyerPage.tsx'
 import { Header } from './Header.tsx'
 import { HomePage } from './HomePage.tsx'
 import { ModelPage } from './ModelPage.tsx'
+import { SandboxPage } from './SandboxPage.tsx'
 import { SearchPage } from './SearchPage.tsx'
 import { SupplierPage } from './SupplierPage.tsx'
 import { TenderPage } from './TenderPage.tsx'
@@ -11,11 +12,13 @@ const SUPPLIER_PATH = /^\/suppliers\/([^/]+)\/?$/
 const BUYER_PATH = /^\/buyers\/([^/]+)\/?$/
 const SEARCH_PATH = /^\/search\/?$/
 const MODEL_PATH = /^\/model\/?$/
+const SANDBOX_PATH = /^\/sandbox\/?$/
 
 /**
  * A Tender at /tenders/{id}, a Supplier at /suppliers/{id}, a Buyer at
  * /buyers/{id} (for the period in its query string), search results at /search?q=, the
- * graph of Awards with the experimental model's scores at /model, the home page with the
+ * graph of Awards with the experimental model's scores at /model, the synthetic network of
+ * people at /sandbox, the home page with the
  * ranked lists everywhere else.
  */
 export function App() {
@@ -25,6 +28,7 @@ export function App() {
   const buyerId = BUYER_PATH.exec(path)?.[1]
   const onSearch = SEARCH_PATH.test(path)
   const onModel = MODEL_PATH.test(path)
+  const onSandbox = SANDBOX_PATH.test(path)
   const searchQuery = onSearch ? (new URLSearchParams(window.location.search).get('q') ?? '') : ''
 
   return (
@@ -34,6 +38,8 @@ export function App() {
         <SearchPage query={searchQuery} />
       ) : onModel ? (
         <ModelPage search={window.location.search} />
+      ) : onSandbox ? (
+        <SandboxPage search={window.location.search} />
       ) : tenderId ? (
         <TenderPage id={decodeURIComponent(tenderId)} />
       ) : supplierId ? (

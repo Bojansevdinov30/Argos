@@ -1,0 +1,243 @@
+/* The Institutional sandbox: the graph beside the list of pairs and the person card. */
+.sandbox {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .sandbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sandbox__graph {
+  position: sticky;
+  top: 0.5rem;
+}
+
+.sandbox__side {
+  max-height: calc(70vh + 12rem);
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.sandbox__side > .page__section:first-child,
+.sandbox__side h2 {
+  margin-top: 0;
+}
+
+.sandbox__banner {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--banner-text);
+  border-radius: 0.375rem;
+  background: var(--banner);
+  color: var(--banner-text);
+  font-weight: 600;
+}
+
+.sandbox__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.375rem;
+}
+
+.sandbox__filters legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.sandbox__swatch--dashed {
+  background-image: linear-gradient(90deg, transparent 60%, #ffffff 60%) !important;
+  background-size: 0.5rem 100%;
+}
+
+.sandbox__swatch--square {
+  border-radius: 0.125rem;
+}
+
+.sandbox__list {
+  padding: 0;
+}
+
+.sandbox__level--high {
+  background: #fde2d4;
+}
+
+.sandbox__level--medium {
+  background: #fff1c2;
+}
+
+.sandbox__level--low {
+  background: #e8edf4;
+}
+
+.sandbox__path {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.sandbox__path-title {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.sandbox__steps {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.sandbox__steps li {
+  margin: 0.125rem 0;
+}
+
+.sandbox__relation {
+  display: block;
+  font-style: italic;
+  color: var(--muted, #4a5563);
+}
+
+.sandbox__person {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link, #1d4e89);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sandbox__show,
+.sandbox__clear,
+.sandbox__card-head button {
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #8aa0bd;
+  border-radius: 0.375rem;
+  background: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.sandbox__show[aria-pressed='true'] {
+  background: #13263f;
+  border-color: #13263f;
+  color: #ffffff;
+}
+
+.sandbox__clear {
+  margin-bottom: 0.75rem;
+}
+
+.sandbox__card {
+  border: 2px solid #13263f;
+}
+
+.sandbox__card-head {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: start;
+}
+
+.sandbox__facts {
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
+}
+
+.sandbox__facts > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sandbox__facts dt {
+  font-weight: 600;
+}
+
+.sandbox__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sandbox__source,
+.sandbox__role {
+  display: block;
+}
+
+.sandbox__source {
+  font-size: 0.75rem;
+}
+
+.sandbox__canvas {
+  height: 62vh;
+}
+
+.sandbox__crumbs {
+  margin: 0.5rem 0 1rem;
+}
+
+.sandbox__focus {
+  font-weight: 700;
+}
+
+.sandbox__kind {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.sandbox__list h4 {
+  margin: 0.25rem 0;
+}
+
+.sandbox__staff {
+  columns: 2 16rem;
+  font-size: 0.9375rem;
+}
+
+.sandbox__table-wrap {
+  overflow-x: auto;
+}
+
+.sandbox__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  background: #ffffff;
+}
+
+.sandbox__table th,
+.sandbox__table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sandbox__table thead th {
+  font-size: 0.8125rem;
+  background: #eef2f7;
+}
+
+.sandbox__table tbody th {
+  font-weight: 600;
+}
+
+.sandbox__table .sandbox__number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

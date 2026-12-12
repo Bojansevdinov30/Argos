@@ -69,3 +69,8 @@ export function evidenceSentences(award: AwardLink, t: TFunction): string[] {
   if (lost) sentences.push(t('model.evidence.lostTenders', { count: lost }))
   return sentences
 }
+
+/** A score as a percentage: "under 1%" rather than a misleading 0%. */
+export function scoreText(score: number, t: TFunction, share: (value: number) => string): string {
+  return score < 0.01 ? t('model.tip.underOnePercent') : share(score)
+}

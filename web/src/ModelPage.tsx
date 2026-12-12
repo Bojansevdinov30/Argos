@@ -7,6 +7,7 @@ import {
   MOST_UNEXPECTED,
   type ModelRun,
   mostUnexpected,
+  scoreText,
 } from './awardLinks.ts'
 import { BuyerLink } from './BuyerLink.tsx'
 import { useFormat } from './format.ts'
@@ -136,7 +137,7 @@ function AwardTable({ data }: { data: AwardGraphData }) {
                   link.value_without_vat === null ? null : format.denars(link.value_without_vat),
                   link.score === null
                     ? null
-                    : t('model.tip.score', { score: format.share(link.score) }),
+                    : t('model.tip.score', { score: scoreText(link.score, t, format.share) }),
                   link.rank_percentile === null
                     ? null
                     : t('model.tip.rank', { percent: format.share(link.rank_percentile / 100) }),

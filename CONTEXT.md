@@ -74,6 +74,14 @@ _Avoid_: Match, connection (unqualified), relationship
 A connection between parties confirmed by an official registry record.
 _Avoid_: Confirmed match, proven connection
 
+**Tie**:
+A relationship between two natural persons recorded in an official registry: parent, spouse, sibling, same address, same secondary-school year or same faculty year. Each kind has a weight for how close it makes the two people. Ties join people, never score them.
+_Avoid_: Connection, relation (unqualified), acquaintance
+
+**Person Key**:
+A keyed hash of a person's personal ID number (ЕМБГ) that joins their records across registries. Unlike a Name Key, two equal Person Keys are the same person.
+_Avoid_: EMBG hash, person ID
+
 **Name Key**:
 A stand-in for a person's name that shows when the same name appears in two places, without revealing the name. Equal Name Keys are only ever a Possible Link.
 _Avoid_: Name hash, person ID
@@ -129,6 +137,10 @@ _Avoid_: Public portal, citizen mode
 **Institutional View**:
 The authenticated part of Argos for oversight institutions. It is the only place where links to natural persons (Beneficial Owners, Public Officials) appear. No natural person other than a Sole Trader ever receives a Risk Score.
 _Avoid_: Admin view, internal mode
+
+**Institutional sandbox**:
+A page that shows what the Institutional View would do with registry data on people, on a world that is entirely made up. No real Buyer, Supplier or person is ever in it (ADR-0006).
+_Avoid_: Demo data, test mode, mock
 
 ### Prevention
 

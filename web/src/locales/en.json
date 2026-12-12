@@ -19,9 +19,44 @@
     "wrongCode": "That code is not right. Please try again.",
     "unavailable": "Access is not working right now. Please try again later."
   },
-  "shell": {
+  "home": {
     "title": "Risk indicators in public procurement",
-    "empty": "No data yet."
+    "note": "Risk Scores and Risk Indicators are a prompt for review, not a conclusion. A score runs from 0 to 100; “No data” means Argos lacks the data to compute it, which is not the same as 0, and such scores are not listed. The coverage says how much of the data a score needs Argos has.",
+    "listsLabel": "Ranked lists",
+    "list": {
+      "tenders": "Tenders",
+      "buyers": "Buyers",
+      "suppliers": "Suppliers"
+    },
+    "sortLabel": "Rank by",
+    "sortSubmit": "Show",
+    "heading": {
+      "tenders": "Tenders by {{score}}",
+      "buyers": "Buyers by {{score}}",
+      "suppliers": "Suppliers by {{score}}"
+    },
+    "loading": "Loading the list…",
+    "failed": "The list could not be loaded. Please try again later.",
+    "empty": {
+      "tenders": "No Tender has data for this Risk Score yet.",
+      "buyers": "No Buyer has data for this Risk Score yet.",
+      "suppliers": "No Supplier has data for this Risk Score yet."
+    },
+    "noticeNumber": "Notice number {{number}}",
+    "explanation": "Risk Indicators marked for review",
+    "nothingMarked": "No Risk Indicator is marked for review here: the results with data are all not marked.",
+    "marked": {
+      "lot": "Lots marked for review: {{triggered}} of {{withData}} with data",
+      "contract": "Contracts marked for review: {{triggered}} of {{withData}} with data",
+      "buyer_supplier_pair": "Buyer–Supplier pairs marked for review: {{triggered}} of {{withData}} with data"
+    },
+    "withoutData": "And {{noData}} without data",
+    "pagesLabel": "Pages of the list",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "pastTheEnd": "There are no more on this page: the list ends before it.",
+    "firstPage": "Back to the first page"
   },
   "search": {
     "label": "Search Tenders, Buyers, Suppliers and Bidders",
@@ -40,8 +75,6 @@
     "suppliers": "Suppliers and Bidders",
     "more": "Only the first {{shown}} are shown. Make the search more specific to see the others.",
     "noticeNumber": "Notice number {{number}}",
-    "embs": "ЕМБС {{embs}}",
-    "noEmbs": "No ЕМБС",
     "alias": "Found as: {{alias}}"
   },
   "common": {
@@ -150,7 +183,9 @@
   },
   "party": {
     "soleTrader": "Sole Trader",
-    "foreign": "Foreign"
+    "foreign": "Foreign",
+    "embs": "ЕМБС {{embs}}",
+    "noEmbs": "No ЕМБС"
   },
   "supplier": {
     "loading": "Loading the Supplier…",

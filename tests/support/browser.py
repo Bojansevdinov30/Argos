@@ -16,6 +16,14 @@ FAILING_IMPACTS = {"serious", "critical"}
 MK = catalogues.load()["mk"]
 
 
+def filled(key: str, **values: object) -> str:
+    """The Macedonian catalogue's text for `key`, its placeholders filled with the values."""
+    text = MK[key]
+    for name, value in values.items():
+        text = text.replace(f"{{{{{name}}}}}", str(value))
+    return text
+
+
 def score_text(value: int) -> str:
     """A Risk Score as the page shows it."""
     return MK["risk.score"].replace("{{score}}", str(value))

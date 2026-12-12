@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { type EvidenceCard, type IndicatorView, SourceFacts, type Texts } from './Evidence.tsx'
+import { type EvidenceCard, type IndicatorView, SourceFacts } from './Evidence.tsx'
 import { Fact } from './Facts.tsx'
 import { useFormat } from './format.ts'
+import { useInLanguage } from './inLanguage.ts'
 import {
   LargeAnnexIncreaseFigures,
   LargeAnnexIncreaseTitle,
@@ -13,6 +14,7 @@ import {
 import { SingleOfferFigures, SingleOfferTitle } from './SingleOfferEvidence.tsx'
 import { useTypeNames } from './typeNames.ts'
 
+/** A Risk Score from 0 to 100, null for no data (never 0), with its coverage from 0 to 1. */
 type Score = { score: number | null; coverage: number }
 
 /** A subject's Risk Scores, as the API returns them: every Scheme Family and the composite. */
@@ -33,16 +35,6 @@ const VIEWS: Partial<Record<string, IndicatorView>> = {
     Title: RepeatedSingleBidderTitle,
     Figures: RepeatedSingleBidderFigures,
   },
-}
-
-/** The text in the visitor's language, or in Macedonian while it has none. */
-function useInLanguage() {
-  const { i18n } = useTranslation()
-  return (texts: Texts): string => {
-    const language = i18n.resolvedLanguage
-    const text = language === 'en' ? texts.en : language === 'sq' ? texts.sq : texts.mk
-    return text ?? texts.mk
-  }
 }
 
 /** The Risk Scores of a subject: the composite and each Scheme Family, each with its
@@ -69,7 +61,8 @@ export function RiskScoresSection({ scores }: { scores: RiskScores }) {
   )
 }
 
-function ScoreText({ score }: { score: Score }) {
+/** A score, or "no data" in words, never 0; above its coverage. */
+export function ScoreText({ score }: { score: Score }) {
   const { t } = useTranslation()
   const format = useFormat()
   return (

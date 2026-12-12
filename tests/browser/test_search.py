@@ -48,7 +48,7 @@ def test_a_visitor_finds_a_supplier_by_another_spelling_and_opens_its_page(
     expect(suppliers.get_by_role("listitem")).to_have_count(1)
     result = suppliers.get_by_role("listitem").first
     expect(result).to_contain_text(MK["search.alias"].replace("{{alias}}", TOZ_MK_BEFORE))
-    expect(result).to_contain_text(MK["search.embs"].replace("{{embs}}", TOZ_MK))
+    expect(result).to_contain_text(MK["party.embs"].replace("{{embs}}", TOZ_MK))
     expect(page.get_by_role("search").get_by_label(MK["search.label"])).to_have_value(
         "тоз-мк дооел"
     )

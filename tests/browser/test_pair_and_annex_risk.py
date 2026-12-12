@@ -18,7 +18,7 @@ from sqlalchemy import Engine
 from tests.support import annexes, contracts, records
 from tests.support.annexes import annexing
 from tests.support.backfill_windows import SIX_WEEKS, fetched_completely
-from tests.support.browser import MK, coverage_text, fact, region, score_text, sign_in
+from tests.support.browser import MK, coverage_text, fact, filled, region, score_text, sign_in
 from tests.support.contracts import (
     in_tenders,
     made_up_id,
@@ -39,13 +39,6 @@ SECOND = made_up_id(2)  # The copy of another-spelling in 90002/2026: the source
 CONTRACT_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-acpp/"
 ANNEX_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-accp-change-contract/"
 PAIR_INDICATOR = "Ист единствен понудувач кај ист договорен орган"
-
-
-def filled(key: str, **values: str) -> str:
-    text = MK[key]
-    for name, value in values.items():
-        text = text.replace(f"{{{{{name}}}}}", value)
-    return text
 
 
 def open_card(results: Locator, title: str) -> Locator:

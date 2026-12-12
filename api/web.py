@@ -1,8 +1,8 @@
 """The built web app (web/dist), served by the same service as the API.
 
 The web app is a single page: every path outside /api gets its index.html, and the
-app decides what to show (the gate at /gate, the shell everywhere else). The access
-gate in front of all this decides who gets which page.
+app decides what to show (the gate at /gate, the home page with the ranked lists at /).
+The access gate in front of all this decides who gets which page.
 """
 
 from pathlib import Path

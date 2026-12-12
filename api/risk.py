@@ -8,7 +8,7 @@ fetch time and content hash, and renders the sentence from the code catalogue
 verdicts (ADR-0001).
 """
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Collection, Iterator, Mapping
 from datetime import UTC, datetime
 from typing import Any, Literal, NamedTuple
 from uuid import UUID
@@ -93,14 +93,27 @@ class EvidenceCard(BaseModel):
 
 def scores_of(connection: Connection, subject_type: SubjectType, subject_id: str) -> RiskScores:
     """The subject's Risk Scores; a family without a row has no data and coverage 0."""
-    stored = {
-        row.family: row
+    return scores_of_each(connection, subject_type, [subject_id])[subject_id]
+
+
+def scores_of_each(
+    connection: Connection, subject_type: SubjectType, subject_ids: Collection[str]
+) -> dict[str, RiskScores]:
+    """The Risk Scores of each of these subjects of one kind, by id, in one query."""
+    stored: dict[str, dict[str, Any]] = {subject_id: {} for subject_id in subject_ids}
+    if subject_ids:
         for row in connection.execute(
             select(risk_score).where(
-                risk_score.c.subject_type == subject_type, risk_score.c.subject_id == subject_id
+                risk_score.c.subject_type == subject_type,
+                risk_score.c.subject_id.in_(subject_ids),
             )
-        )
-    }
+        ):
+            stored[row.subject_id][row.family] = row
+    return {subject_id: _risk_scores(rows) for subject_id, rows in stored.items()}
+
+
+def _risk_scores(stored: Mapping[str, Any]) -> RiskScores:
+    """Risk Scores from a subject's rows, by family."""
     composite = stored.get(COMPOSITE)
     return RiskScores(
         families=[

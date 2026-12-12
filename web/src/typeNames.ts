@@ -18,7 +18,8 @@ const PROCEDURE_TYPES = [
   'LowEstimatedValueProcedureEMarket',
 ] as const
 const CONTRACT_TYPES = ['Goods', 'Services', 'Works'] as const
-const SCHEME_FAMILIES = [
+/** Every Scheme Family, as the API codes them, in the catalogue's order. */
+export const SCHEME_FAMILIES = [
   'restrictive_specification',
   'collusion',
   'connected_supplier',

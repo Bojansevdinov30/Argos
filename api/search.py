@@ -11,15 +11,26 @@ as the tables grow, a trigram index (pg_trgm) on the folded names is the follow-
 """
 
 import re
-from uuid import UUID
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from sqlalchemy import ColumnElement, case, false, func, or_, select
 
 from api import paths
-from api.contracts import BuyerRef, SupplierRef
 from api.database import DatabaseConnection
+from api.lists import (
+    BUYER_COLUMNS,
+    SUPPLIER_COLUMNS,
+    TENDER_COLUMNS,
+    TENDER_ROWS,
+    Found,
+    FoundBuyer,
+    FoundTender,
+    ListedSupplier,
+    found_buyer,
+    found_tender,
+    listed_supplier,
+)
 from api.values import embs
 from db.schema import buyer, supplier, supplier_alias, tender
 from pipeline.reading import LOOKALIKE_CYRILLIC, LOOKALIKE_LATIN
@@ -34,33 +45,13 @@ _NUMBER_PART = re.compile(r"\d+")  # A notice number is the number, a slash and 
 _LOOKALIKES = str.maketrans(LOOKALIKE_LATIN, LOOKALIKE_CYRILLIC)
 
 
-class FoundTender(BaseModel):
-    id: UUID
-    notice_number: str
-    subject: str
-    buyer: BuyerRef
-
-
-class FoundBuyer(BuyerRef):
-    city: str | None  # Tells apart Buyers of one name, such as schools named for one person
-
-
-class FoundSupplier(SupplierRef):
-    """A Supplier or Bidder: every party a Contract record names (db/schema.py)."""
-
-    embs: str | None  # Null for a party without an ЕМБС, such as a foreign Bidder
+class FoundSupplier(ListedSupplier):
     matched_alias: str | None  # The other spelling the query found, when the name lacks it
-    city: str | None
-
-
-class Found[T](BaseModel):
-    """What one kind of result the query found."""
-
-    results: list[T]  # At most RESULTS_PER_KIND
-    has_more: bool  # More match than the results give
 
 
 class SearchResults(BaseModel):
+    """What the query found of each kind: at most RESULTS_PER_KIND of each."""
+
     too_short: bool  # The query was shorter than min_length, so nothing was looked for
     min_length: int
     tenders: Found[FoundTender]
@@ -107,27 +98,13 @@ def _contains(text: ColumnElement[str], query: str) -> ColumnElement[bool]:
 
 def _tenders(connection: DatabaseConnection, query: str) -> list[FoundTender]:
     rows = connection.execute(
-        select(
-            tender.c.id,
-            tender.c.notice_number,
-            tender.c.subject,
-            buyer.c.id.label("buyer_id"),
-            buyer.c.name.label("buyer_name"),
-        )
-        .join(buyer, buyer.c.id == tender.c.buyer_id)
+        select(*TENDER_COLUMNS)
+        .select_from(TENDER_ROWS)
         .where(_notice_number_matches(query))
         .order_by(tender.c.published_at.desc().nulls_last(), tender.c.id)
         .limit(RESULTS_PER_KIND + 1)
     ).all()
-    return [
-        FoundTender(
-            id=row.id,
-            notice_number=row.notice_number,
-            subject=row.subject,
-            buyer=BuyerRef(id=row.buyer_id, name=row.buyer_name),
-        )
-        for row in rows
-    ]
+    return [found_tender(row) for row in rows]
 
 
 def _notice_number_matches(query: str) -> ColumnElement[bool]:
@@ -140,12 +117,12 @@ def _notice_number_matches(query: str) -> ColumnElement[bool]:
 
 def _buyers(connection: DatabaseConnection, query: str) -> list[FoundBuyer]:
     rows = connection.execute(
-        select(buyer.c.id, buyer.c.name, buyer.c.city)
+        select(*BUYER_COLUMNS)
         .where(_contains(buyer.c.name, query))
         .order_by(buyer.c.name, buyer.c.id)
         .limit(RESULTS_PER_KIND + 1)
     ).all()
-    return [FoundBuyer(id=row.id, name=row.name, city=row.city) for row in rows]
+    return [found_buyer(row) for row in rows]
 
 
 def _suppliers(connection: DatabaseConnection, query: str) -> list[FoundSupplier]:
@@ -160,11 +137,7 @@ def _suppliers(connection: DatabaseConnection, query: str) -> list[FoundSupplier
     )
     rows = connection.execute(
         select(
-            supplier.c.id,
-            supplier.c.name,
-            supplier.c.city,
-            supplier.c.is_sole_trader,
-            supplier.c.is_foreign,
+            *SUPPLIER_COLUMNS,
             case((name_matches, None), else_=matched_alias).label("matched_alias"),
         )
         .where(
@@ -178,14 +151,6 @@ def _suppliers(connection: DatabaseConnection, query: str) -> list[FoundSupplier
         .limit(RESULTS_PER_KIND + 1)
     ).all()
     return [
-        FoundSupplier(
-            id=row.id,
-            embs=embs(row.id),
-            name=row.name,
-            matched_alias=row.matched_alias,
-            city=row.city,
-            is_sole_trader=row.is_sole_trader,
-            is_foreign=row.is_foreign,
-        )
+        FoundSupplier(**listed_supplier(row).model_dump(), matched_alias=row.matched_alias)
         for row in rows
     ]

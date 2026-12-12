@@ -402,34 +402,37 @@ h5 {
   border-left: 4px solid var(--accent);
 }
 
-/* The Buyer page's choice of period: the fields wrap onto new lines on a phone. */
-.period {
+/* A short GET form on one line, such as the Buyer page's choice of period and the home
+   page's choice of score: the fields wrap onto new lines on a phone. */
+.inline-form {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   gap: 0.75rem;
 }
 
-.period__field {
+.inline-form__field {
   display: grid;
   gap: 0.25rem;
   font-weight: 600;
 }
 
-.period input,
-.period button {
+.inline-form input,
+.inline-form select,
+.inline-form button {
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border-radius: 0.375rem;
   font: inherit;
 }
 
-.period input {
+.inline-form input,
+.inline-form select {
   border: 1px solid #6b7785;
   font-weight: 400;
 }
 
-.period button {
+.inline-form button {
   padding: 0.5rem 1rem;
   color: #ffffff;
   background: var(--accent);
@@ -502,4 +505,70 @@ h5 {
     grid-template-columns: 14rem 1fr;
     gap: 1rem;
   }
+}
+
+/* The home page: one link per ranked list, the list shown marked; its rows numbered. */
+.lists ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lists a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.375rem;
+  text-decoration: none;
+}
+
+.lists a[aria-current='page'] {
+  color: #ffffff;
+  background: var(--accent);
+}
+
+/* Each row numbered by its rank: a counter, as a grid item has no list marker. The list
+   sets where the counter starts, for pages after the first. */
+.cards.ranking {
+  padding-left: 2rem;
+}
+
+.ranking > li {
+  position: relative;
+  counter-increment: rank;
+}
+
+.ranking > li::before {
+  position: absolute;
+  top: 1rem;
+  right: calc(100% + 0.5rem);
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  content: counter(rank) '.';
+}
+
+.ranking .explanation {
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

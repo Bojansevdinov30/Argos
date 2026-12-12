@@ -53,7 +53,7 @@ npm run build --prefix web       # build the web app into web/dist
 uv run uvicorn --factory api.app:create_app --reload
 ```
 
-Open <http://localhost:8000>. The gate asks for the access code, then shows the app. Once you're past the gate, the API's interactive docs are at <http://localhost:8000/api/docs>. Run the pipeline once with `uv run python -m pipeline`.
+Open <http://localhost:8000>. The gate asks for the access code, then shows the home page: the Tenders, Buyers and Suppliers with the highest Risk Scores. Once you're past the gate, the API's interactive docs are at <http://localhost:8000/api/docs>. Run the pipeline once with `uv run python -m pipeline`.
 
 To work on the UI with hot reload, keep uvicorn running, also run `npm run dev --prefix web`, and open <http://localhost:5173/gate>. The Vite dev server passes `/api` requests on to uvicorn. It doesn't guard pages the way the real service does, so check the gate itself on port 8000.
 
@@ -107,8 +107,8 @@ uv run pytest tests/seam2          # one area
 The full run needs the local Postgres, the built web app (`npm run build --prefix web`) and Chromium. Each run creates a throwaway database named `argos_test_…` on the Postgres server, migrates it, and drops it at the end. Runs never share state or leave databases behind. Tests never mock the database and never hit live websites.
 
 - **Seam 1, the pipeline** (`tests/seam1/`, `tests/test_migrations.py`): run the pipeline, then check the database state it leaves. The migrations must build an empty database and take it down again, match `db/schema.py`, and enable row level security on every table.
-- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header, the meta endpoints, the Tender, Supplier and Buyer details with their Risk Scores and evidence cards, and search.
-- **Browser smoke tests** (`tests/browser/`): Chromium against the built app. Every test runs at phone and desktop size. The screen it ends on must pass an axe accessibility check (no serious violations) and fit the screen without sideways scrolling.
+- **Seam 2, the API** (`tests/seam2/`): HTTP requests to the app, checking the JSON that comes back. It covers the access gate, the pages, the noindex header, the meta endpoints, the Tender, Supplier and Buyer details with their Risk Scores and evidence cards, search, and the ranked lists (`/api/rankings/tenders`, `buyers` and `suppliers`): their order and its tie-breaks, the family sort, paging, and the Risk Indicator counts that explain each score.
+- **Browser smoke tests** (`tests/browser/`): Chromium against the built app. Every test runs at phone and desktop size. The screen it ends on must pass an axe accessibility check (no serious violations) and fit the screen without sideways scrolling. They cover the gate, the language switcher, the home page's ranked lists (switching lists, paging, sorting by a Scheme Family), search, and the Tender, Supplier and Buyer pages with their evidence cards.
 - **The portal client** (`tests/test_portal_client.py`, `tests/test_page_lengths.py`): the rate ceiling, the adaptive rate, the stop rules and the archive years, against a fake portal on a virtual clock.
 - **The backfill** (`tests/seam1/test_backfill*.py`): newest-first order, resuming, progress, the time limit and the database budget, against a fake portal on a virtual clock.
 - **The recordings** (`tests/test_recordings.py`): one for every record kind, made by the very requests Argos sends, with no personal data left in them.

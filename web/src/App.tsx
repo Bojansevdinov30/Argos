@@ -1,8 +1,8 @@
 import { BuyerPage } from './BuyerPage.tsx'
 import { Gate } from './Gate.tsx'
 import { Header } from './Header.tsx'
+import { HomePage } from './HomePage.tsx'
 import { SearchPage } from './SearchPage.tsx'
-import { Shell } from './Shell.tsx'
 import { SupplierPage } from './SupplierPage.tsx'
 import { TenderPage } from './TenderPage.tsx'
 
@@ -14,8 +14,8 @@ const SEARCH_PATH = /^\/search\/?$/
 /**
  * The gate at /gate, a Tender at /tenders/{id}, a Supplier at /suppliers/{id}, a Buyer at
  * /buyers/{id} (for the period in its query string), search results at /search?q=, the
- * shell everywhere else. The server only sends a page other than the gate to a visitor with
- * a session.
+ * home page with the ranked lists everywhere else. The server only sends a page other than
+ * the gate to a visitor with a session.
  */
 export function App() {
   const path = window.location.pathname
@@ -40,7 +40,7 @@ export function App() {
       ) : buyerId ? (
         <BuyerPage id={decodeURIComponent(buyerId)} search={window.location.search} />
       ) : (
-        <Shell />
+        <HomePage search={window.location.search} />
       )}
     </>
   )

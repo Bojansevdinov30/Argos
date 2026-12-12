@@ -122,8 +122,8 @@ function PeriodForm({ period }: { period: Period }) {
       <p>
         {t('buyer.periodShown')} <Day value={period.from} /> – <Day value={period.to} />
       </p>
-      <form className="period" method="get">
-        <label className="period__field">
+      <form className="inline-form" method="get">
+        <label className="inline-form__field">
           <span>{t('buyer.periodFrom')}</span>
           <input
             type="date"
@@ -134,7 +134,7 @@ function PeriodForm({ period }: { period: Period }) {
             onChange={(event) => setFrom(event.target.value)}
           />
         </label>
-        <label className="period__field">
+        <label className="inline-form__field">
           <span>{t('buyer.periodTo')}</span>
           <input
             type="date"

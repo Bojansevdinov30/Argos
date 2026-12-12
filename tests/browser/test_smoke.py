@@ -1,4 +1,4 @@
-"""Browser smoke tests: the access-code gate, the app shell and the language switcher.
+"""Browser smoke tests: the access-code gate, the home page and the language switcher.
 
 Expected text comes from the message catalogues, so rewording a string doesn't
 break these tests.
@@ -25,7 +25,7 @@ def enter_the_code(page: Page, code: str, text: dict[str, str] = MK) -> None:
     page.get_by_role("button", name=text["gate.submit"]).click()
 
 
-def test_a_visitor_enters_the_access_code_and_sees_the_shell(page: Page) -> None:
+def test_a_visitor_enters_the_access_code_and_sees_the_home_page(page: Page) -> None:
     page.goto("/")
     expect(page).to_have_url(re.compile(r"/gate$"))
     expect(page.get_by_role("heading", level=1)).to_have_text(MK["gate.title"])
@@ -37,7 +37,7 @@ def test_a_visitor_enters_the_access_code_and_sees_the_shell(page: Page) -> None
 
     enter_the_code(page, ACCESS_CODE)
     expect(page).to_have_url(re.compile(r"/$"))
-    expect(page.get_by_role("heading", level=1)).to_have_text(MK["shell.title"])
+    expect(page.get_by_role("heading", level=1)).to_have_text(MK["home.title"])
     expect(page.get_by_text(MK["banner.demo"])).to_be_visible()
     expect(page.get_by_label(MK["language.label"])).to_have_value("mk")
     expect(page.locator("html")).to_have_attribute("lang", "mk")
@@ -75,6 +75,6 @@ def test_a_visitor_switches_to_english_and_the_choice_is_remembered(page: Page) 
 
     enter_the_code(page, ACCESS_CODE, EN)
 
-    expect(page.get_by_role("heading", level=1)).to_have_text(EN["shell.title"])
+    expect(page.get_by_role("heading", level=1)).to_have_text(EN["home.title"])
     expect(page.get_by_text(EN["banner.demo"])).to_be_visible()
     expect(page).to_have_title(EN["app.title"])

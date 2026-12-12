@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApi } from './api.ts'
-import { BuyerLink, type BuyerRef } from './BuyerLink.tsx'
+import type { BuyerRef } from './BuyerLink.tsx'
 import { NotLoaded } from './Facts.tsx'
-import { SupplierLink, type SupplierRef } from './SupplierLink.tsx'
+import {
+  BuyerSummary,
+  type ListedBuyer,
+  type ListedSupplier,
+  SEPARATOR,
+  SupplierSummary,
+} from './ListRows.tsx'
 import { TenderLink } from './TenderLink.tsx'
-
-const SEPARATOR = ' · ' // Between the facts on one line of a result
 
 /** What the query found of one kind: up to 20 results, and whether more match. */
 type Found<T> = { results: T[]; has_more: boolean }
@@ -16,10 +20,8 @@ type SearchResults = {
   too_short: boolean
   min_length: number
   tenders: Found<{ id: string; notice_number: string; subject: string; buyer: BuyerRef }>
-  buyers: Found<BuyerRef & { city: string | null }>
-  suppliers: Found<
-    SupplierRef & { embs: string | null; matched_alias: string | null; city: string | null }
-  >
+  buyers: Found<ListedBuyer>
+  suppliers: Found<ListedSupplier & { matched_alias: string | null }>
 }
 
 /** The results of a search from the header: Tenders, Buyers and Suppliers, each a link. */
@@ -90,27 +92,14 @@ function Results({ found, query }: { found: SearchResults; query: string }) {
       <Group id="search-buyers" heading={t('search.buyers')} found={buyers}>
         {buyers.results.map((buyer) => (
           <li key={buyer.id} className="card">
-            <h3>
-              <BuyerLink buyer={buyer} />
-            </h3>
-            {buyer.city && <p className="note">{buyer.city}</p>}
+            <BuyerSummary buyer={buyer} />
           </li>
         ))}
       </Group>
       <Group id="search-suppliers" heading={t('search.suppliers')} found={suppliers}>
         {suppliers.results.map((supplier) => (
           <li key={supplier.id} className="card">
-            <h3>
-              <SupplierLink supplier={supplier} />
-            </h3>
-            <p className="note">
-              {[
-                supplier.embs ? t('search.embs', { embs: supplier.embs }) : t('search.noEmbs'),
-                supplier.city,
-              ]
-                .filter(Boolean)
-                .join(SEPARATOR)}
-            </p>
+            <SupplierSummary supplier={supplier} />
             {supplier.matched_alias && (
               <p className="note">{t('search.alias', { alias: supplier.matched_alias })}</p>
             )}

@@ -1,0 +1,20 @@
+{
+  "Id": "f4894a06-d55c-4a45-add2-b51900e84627",
+  "EntityId": "b590d155-9306-4d4b-b347-008696b46f57",
+  "ProcessNumber": "18217/2026",
+  "SubjectForCancellation": "Лабораториски потрошни материјали",
+  "CiName": "ЈЗУ Поликлиника на секундарно ниво \"ЖЕЛЕЗАРА\" - Скопје",
+  "DateForAnnouncement": "2026-12-07T15:07:36.343",
+  "TypeOfCancellation": 14,
+  "InformationForReasonForCancellationId": 16,
+  "InformationForReasonForCancellation": "не е поднесена ниту една понуда или ниту една прифатлива понуда",
+  "InformationForReasonForCancellationStr": null,
+  "CancellationOfParts": true,
+  "IsDevided": true,
+  "ElectronicAuction": false,
+  "OfferTypeId": 1,
+  "FrameworkType": 0,
+  "TenderDocumentationOmissionsReason": null,
+  "IsComplained": false,
+  "TypeOfProcedure": 14
+}

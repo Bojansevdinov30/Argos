@@ -16,6 +16,8 @@ import re
 import unicodedata
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
+from typing import Any
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 PORTAL_TIME_ZONE = ZoneInfo("Europe/Skopje")
@@ -79,6 +81,36 @@ def text(value: object) -> str | None:
     if not isinstance(value, str):
         return None
     return " ".join(value.split()) or None
+
+
+def whole_number(value: object) -> int | None:
+    """A whole number as the record gives it: a JSON integer, or a string or a float that
+    holds one ("3", 3.0). None for anything else: true and false, 3.5, "3 Lots"."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else None
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return None
+    return None
+
+
+def portal_id(value: object) -> UUID | None:
+    """The portal's id for a record, a UUID; None when the record gives none."""
+    try:
+        return UUID(str(value)) if value else None
+    except ValueError:
+        return None
+
+
+def json_object(value: object) -> dict[str, Any]:
+    """A record's nested JSON object; empty when the record has none there."""
+    return value if isinstance(value, dict) else {}
 
 
 def registration_number(value: object) -> str | None:

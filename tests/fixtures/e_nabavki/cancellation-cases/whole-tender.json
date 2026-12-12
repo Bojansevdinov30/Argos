@@ -1,0 +1,20 @@
+{
+  "Id": "f96140b3-a126-42c8-8912-b51d0106623a",
+  "EntityId": "0a355344-0323-409a-bffd-0d994c84c32b",
+  "ProcessNumber": "21453/2026",
+  "SubjectForCancellation": "Електрични домашни уреди за употреба за храна Печки за месо, плотни, рингли и плински рингли",
+  "CiName": "Јавна општинска установа за деца-Детска градинка Срцко",
+  "DateForAnnouncement": "2026-12-11T16:55:18.56",
+  "TypeOfCancellation": 13,
+  "InformationForReasonForCancellationId": 16,
+  "InformationForReasonForCancellation": "не е поднесена ниту една понуда или ниту една прифатлива понуда",
+  "InformationForReasonForCancellationStr": null,
+  "CancellationOfParts": false,
+  "IsDevided": false,
+  "ElectronicAuction": false,
+  "OfferTypeId": 1,
+  "FrameworkType": 0,
+  "TenderDocumentationOmissionsReason": null,
+  "IsComplained": false,
+  "TypeOfProcedure": 13
+}

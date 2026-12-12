@@ -1,4 +1,5 @@
-"""A Tender's Contracts, with their Awards, Offers and Bidders, as the Tender detail shows them."""
+"""A Tender's Contracts, with their Awards, Offers and Bidders, and their Annexes and
+realization, as the Tender detail shows them."""
 
 from collections.abc import Sequence
 from datetime import date, datetime
@@ -7,6 +8,8 @@ from uuid import UUID
 from pydantic import BaseModel
 from sqlalchemy import Connection, Label, Row, select
 
+from api import after_signing
+from api.after_signing import Annex, Duration, Realization
 from api.values import amount, utc
 from db.schema import award, bidder, contract, offer, supplier
 
@@ -53,6 +56,9 @@ class Contract(BaseModel):
     signed_on: date | None
     published_at: datetime | None
     is_framework_agreement: bool
+    duration: Duration | None  # As signed; null where the record gives none
+    annexes: list[Annex]  # Oldest first
+    realization: Realization | None  # Null until the Buyer reports it
     portal_url: str  # The Contract's page on e-nabavki
 
 
@@ -87,6 +93,7 @@ def of_tender(connection: Connection, tender_id: UUID) -> TenderContracts:
         .order_by(supplier.c.name, supplier.c.id)
     ).all()
     awards = _awards(connection, ids)
+    later = after_signing.of_contracts(connection, ids)
     return TenderContracts(
         bidders=list(
             {row.ref_id: _supplier(row) for row in parties if row.role == "bidder"}.values()
@@ -106,6 +113,9 @@ def of_tender(connection: Connection, tender_id: UUID) -> TenderContracts:
                 signed_on=row.signed_on,
                 published_at=utc(row.published_at),
                 is_framework_agreement=row.is_framework_agreement,
+                duration=after_signing.duration(row),
+                annexes=later.annexes.get(row.id, []),
+                realization=later.realizations.get(row.id),
                 portal_url=row.portal_url,
             )
             for row in contracts

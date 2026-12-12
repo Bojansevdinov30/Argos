@@ -1,4 +1,5 @@
-"""Tenders: one Tender in detail, with its Contracts and the snapshot it was read from."""
+"""Tenders: one Tender in detail, with its Contracts, its cancellations and the snapshot it
+was read from."""
 
 from datetime import UTC, datetime
 from uuid import UUID
@@ -7,7 +8,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from api import contracts, paths
+from api import cancellations, contracts, paths
+from api.cancellations import Cancellation, Cancelled
 from api.contracts import TenderContracts
 from api.database import DatabaseConnection
 from api.values import amount, utc
@@ -53,6 +55,10 @@ class Tender(TenderContracts):
     has_e_auction: bool
     is_framework_agreement: bool
     lots: list[Lot]
+    # Whether it is cancelled: whole, if any cancellation is of the whole Tender; some_lots,
+    # if they are only of some of its Lots; null if none is.
+    cancelled: Cancelled | None
+    cancellations: list[Cancellation]  # Oldest first; none for a Tender that goes on
     portal_url: str
     snapshot: Snapshot
 
@@ -60,8 +66,8 @@ class Tender(TenderContracts):
 @router.get("/{tender_id}", responses={404: {"description": "No such Tender"}})
 def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
     """One Tender: its Buyer, Procedure Type, CPV codes, estimate, dates and Lots, its
-    Bidders, Awards and Contracts, a link to its page on e-nabavki and the snapshot it was
-    read from."""
+    Bidders, Awards and Contracts, its cancellations, a link to its page on e-nabavki and
+    the snapshot it was read from."""
     try:
         key = UUID(tender_id)
     except ValueError:
@@ -86,6 +92,7 @@ def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
         select(lot.c.number, lot.c.subject).where(lot.c.tender_id == key).order_by(lot.c.number)
     )
     of_contracts = contracts.of_tender(connection, key)
+    of_cancellations = cancellations.of_tender(connection, key)
     return Tender(
         id=row.id,
         notice_number=row.notice_number,
@@ -103,6 +110,8 @@ def tender_detail(tender_id: str, connection: DatabaseConnection) -> Tender:
         has_e_auction=row.has_e_auction,
         is_framework_agreement=row.is_framework_agreement,
         lots=[Lot(number=number, subject=subject) for number, subject in lots],
+        cancelled=cancellations.extent(of_cancellations),
+        cancellations=of_cancellations,
         portal_url=row.portal_url,
         snapshot=Snapshot(
             fetched_at=row.fetched_at.astimezone(UTC),

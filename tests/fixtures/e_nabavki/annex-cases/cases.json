@@ -1,0 +1,21 @@
+{
+  "copied_on": "2026-12-12",
+  "url": "https://e-nabavki.gov.mk/Dossie/GetNotificationForAcppChangeDetails",
+  "cases": {
+    "duration-with-dates": {
+      "record_id": "ee742ff4-c766-42a3-a998-9eb80cf4519a",
+      "case": "Raises the value by 20% and sets the whole new duration: 15 months, from the day the Contract was signed (10.12.2025) to 10.03.2027.",
+      "request_body": "{\"accpId\":\"ee742ff4-c766-42a3-a998-9eb80cf4519a\"}"
+    },
+    "duration-in-days": {
+      "record_id": "ad116750-f057-46ed-96ad-c0883c37ada6",
+      "case": "Changes only the duration, given in days alone: 442.",
+      "request_body": "{\"accpId\":\"ad116750-f057-46ed-96ad-c0883c37ada6\"}"
+    },
+    "extension-only": {
+      "record_id": "3d62bbf5-d543-49f0-b984-bb6162b15845",
+      "case": "Changes only the duration, but states just the extension: 1 month (30 days), from 20.11.2026 to 20.12.2026, for a Contract signed on 12.05.2026.",
+      "request_body": "{\"accpId\":\"3d62bbf5-d543-49f0-b984-bb6162b15845\"}"
+    }
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "Id": "0a355344-0323-409a-bffd-0d994c84c32b",
+  "CftId": "8dda0a56-109e-4d94-9f09-b51500cd2510",
+  "EntityType": "AnnouncementForPublicProcurement",
+  "TypeOfProcedureId": 13,
+  "ProcedureType": "LowEstimatedValueProcedure",
+  "DecisionNumber": "21453/2026",
+  "IsSmallPublicProcurement": false,
+  "IsPrivatePartnership": false,
+  "OfferTypeStr": "Најниска цена",
+  "OfferType": 1,
+  "StoreOnSameAddress": true,
+  "ShowEstimatedValueInAnnouncement": false,
+  "Categories": [
+    "Индустриски и рударски машини, опрема, нивно одржување, резервни делови и поврзани стоки/услуги/работи",
+    "Основни средства – мебел, моторни возила, санитарна опрема, нивно одржување и резервни делови и текстилни производи"
+  ],
+  "ContactDetails": {
+    "Id": "83a81f10-40be-41cd-bbe5-ad7b017691a6",
+    "UserId": "00000000-0000-0000-0000-000000000000",
+    "CiId": "00000000-0000-0000-0000-000000000000",
+    "ContractingInstitutionName": "Јавна општинска установа за деца-Детска градинка Срцко",
+    "ContractingInstitutionAddress": "Маршал Тито бб",
+    "ContractingInstitutionCity": "Лозово",
+    "ContractingInstitutionPostalCode": "2208",
+    "ContractingInstitutionCategory": "Правни лица основани за задоволување на потребите од јавен интерес – Член 9 став 1 алинеја б) од Законот",
+    "ContractingInstitutionMainActivity": "Општи јавни услуги",
+    "ContactPerson": "Маскирано Лице",
+    "ContactPhone": "000 000 000",
+    "ContactEmail": "masked@example.invalid",
+    "ContactPage": null,
+    "ContactFax": null,
+    "WebPage": null,
+    "OrganizationLogo": null,
+    "AuthorizedPersonFullName": null,
+    "AuthorizedPersonEmail": null,
+    "AuthorizedPersonPhone": null,
+    "ContractingInstitutionEmail": null,
+    "ContractingInstitutionPhone": null
+  },
+  "AnnexA": null,
+  "ContractSubject": {
+    "Subject": "Електрични домашни уреди за употреба за храна Печки за месо, плотни, рингли и плински рингли",
+    "EstimatedValue": null,
+    "ProcureType": "Goods",
+    "ProcureItem": "Купување",
+    "ProcureItemNumber": 1,
+    "ShipmentLocationDescription": "ЈОУДГ СРЦКО - Лозово",
+    "SectorAgreement": "False",
+    "ProcedureIsUnderCentralAgency": false,
+    "GroupOfDos": false,
+    "GroupProcurement": false,
+    "SubjectDetailDescription": null,
+    "ReferentNomenclature": false,
+    "IsDividable": false,
+    "EntityLots": null,
+    "IsFrameworkAgreement": false,
+    "FrameworkAgreementDetails": null,
+    "AllowAlternativeOffers": false,
+    "AgreementDuration": {
+      "AgreementDurationMonths": 12,
+      "AgreementDurationYears": null,
+      "AgreementDurationDays": null,
+      "AgreementStartDate": null,
+      "AgreementEndDate": null
+    },
+    "Nomenclatures": {
+      "RefferentNomenclature": true,
+      "PrimaryMainNomenclatures": [
+        {
+          "Code": "39711400-3",
+          "Description": "Печки за месо, плотни, рингли и плински рингли"
+        },
+        {
+          "Code": "39711000-9",
+          "Description": "Електрични домашни уреди за употреба со храна"
+        }
+      ],
+      "PrimaryAdditionalNomenclatures": [],
+      "SecondaryMainNomenclatures": [],
+      "SecondaryAdditionalNomenclatures": []
+    },
+    "PublishEstimatedValue": false,
+    "Consultant": false,
+    "CentralAgencyContractingInstitutions": [],
+    "GroupProcurementContractingInstitutions": [],
+    "DynamicPurchaseSystem": {
+      "IsDynamicPurchaseSystem": false,
+      "DynamicPurchaseSystemDurationYears": null,
+      "DynamicPurchaseSystemDurationMonths": null
+    },
+    "HasElectronicCatalog": false,
+    "BidLotSubmition": {
+      "BidLotSegmentsSubmitionStr": "",
+      "BidLotSegmentsSubmition": 0,
+      "MaxBidLotNumberForSubmition": null,
+      "HasMaxBidLotNumberAssignedPerEo": false,
+      "MaxBidLotNumberAssignedPerEo": null
+    },
+    "HasTechnicalDialog": false,
+    "GroupMemberWithEstimatedValue": false
+  },
+  "Procedure": {
+    "ProcedureType": "Goods",
+    "UseShortcutedDeadline": false,
+    "AnnexV": null,
+    "Criterias": [
+      {
+        "Name": "Price",
+        "Points": "100",
+        "PointsDistribution": ""
+      }
+    ],
+    "UseElectronicTools": true,
+    "UseElectronicAuction": false,
+    "AuctionAdditionalInformation": null,
+    "MinNumberOfCandidates": "0",
+    "MaxNumberOfCandidates": "0",
+    "NumberOfAgreement": null,
+    "ElectronicToolsAdditionalInformation": null
+  },
+  "EconomicFinancialTechnicalInfo": {
+    "IndependentOffer": true,
+    "ProposeAssurance": false,
+    "ImportanceStatement": true,
+    "AssuranceOfQualityExecutionOfAgreement": false,
+    "ProposeAssurancePercentage": 0.0,
+    "AssuranceOfQualityExecutionOfAgreementPercentage": 0.0,
+    "AdvancePayment": false,
+    "VendorsUnion": false,
+    "RegisteredActivity": null,
+    "VendorEconomicFinancialState": null,
+    "VendorEconomicFinancialCriteria": null,
+    "VendorTechnicalProfessionalState": null,
+    "VendorTechnicalProfessionalCriteria": null,
+    "StandardsForQualitySystems": null,
+    "StandardsForLivingEnvironments": null,
+    "QualificationSystemConditions": null,
+    "QualificationSystemMethods": null,
+    "CompetitionPartOfQualification": null,
+    "ReservedContracts": false,
+    "LocationVisit": false,
+    "OtherGuaranteeTypes": false,
+    "OtherGuaranteeTypesAdditionalInformation": null,
+    "AnnouncementRequestedDocumentsViewModel": [
+      [
+        {
+          "DocumentTypeId": 6,
+          "CategoryId": 2,
+          "DocumentTypeName": "RegisteredActivity",
+          "CategoryName": "AbilityForPerformingProfessionalAnctivity",
+          "AdditionalInfo": null
+        }
+      ]
+    ]
+  },
+  "AdministrativeInformations": {
+    "DurationType": 0,
+    "SubmitBidToDate": "/Date(1796893200000)/",
+    "SubmitBidToDateStr": "10.12.2026  година  во  10:00 часот",
+    "TenderSubmittingDays": 60,
+    "TenderSubmittingDate": "/Date(-62135596800000)/",
+    "QaFinalDate": "/Date(1796567400000)/",
+    "QaFinalDateStr": "06.12.2026 година  во  15:30 часот",
+    "PublicOpeningDate": "/Date(1796893200000)/",
+    "PublicOpeningDateStr": "10.12.2026 година  во  10:00 часот",
+    "DeliveryDate": "/Date(1796300814323)/",
+    "PublicOpeningPlace": "ЈОУДГ Срцко - Лозово",
+    "AdditionalAdministrativeInformation": null,
+    "AnnouncementDate": "/Date(1796300814337)/",
+    "AwardsIsDelivered": false,
+    "AwardsDeliveredPlans": null,
+    "CommissionMembersNames": [],
+    "CompetitionCommissionMember": [],
+    "RealizationPersonMembersNames": null,
+    "AnswersDeadlineDate": "/Date(1796740200000)/",
+    "AnswersDeadlineDateStr": "08.12.2026 година  во  15:30 часот",
+    "PaymentForTenderDocumentation": {
+      "ChargeTenderDocumentation": false,
+      "Fee": 0.0,
+      "Explanation": null,
+      "DenarCurrencyAccount": null,
+      "ForeignCurrencyAccount": null
+    }
+  },
+  "NotificationForAcpps": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "QuartalEvidences": {
+    "NotificationForAcppTable": [],
+    "EstimatedValue": 0,
+    "ChangedEstimatedValue": 0,
+    "TotalAssignedValue": 0,
+    "IsDividable": false,
+    "ContractingInstitutionName": null
+  },
+  "NoificationsAndDocs": {
+    "AllowPreview": false,
+    "TenderDocuments": [
+      {
+        "FileId": "b8f0778f-aa37-4e4d-b142-9739ed278d64",
+        "EntityFileId": "b8f0778f-aa37-4e4d-b142-9739ed278d64",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "/File/DownloadPublicFile?fileId=b8f0778f-aa37-4e4d-b142-9739ed278d64",
+        "DocumentName": "2. Технички спецификации.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 33,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "6eaaf36b-5d77-423e-8eff-499d36ba4d0d",
+        "EntityFileId": "6eaaf36b-5d77-423e-8eff-499d36ba4d0d",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/word.jpg",
+        "DocumentUrl": "/File/DownloadPublicFile?fileId=6eaaf36b-5d77-423e-8eff-499d36ba4d0d",
+        "DocumentName": "образец_техничка_понуда.docx",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 45,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      },
+      {
+        "FileId": "b0169a51-7ea0-4508-84db-98d80452ff00",
+        "EntityFileId": "b0169a51-7ea0-4508-84db-98d80452ff00",
+        "Tooltip": "tenderdocument",
+        "ImageUrl": "/Images/DocumentImages/pdf.jpg",
+        "DocumentUrl": "/File/DownloadPublicFile?fileId=b0169a51-7ea0-4508-84db-98d80452ff00",
+        "DocumentName": "тендерска_документација_21453-2026_20261203132654.pdf",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 7,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      }
+    ],
+    "AttachmentTenderDocuments": [],
+    "QaOfflineProcurementDocuments": [],
+    "AttachmentDocuments": [],
+    "CancellationDocuments": [
+      {
+        "FileId": "00000000-0000-0000-0000-000000000000",
+        "EntityFileId": "00000000-0000-0000-0000-000000000000",
+        "Tooltip": "cancellation",
+        "ImageUrl": "../../Images/DocumentImages/Ponistuvanja.png",
+        "DocumentUrl": "PublicAccess/home.aspx#/dossie-cancelation/f96140b3-a126-42c8-8912-b51d0106623a",
+        "DocumentName": "Електрични домашни уреди за употреба за храна Печки за месо, плотни, рингли и плински рингли",
+        "ContractId": "00000000-0000-0000-0000-000000000000",
+        "CreationDate": null,
+        "RelatedId": "00000000-0000-0000-0000-000000000000",
+        "DocumentType": 0,
+        "IsGeneratedDoc": false,
+        "IsACDoc": false
+      }
+    ],
+    "EvidenceDocuments": [],
+    "NotificationAccpDocuments": [],
+    "NotificationBidDocuments": [],
+    "QABeforePublicOpening": [],
+    "TenderDocumentationLinks": [],
+    "ContractDocuments": [],
+    "CompliantDecisionDocuments": [],
+    "QuartalEvidenceDocuments": [],
+    "NotificationAccpChangeDocuments": [],
+    "TransparencyNotificationDocuments": [],
+    "ProcurementBureauOpinionDocuments": [],
+    "NotificationRealizedDocuments": [],
+    "TechnicalSpecificationDocuments": [],
+    "ContractTemplateDocuments": [],
+    "TenderAttachmentDocuments": [],
+    "TechnicalDialogDossieLink": null
+  },
+  "OfficialGazzeteNo": null,
+  "OfficialGazzeteDate": null,
+  "AnnouncementAnnualPlan": {
+    "AnnualPlanId": "7b6a4658-2908-4038-9d78-b3d100c73f80",
+    "Year": 2026,
+    "AnnouncementDate": null,
+    "ContactDetails": null,
+    "PlansForAnnouncement": null,
+    "CurrentVersion": 2,
+    "DossieVersions": [],
+    "PlanStage": 3,
+    "AllPlanForAnnouncements": false
+  },
+  "LawVersion": 2,
+  "IsArchived": false,
+  "HasAnnouncedAttachment": false
+}

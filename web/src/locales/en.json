@@ -75,9 +75,56 @@
     "valueWithoutVat": "Value without VAT",
     "valueWithVat": "Value with VAT",
     "signedOn": "Signed on",
+    "duration": "Duration as signed",
     "publishedAt": "Published",
     "frameworkAgreement": "A framework agreement: its value is a ceiling, not what was spent.",
     "portalLink": "The Contract on e-nabavki"
+  },
+  "duration": {
+    "months": "Months: {{value}}",
+    "days": "Days: {{value}}",
+    "period": "From {{start}} to {{end}}",
+    "from": "From {{start}}",
+    "until": "Until {{end}}"
+  },
+  "annex": {
+    "heading": "Annexes ({{total}})",
+    "none": "Argos knows of no Annex to this Contract.",
+    "title": "Annex published on {{published}}",
+    "withoutDate": "Annex",
+    "oldValue": "Value with VAT before",
+    "newValue": "Value with VAT after",
+    "valueIncrease": "Change in value",
+    "duration": "Duration it sets",
+    "durationChange": "Change in duration since signing",
+    "legalGround": "Legal ground",
+    "reason": "The Buyer's reason",
+    "portalLink": "The Annex on e-nabavki"
+  },
+  "realization": {
+    "heading": "Realization",
+    "none": "Argos has no report yet of how far this Contract was realized.",
+    "extent": "Realized",
+    "extents": {
+      "full": "In full",
+      "partial": "In part",
+      "not_realized": "Not realized"
+    },
+    "realizedValue": "Realized amount with VAT",
+    "paidValue": "Paid amount with VAT",
+    "contractValue": "Contract value with VAT, as reported",
+    "publishedAt": "Reported on",
+    "portalLink": "The report on e-nabavki"
+  },
+  "cancellation": {
+    "wholeTender": "This Tender was cancelled",
+    "someLots": "Some Lots of this Tender were cancelled",
+    "publishedAt": "Published",
+    "reason": "Reason",
+    "reasonCode": "Portal code: {{code}}",
+    "explanation": "The Buyer's explanation",
+    "whichLots": "Only some of its Lots were cancelled. The portal does not say which.",
+    "portalLink": "The cancellation on e-nabavki"
   },
   "party": {
     "soleTrader": "Sole Trader",
@@ -128,6 +175,7 @@
   },
   "format": {
     "denars": "MKD {{amount}}",
+    "percent": "{{value}}%",
     "dateTime": "{{day}} {{month}} {{year}}, {{time}}",
     "date": "{{day}} {{month}} {{year}}",
     "thousandsSeparator": ",",

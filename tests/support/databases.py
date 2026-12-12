@@ -4,6 +4,7 @@ import json
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from typing import Any
 
 from alembic import command
 from alembic.config import Config
@@ -83,6 +84,12 @@ def empty_all_tables(engine: Engine) -> None:
 
 def quote(engine: Engine, identifier: str) -> str:
     return engine.dialect.identifier_preparer.quote(identifier)
+
+
+def rows(engine: Engine, sql: str, **parameters: object) -> list[tuple[Any, ...]]:
+    """The rows a query gives, each as a tuple: what a test compares with its expectation."""
+    with engine.connect() as connection:
+        return [tuple(row) for row in connection.execute(text(sql), parameters)]
 
 
 def core_rows_as_json(engine: Engine) -> str:

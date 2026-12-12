@@ -1,12 +1,17 @@
 """The recorded portal responses: one recording for every record kind, made by the very
-requests Argos sends, with no personal data left in them."""
+requests Argos sends, with no personal data left in them. The same goes for the cases
+copied from a backfill's snapshot log."""
 
 import json
+from datetime import datetime
 from typing import Any
+from urllib.parse import parse_qsl
 
 import pytest
 
 from scraper.kinds import KINDS, KINDS_BY_NAME, NOTICES
+from scraper.portal import DateWindow
+from tests.fixtures.copy_from_log import SETS
 from tests.fixtures.record_e_nabavki import (
     EMAIL,
     MASKED_EMAIL,
@@ -43,6 +48,38 @@ def test_each_kinds_requests_are_the_ones_the_portal_answered_when_recorded(name
     contents = run_virtual(run())
 
     assert contents == [exchange.content for exchange in recording.exchanges]
+
+
+@pytest.mark.parametrize("name", sorted(SETS))
+def test_each_copied_case_is_kept_under_the_request_argos_sent_for_it(name: str) -> None:
+    """The copied cases are the ones copy_from_log names, each under the detail request for
+    its record, or under the request of the list page its row was on."""
+    case_set = SETS[name]
+    index = json.loads((FIXTURES / name / "cases.json").read_text(encoding="utf-8"))
+
+    assert index["url"] == case_set.url
+    assert {case: entry["record_id"] for case, entry in index["cases"].items()} == {
+        case: record_id for case, (record_id, _) in case_set.cases.items()
+    }
+    for case, entry in index["cases"].items():
+        if case_set.detail is not None:
+            assert entry["request_body"] == case_set.detail.request(entry["record_id"]).body
+        else:
+            row = json.loads((FIXTURES / name / f"{case}.json").read_text(encoding="utf-8"))
+            assert row["Id"] == entry["record_id"]
+            assert entry["request_body"] == _list_request_like(case_set.url, entry["request_body"])
+
+
+def _list_request_like(url: str, body: str) -> str:
+    """The request Argos sends for the list page with this body's period, start and length."""
+    (kind,) = [kind for kind in KINDS if kind.list_url == url]
+    fields = dict(parse_qsl(body, keep_blank_values=True))
+    model = json.loads(fields["Discriminator"])
+    window = DateWindow(
+        datetime.strptime(model["PeriodFrom"], "%d.%m.%Y").date(),
+        datetime.strptime(model["PeriodTo"], "%d.%m.%Y").date(),
+    )
+    return kind.list_request(window, int(fields["start"]), int(fields["length"])).body
 
 
 @pytest.mark.parametrize("path", RESPONSES, ids=lambda path: f"{path.parent.name}/{path.name}")

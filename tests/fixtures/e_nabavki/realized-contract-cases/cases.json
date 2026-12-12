@@ -1,0 +1,21 @@
+{
+  "copied_on": "2026-12-12",
+  "url": "https://e-nabavki.gov.mk/Dossie/GetNotificationRealizedContractDetails",
+  "cases": {
+    "realized-in-part": {
+      "record_id": "805a6b25-cfa5-44ab-bd22-e88069519359",
+      "case": "Notice 18487/2026, Lots 8, 14, 18, 19 and 22-25: realized in part (23,391 of 84,193), and less paid (3,621). Its Contract is contract-cases/realized-in-part.",
+      "request_body": "{\"entityId\":\"805a6b25-cfa5-44ab-bd22-e88069519359\"}"
+    },
+    "realized-in-full": {
+      "record_id": "badc49a1-8a3f-4695-8d1e-b5574f2d4291",
+      "case": "Notice 18741/2026, undivided: realized and paid in full. Its Contract is contract-cases/realized-in-full.",
+      "request_body": "{\"entityId\":\"badc49a1-8a3f-4695-8d1e-b5574f2d4291\"}"
+    },
+    "not-realized": {
+      "record_id": "3c67a894-ff08-4d08-9579-6e0f216541bf",
+      "case": "Notice 19064/2025, Lot 111: not realized, nothing paid.",
+      "request_body": "{\"entityId\":\"3c67a894-ff08-4d08-9579-6e0f216541bf\"}"
+    }
+  }
+}

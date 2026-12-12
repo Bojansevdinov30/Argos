@@ -1,7 +1,8 @@
 """The pipeline: raw snapshots to core tables, Risk Indicators and Risk Scores.
 
 `run` is its public entry point. Its one step so far is the normaliser, which turns
-the snapshots of notices and Contracts into the core tables. Later tickets add the
+the snapshots of notices, Contracts, Annexes, realized Contracts and cancellations into
+the core tables. Later tickets add the
 entity resolver, indicator engine and scorer, each writing its results under the run's id.
 """
 

@@ -13,13 +13,14 @@ from typing import Any
 from uuid import UUID
 
 import pytest
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine
 
 import pipeline
-from tests.support import contracts
-from tests.support.contracts import case, changed, relabelled
-from tests.support.databases import core_rows_as_json
-from tests.support.portal import load_recorded_notices
+from tests.support import annexes, cancellations, contracts, realized_contracts
+from tests.support.contracts import case, relabelled
+from tests.support.databases import core_rows_as_json, rows
+from tests.support.portal import RECORDING, Exchange, load_recorded_notices
+from tests.support.records import changed
 
 PORTAL_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-acpp/"
 HYGIENE_LOTS_1_2 = UUID("a2e2537d-0017-4136-b8d2-232c40f3eefd")  # 16185/2026, MAK-MEDHEM
@@ -49,6 +50,9 @@ CORE_TABLES = {
     "award": "contract_id, lot_number",
     "bidder": "contract_id, supplier_id, role",
     "offer": "contract_id, lot_number, supplier_id",
+    "annex": "id",
+    "realized_contract": "id",
+    "cancellation": "id",
 }
 
 
@@ -93,6 +97,26 @@ def test_each_recorded_contract_becomes_a_contract_with_its_buyer_supplier_value
             False,
             f"{PORTAL_PAGE}{HYGIENE_LOT_3}",
         ),
+    ]
+
+
+def test_a_contract_has_its_duration_as_signed(database: Engine) -> None:
+    contracts.load(
+        database,
+        case("awarded-the-higher-of-two-offers"),
+        case("several-lots"),
+        *contracts.recorded_contracts(),
+    )
+
+    assert rows(
+        database,
+        "select notice_number, contract_number, duration_months, duration_days, starts_on,"
+        " ends_on from contract order by 1, 2",
+    ) == [
+        ("16185/2026", "0507-257/21", 12, 365, None, None),
+        ("16185/2026", "0507-257/22", 12, 365, None, None),
+        ("16612/2026", "05-358", 12, 365, date(2026, 11, 2), date(2027, 11, 1)),
+        ("18807/2026", "Су-02.бр.661/26", 7, None, None, None),
     ]
 
 
@@ -612,12 +636,13 @@ def test_running_the_normaliser_again_on_the_same_snapshots_changes_nothing(
     database: Engine,
 ) -> None:
     load_recorded_notices(database)
-    contracts.load(database)
+    contracts.load(database, *every_kind())
     before = core_tables(database)
     assert all(before.values()), "every core table must have rows for this test to mean much"
+    assert linked(database) == {"annex": 1, "realized_contract": 2, "cancellation": 2}
 
     pipeline.run(database)
-    contracts.load(database)
+    contracts.load(database, *every_kind())
 
     assert core_tables(database) == before
 
@@ -683,8 +708,18 @@ def test_contact_and_personal_fields_never_reach_the_core_tables(database: Engin
         changed(case("subcontractor"), fill_personal_fields),
         *(case(name) for name in contracts.CASE_NAMES if name != "subcontractor"),
         *contracts.recorded_contracts(),
+        *(changed(annex, fill_personal_fields) for annex in annexes.every_annex()),
+        *(
+            changed(report, fill_personal_fields)
+            for report in realized_contracts.every_realized_contract()
+        ),
     ]
     contracts.load(database, *exchanges)
+    assert rows(
+        database,
+        "select (select count(*) from annex), (select count(*) from realized_contract),"
+        " (select count(*) from realized_contract where contract_id is not null)",
+    ) == [(5, 5, 2)]
 
     filled = changed(case("subcontractor"), fill_personal_fields).json()
     assert filled["Information"]["BeneficialOwners"], "the record must name Beneficial Owners"
@@ -715,11 +750,6 @@ def personal_values(value: Any, key: str | None = None) -> set[str]:
     return set()
 
 
-def rows(engine: Engine, sql: str, **parameters: object) -> list[tuple[Any, ...]]:
-    with engine.connect() as connection:
-        return [tuple(row) for row in connection.execute(text(sql), parameters)]
-
-
 def awards(engine: Engine) -> list[tuple[Any, ...]]:
     return rows(
         engine,
@@ -739,6 +769,37 @@ def offers(engine: Engine) -> list[tuple[Any, ...]]:
         "select c.notice_number, o.lot_number, o.supplier_id, o.price, o.source"
         " from offer o join contract c on c.id = o.contract_id order by 1, 2, 3",
     )
+
+
+def every_kind() -> list[Exchange]:
+    """A record of every kind the normaliser reads, some of them linked to each other: every
+    recorded Contract, Annex, realized-Contract record and page of cancellations, and the
+    notice of a cancellation case, with one Annex pointed at a Contract and one cancellation
+    at a recorded notice."""
+    laptops, hygiene = cancellations.recorded_rows()
+    return [
+        *contracts.every_contract(),
+        *(annexes.case(name) for name in annexes.CASE_NAMES),
+        annexes.recorded("20643/2025"),
+        annexes.annexing(annexes.recorded("16638/2025"), case("awarded-the-higher-of-two-offers")),
+        *realized_contracts.every_realized_contract(),  # Two of them report on contract cases
+        cancellations.page(
+            [cancellations.cancelling(laptops, RECORDING.notice("21618/2026")), hygiene]
+        ),
+        *(cancellations.case_page(name) for name in cancellations.CASE_NAMES),
+        cancellations.cancelled_notice(),  # The whole-tender case's notice
+    ]
+
+
+def linked(engine: Engine) -> dict[str, int]:
+    """How many Annexes, realized-Contract reports and cancellations are linked."""
+    ((annex, realized_contract, cancellation),) = rows(
+        engine,
+        "select (select count(contract_id) from annex),"
+        " (select count(contract_id) from realized_contract),"
+        " (select count(tender_id) from cancellation)",
+    )
+    return {"annex": annex, "realized_contract": realized_contract, "cancellation": cancellation}
 
 
 def core_tables(engine: Engine) -> dict[str, list[tuple[Any, ...]]]:

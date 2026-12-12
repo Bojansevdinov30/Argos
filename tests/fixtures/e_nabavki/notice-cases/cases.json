@@ -1,0 +1,11 @@
+{
+  "copied_on": "2026-12-12",
+  "url": "https://e-nabavki.gov.mk/Dossie/GetDossieForEntity",
+  "cases": {
+    "cancelled": {
+      "record_id": "0a355344-0323-409a-bffd-0d994c84c32b",
+      "case": "Notice 21453/2026, fetched after its cancellation: its CancellationDocuments link to it (cancellation-cases/whole-tender).",
+      "request_body": "{\"entityId\":\"0a355344-0323-409a-bffd-0d994c84c32b\"}"
+    }
+  }
+}

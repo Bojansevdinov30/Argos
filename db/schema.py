@@ -25,7 +25,9 @@ from sqlalchemy import (
     Table,
     Text,
     Uuid,
+    text,
 )
+from sqlalchemy.dialects import postgresql
 
 metadata = MetaData(
     naming_convention={
@@ -244,6 +246,22 @@ contract = Table(
     ),
     Column("is_framework_agreement", Boolean, nullable=False),
     Column(
+        "duration_months",
+        Integer,
+        comment="The duration as signed, in months; with duration_days, starts_on and "
+        "ends_on, as much of it as the record gives.",
+    ),
+    Column("duration_days", Integer, comment="The duration as signed, in days."),
+    Column("starts_on", Date, comment="The first day of the duration as signed."),
+    Column("ends_on", Date, comment="The last day of the duration as signed."),
+    Column(
+        "realization_report_ids",
+        postgresql.ARRAY(Uuid),  # Not the generic ARRAY: its && (overlap) finds the links
+        nullable=False,
+        server_default=text("'{}'"),
+        comment="The portal's ids of the realized-Contract reports the record links to.",
+    ),
+    Column(
         "bidders_exact_per_lot",
         Boolean,
         nullable=False,
@@ -259,6 +277,7 @@ contract = Table(
         nullable=False,
         comment="The snapshot this row was read from.",
     ),
+    Index("ix_contract_realization_report_ids", "realization_report_ids", postgresql_using="gin"),
     comment="The agreement a Buyer and a Supplier signed after one or more Awards.",
 )
 
@@ -324,4 +343,183 @@ offer = Table(
         name="source",
     ),
     comment="One Bidder's Offer for a Lot, only where its price is known.",
+)
+
+annex = Table(
+    "annex",
+    metadata,
+    Column("id", Uuid, primary_key=True, comment="The portal's id for the Annex's record."),
+    Column(
+        "contract_id",
+        Uuid,
+        ForeignKey("contract.id"),
+        index=True,
+        comment="The Contract it changes; null until Argos has that Contract.",
+    ),
+    Column("notice_number", Text, nullable=False, index=True, comment="The Tender's notice."),
+    Column("published_at", DateTime(timezone=True)),
+    Column(
+        "old_value_with_vat",
+        Numeric(18, 2),
+        comment="Denars: the Contract's value before this Annex, which an earlier Annex may "
+        "have set.",
+    ),
+    Column("new_value_with_vat", Numeric(18, 2), comment="Denars: the value this Annex sets."),
+    Column(
+        "value_increase_percent",
+        Numeric(12, 2),
+        comment="How much the new value is above the old one, in percent of the old one; "
+        "negative for a cut.",
+    ),
+    Column("changes_duration", Boolean, nullable=False, comment="The record says it does."),
+    Column(
+        "duration_months",
+        Integer,
+        comment="The duration this Annex sets, in months; with duration_days, starts_on and "
+        "ends_on, as the Buyer entered it. Some Buyers enter only the extension.",
+    ),
+    Column("duration_days", Integer, comment="The duration this Annex sets, in days."),
+    Column("starts_on", Date, comment="The first day of the duration this Annex sets."),
+    Column("ends_on", Date, comment="The last day of the duration this Annex sets."),
+    Column(
+        "duration_change_months",
+        Integer,
+        comment="How many months longer the Contract runs than it did as signed, where the "
+        "Annex and the Contract both give the duration in months but not both an end date. "
+        "Null when the Annex gives no more months than the Contract had: it then most "
+        "likely gives only the extension. Null too for an Annex that says it doesn't change "
+        "the duration.",
+    ),
+    Column(
+        "duration_change_days",
+        Integer,
+        comment="How many days later the Contract ends than it did as signed, where both "
+        "give an end date (negative when earlier). Else, where both give the duration in "
+        "days but not both in months, how many days longer it runs, if it runs longer. Null "
+        "for an Annex that says it doesn't change the duration.",
+    ),
+    Column(
+        "legal_ground_codes",
+        ARRAY(Integer),
+        nullable=False,
+        comment="The portal's codes for the legal grounds the Annex names.",
+    ),
+    Column(
+        "legal_grounds",
+        ARRAY(Text),
+        nullable=False,
+        comment="Those grounds in the law's words, in the same order.",
+    ),
+    Column("reason", Text, comment="The Buyer's reason for the Annex, in its words."),
+    Column("portal_url", Text, nullable=False, comment="The Annex's page on e-nabavki."),
+    Column(
+        "snapshot_id",
+        BigInteger,
+        ForeignKey("snapshot.id"),
+        nullable=False,
+        comment="The snapshot this row was read from.",
+    ),
+    comment="A change to a signed Contract's value, duration or terms.",
+)
+
+realized_contract = Table(
+    "realized_contract",
+    metadata,
+    Column(
+        "id",
+        Uuid,
+        primary_key=True,
+        comment="The portal's id for the report: its page's, and the one Contract records link to.",
+    ),
+    Column(
+        "contract_id",
+        Uuid,
+        ForeignKey("contract.id"),
+        index=True,
+        comment="The Contract it reports on; null until Argos has it (see linked_by).",
+    ),
+    Column(
+        "linked_by",
+        Text,
+        comment="How the Contract was found: contract_record, the one Contract whose record "
+        "links to the report; or notice_lots_supplier, for a report no Contract record links "
+        "to, the one Contract with its notice number, its Lots and its Supplier's name. Null "
+        "while it has no Contract.",
+    ),
+    Column("notice_number", Text, nullable=False, index=True, comment="The Tender's notice."),
+    Column("supplier_name", Text, comment="The Supplier, as the record names it."),
+    Column(
+        "lot_numbers",
+        ARRAY(Integer),
+        nullable=False,
+        comment="The Lots its Contract covers; empty for an undivided Tender.",
+    ),
+    Column(
+        "contract_value_with_vat",
+        Numeric(18, 2),
+        comment="Denars: the Contract's value as the record gives it, after any Annexes.",
+    ),
+    Column("realized_value_with_vat", Numeric(18, 2), comment="Denars, as the Buyer reported."),
+    Column(
+        "paid_value_with_vat",
+        Numeric(18, 2),
+        comment="Denars, as the Buyer reported. Some report 0 paid of an amount realized.",
+    ),
+    Column(
+        "extent",
+        Text,
+        comment="How far it was realized: full, partial or not_realized, as the Buyer reported; "
+        "null for any other answer.",
+    ),
+    Column("published_at", DateTime(timezone=True)),
+    Column("portal_url", Text, nullable=False, comment="The report's page on e-nabavki."),
+    Column(
+        "snapshot_id",
+        BigInteger,
+        ForeignKey("snapshot.id"),
+        nullable=False,
+        comment="The snapshot this row was read from.",
+    ),
+    CheckConstraint("extent in ('full', 'partial', 'not_realized')", name="extent"),
+    CheckConstraint("linked_by in ('contract_record', 'notice_lots_supplier')", name="linked_by"),
+    comment="A Buyer's report of how far a Contract was realized and paid.",
+)
+
+cancellation = Table(
+    "cancellation",
+    metadata,
+    Column("id", Uuid, primary_key=True, comment="The portal's id for the cancellation."),
+    Column(
+        "tender_id",
+        Uuid,
+        ForeignKey("tender.id"),
+        index=True,
+        comment="The Tender it cancels, wholly or in some Lots; null until Argos has it.",
+    ),
+    Column("notice_number", Text, nullable=False, index=True, comment="The Tender's notice."),
+    Column("published_at", DateTime(timezone=True)),
+    Column(
+        "reason_code",
+        Integer,
+        comment="The portal's code for the reason. Code 10, cancelled by the State Appeals "
+        "Commission, is an appeal outcome: part of the appeals validation label (ADR-0003), "
+        "it must never feed a Risk Indicator.",
+    ),
+    Column("reason", Text, comment="The reason, in the portal's words."),
+    Column("explanation", Text, comment="The Buyer's explanation, where it gave one."),
+    Column(
+        "cancels_some_lots",
+        Boolean,
+        nullable=False,
+        comment="Only some of the Tender's Lots are cancelled. The portal doesn't say which.",
+    ),
+    Column("portal_url", Text, nullable=False, comment="The cancellation's page on e-nabavki."),
+    Column(
+        "snapshot_id",
+        BigInteger,
+        ForeignKey("snapshot.id"),
+        nullable=False,
+        comment="The snapshot (a page of the cancellations list) this row was read from.",
+    ),
+    comment="The cancellation of a Tender, or of some of its Lots.",
 )

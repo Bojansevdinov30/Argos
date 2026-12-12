@@ -75,9 +75,56 @@
     "valueWithoutVat": "Вредност без ДДВ",
     "valueWithVat": "Вредност со ДДВ",
     "signedOn": "Склучен на",
+    "duration": "Времетраење при склучувањето",
     "publishedAt": "Објавен",
     "frameworkAgreement": "Рамковна спогодба: вредноста е горна граница, а не потрошен износ.",
     "portalLink": "Договорот на е-набавки"
+  },
+  "duration": {
+    "months": "Месеци: {{value}}",
+    "days": "Денови: {{value}}",
+    "period": "Од {{start}} до {{end}}",
+    "from": "Од {{start}}",
+    "until": "До {{end}}"
+  },
+  "annex": {
+    "heading": "Анекси ({{total}})",
+    "none": "Argos не знае за анекс на овој договор.",
+    "title": "Анекс објавен на {{published}}",
+    "withoutDate": "Анекс",
+    "oldValue": "Вредност со ДДВ пред анексот",
+    "newValue": "Вредност со ДДВ по анексот",
+    "valueIncrease": "Промена на вредноста",
+    "duration": "Времетраење според анексот",
+    "durationChange": "Промена на времетраењето од склучувањето",
+    "legalGround": "Правен основ",
+    "reason": "Образложение на договорниот орган",
+    "portalLink": "Анексот на е-набавки"
+  },
+  "realization": {
+    "heading": "Реализација",
+    "none": "Argos сѐ уште нема известување колку е реализиран овој договор.",
+    "extent": "Реализиран",
+    "extents": {
+      "full": "Целосно",
+      "partial": "Делумно",
+      "not_realized": "Не е реализиран"
+    },
+    "realizedValue": "Реализиран износ со ДДВ",
+    "paidValue": "Платен износ со ДДВ",
+    "contractValue": "Вредност на договорот со ДДВ, според известувањето",
+    "publishedAt": "Известено на",
+    "portalLink": "Известувањето на е-набавки"
+  },
+  "cancellation": {
+    "wholeTender": "Овој тендер е поништен",
+    "someLots": "Некои делови од овој тендер се поништени",
+    "publishedAt": "Објавено",
+    "reason": "Причина",
+    "reasonCode": "Код на порталот: {{code}}",
+    "explanation": "Образложение на договорниот орган",
+    "whichLots": "Поништени се само некои од неговите делови. Порталот не наведува кои.",
+    "portalLink": "Поништувањето на е-набавки"
   },
   "party": {
     "soleTrader": "Трговец поединец",
@@ -128,6 +175,7 @@
   },
   "format": {
     "denars": "{{amount}} ден.",
+    "percent": "{{value}} %",
     "dateTime": "{{day}} {{month}} {{year}} во {{time}}",
     "date": "{{day}} {{month}} {{year}}",
     "thousandsSeparator": ".",

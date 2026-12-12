@@ -43,9 +43,24 @@ export function useFormat() {
     return `${value < 0 ? '−' : ''}${grouped}${t('format.decimalSeparator')}${cents}`
   }
 
+  /** A whole number with its sign, e.g. "+7" or "−236"; "0" for none. */
+  function signed(value: number): string {
+    return `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}`
+  }
+
+  /** A change in percent with its sign, e.g. "+5,36 %" in Macedonian. */
+  function percent(value: number): string {
+    return t('format.percent', { value: `${value > 0 ? '+' : ''}${amount(value)}` })
+  }
+
   /** An amount in denars, e.g. "1.500.000,00 ден." in Macedonian. */
   function denars(value: number): string {
     return t('format.denars', { amount: amount(value) })
+  }
+
+  /** An amount in denars, or "not known" when there is none. */
+  function knownDenars(value: number | null): string {
+    return value === null ? t('common.notKnown') : denars(value)
   }
 
   /** A moment, as the date and time in Skopje, e.g. "5 декември 2026 во 12:03". */
@@ -71,5 +86,5 @@ export function useFormat() {
     })
   }
 
-  return { amount, denars, dateTime, date }
+  return { amount, signed, percent, denars, knownDenars, dateTime, date }
 }

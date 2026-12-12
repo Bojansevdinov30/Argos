@@ -10,7 +10,11 @@ record). From it Argos reads:
   Information;
 - the Bidders (Information.VendorOfferers), and the members of the Supplier's joint Offer
   and its subcontractors (Information.GroupBidMembers);
-- the Contract's number, dates and value with and without VAT.
+- the Contract's number, dates and value with and without VAT, and its duration as
+  signed (OtherDetails, read by `pipeline.durations`);
+- the realized-Contract reports it links to (NoificationRealizedContractsLinks, sic; read
+  by `pipeline.realized_contracts`). A record fetched before its report was published
+  links to none.
 
 Contact persons, phones, faxes, e-mail addresses and Beneficial Owners are never read
 (ADR-0004). A number field that could hold a person's ЕМБГ is never stored or used as a
@@ -40,6 +44,7 @@ from uuid import UUID
 from sqlalchemy import Connection, delete, exists, select
 
 from db.schema import award, bidder, buyer, contract, offer, supplier, tender
+from pipeline import durations
 from pipeline.offers import (
     OTHER_OF_TWO,
     Lot,
@@ -59,12 +64,16 @@ from pipeline.parties import (
 )
 from pipeline.reading import (
     buyer_key,
+    json_object,
     money,
     portal_date,
     portal_datetime,
+    portal_id,
     registration_number,
     text,
+    whole_number,
 )
+from pipeline.realized_contracts import linked_reports
 from pipeline.writing import Row, insert_new, replace, upsert
 from scraper import snapshot_log
 from scraper.kinds import CONTRACT_DETAIL
@@ -214,9 +223,9 @@ def _read_contract(snapshot: Snapshot) -> _Contract | None:
         return None
     if not isinstance(record, dict):
         return None
-    contact = _object(record.get("ContactDetails"))
-    information = _object(record.get("Information"))
-    contract_id = _uuid(record.get("Id"))
+    contact = json_object(record.get("ContactDetails"))
+    information = json_object(record.get("Information"))
+    contract_id = portal_id(record.get("Id"))
     notice_number = text(record.get("DecisionNumber"))
     buyer_name = text(contact.get("ContractingInstitutionName"))
     subject = text(record.get("Subject"))
@@ -229,7 +238,7 @@ def _read_contract(snapshot: Snapshot) -> _Contract | None:
     buyer_id = buyer_key(buyer_name, address, city)
     value_without_vat = money(information.get("AssignedValueWithoutVat"))
     lots = flag_unit_prices(_lots(record.get("Lots"), information, subject), value_without_vat)
-    group = _object(information.get("GroupBidMembers"))
+    group = json_object(information.get("GroupBidMembers"))
     parties = _unique(
         [(party, BIDDER) for party in _bidders(information.get("VendorOfferers"))]
         + [(party, GROUP_MEMBER) for party in _members(group.get("GroupEoMembers"))]
@@ -256,6 +265,10 @@ def _read_contract(snapshot: Snapshot) -> _Contract | None:
             "value_with_vat": money(information.get("AssignedValue")),
             "value_without_vat": value_without_vat,
             "is_framework_agreement": bool(record.get("IsFrameworkAgreement")),
+            **durations.duration(record.get("OtherDetails")).columns(),
+            "realization_report_ids": linked_reports(
+                record.get("NoificationRealizedContractsLinks")
+            ),
             "bidders_exact_per_lot": record.get("IsDividable") is False,
             "portal_url": contract_page(contract_id),
             "snapshot_id": snapshot.id,
@@ -315,7 +328,7 @@ def _lots(record_lots: object, information: dict[str, Any], subject: str) -> lis
     """The Lots the Contract covers; for an undivided Tender, its one Lot from Information."""
     lots: dict[int, Lot] = {}
     for item in record_lots if isinstance(record_lots, list) else []:
-        if isinstance(item, dict) and (number := _count(item.get("Number"))) is not None:
+        if isinstance(item, dict) and (number := whole_number(item.get("Number"))) is not None:
             lots[number] = _lot(number, text(item.get("Subject")) or subject, item)
     return list(lots.values()) or [_lot(1, subject, information)]
 
@@ -324,7 +337,7 @@ def _lot(number: int, subject: str, figures: dict[str, Any]) -> Lot:
     return Lot(
         number,
         subject,
-        _count(figures.get("NumberOfOffers")),
+        whole_number(figures.get("NumberOfOffers")),
         offer_price(figures.get("HighestOfferValue")),
         offer_price(figures.get("LowestOfferValue")),
     )
@@ -380,23 +393,3 @@ def _other_bidder(record: _Contract) -> str | None:
     if not record.bidders_exact_per_lot or len(bidders) != 2 or len(others) != 1:
         return None
     return others[0]
-
-
-def _count(value: object) -> int | None:
-    if isinstance(value, bool) or not isinstance(value, int | str):
-        return None
-    try:
-        return int(value)
-    except ValueError:
-        return None
-
-
-def _uuid(value: object) -> UUID | None:
-    try:
-        return UUID(str(value)) if value else None
-    except ValueError:
-        return None
-
-
-def _object(value: object) -> dict[str, Any]:
-    return value if isinstance(value, dict) else {}

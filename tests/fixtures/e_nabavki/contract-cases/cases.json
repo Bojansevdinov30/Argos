@@ -3,54 +3,69 @@
   "url": "https://e-nabavki.gov.mk/Dossie/GetNotificationForAcppDetails",
   "cases": {
     "awarded-the-higher-of-two-offers": {
-      "entity_id": "f6da7475-ffaa-4ced-8087-be6ca37cb55e",
+      "record_id": "f6da7475-ffaa-4ced-8087-be6ca37cb55e",
       "case": "Two offers; the awarded value matches the higher one, so the lower one lost.",
       "request_body": "{\"entityId\":\"f6da7475-ffaa-4ced-8087-be6ca37cb55e\"}"
     },
     "awarded-the-lower-of-two-offers": {
-      "entity_id": "88819407-5c35-4e82-a00d-5c05e0eb1559",
+      "record_id": "88819407-5c35-4e82-a00d-5c05e0eb1559",
       "case": "Two offers; the awarded value matches the lower one.",
       "request_body": "{\"entityId\":\"88819407-5c35-4e82-a00d-5c05e0eb1559\"}"
     },
     "awarded-value-matches-no-offer": {
-      "entity_id": "7bc9a0af-c15e-45b6-9a1e-7db2c8a92dd0",
+      "record_id": "7bc9a0af-c15e-45b6-9a1e-7db2c8a92dd0",
       "case": "Two offers; the awarded value matches neither, so no Offer can be attributed.",
       "request_body": "{\"entityId\":\"7bc9a0af-c15e-45b6-9a1e-7db2c8a92dd0\"}"
     },
     "unit-prices": {
-      "entity_id": "e956a126-7522-427c-9746-fcc5caac1e15",
+      "record_id": "e956a126-7522-427c-9746-fcc5caac1e15",
       "case": "Electricity: the Lot's highest and lowest offer are prices per kWh.",
       "request_body": "{\"entityId\":\"e956a126-7522-427c-9746-fcc5caac1e15\"}"
     },
     "group-bid-with-a-foreign-bidder": {
-      "entity_id": "1b526277-da8b-4ba5-b966-c2c7395f4a00",
-      "case": "A group bid of three members; one Bidder is foreign, without a 7-digit ЕМБС.",
+      "record_id": "1b526277-da8b-4ba5-b966-c2c7395f4a00",
+      "case": "A joint Offer of three members; one Bidder is foreign, without a 7-digit ЕМБС.",
       "request_body": "{\"entityId\":\"1b526277-da8b-4ba5-b966-c2c7395f4a00\"}"
     },
     "subcontractor": {
-      "entity_id": "9f4731b6-1460-4469-a857-5cefa7dea730",
+      "record_id": "9f4731b6-1460-4469-a857-5cefa7dea730",
       "case": "The Supplier named a subcontractor.",
       "request_body": "{\"entityId\":\"9f4731b6-1460-4469-a857-5cefa7dea730\"}"
     },
     "several-lots": {
-      "entity_id": "c7d6db2c-ff36-450d-93b3-f362cc8b9462",
+      "record_id": "c7d6db2c-ff36-450d-93b3-f362cc8b9462",
       "case": "A Contract covering three Lots of a divided Tender; its Bidders span the notice. One Bidder (ЕМБС 5774969) spells its name with ДООЕЛ here.",
       "request_body": "{\"entityId\":\"c7d6db2c-ff36-450d-93b3-f362cc8b9462\"}"
     },
     "another-spelling": {
-      "entity_id": "5e26ca48-e2cc-423e-bc43-3d46a6f46e87",
+      "record_id": "5e26ca48-e2cc-423e-bc43-3d46a6f46e87",
       "case": "The same company (ЕМБС 5774969) as Supplier, spelled with ДОО.",
       "request_body": "{\"entityId\":\"5e26ca48-e2cc-423e-bc43-3d46a6f46e87\"}"
     },
     "sole-trader": {
-      "entity_id": "9094d5a5-ff79-440b-b9d4-42d8bf25f6b3",
+      "record_id": "9094d5a5-ff79-440b-b9d4-42d8bf25f6b3",
       "case": "The Supplier is a Sole Trader (трговец поединец).",
       "request_body": "{\"entityId\":\"9094d5a5-ff79-440b-b9d4-42d8bf25f6b3\"}"
     },
     "framework-agreement": {
-      "entity_id": "488c8fee-62e8-4337-b02b-dda5fa528bb2",
+      "record_id": "488c8fee-62e8-4337-b02b-dda5fa528bb2",
       "case": "A framework agreement with one offer: its value is the agreement's ceiling.",
       "request_body": "{\"entityId\":\"488c8fee-62e8-4337-b02b-dda5fa528bb2\"}"
+    },
+    "realized-in-part": {
+      "record_id": "fe185fa9-2bce-4137-a6d3-86c8e211af8d",
+      "case": "One of the twelve Contracts of notice 18487/2026 (Lots 8, 14, 18, 19 and 22-25), whose realization realized-contract-cases/realized-in-part reports.",
+      "request_body": "{\"entityId\":\"fe185fa9-2bce-4137-a6d3-86c8e211af8d\"}"
+    },
+    "same-notice-other-lots": {
+      "record_id": "86600f00-fd11-4904-a634-f6dc0497fe64",
+      "case": "Another Contract of notice 18487/2026, for Lots 26 and 27, with another Supplier.",
+      "request_body": "{\"entityId\":\"86600f00-fd11-4904-a634-f6dc0497fe64\"}"
+    },
+    "realized-in-full": {
+      "record_id": "ad82ff5d-6cc1-421f-9c61-07679c42eafe",
+      "case": "The one Contract of notice 18741/2026, undivided, whose realization realized-contract-cases/realized-in-full reports.",
+      "request_body": "{\"entityId\":\"ad82ff5d-6cc1-421f-9c61-07679c42eafe\"}"
     }
   }
 }

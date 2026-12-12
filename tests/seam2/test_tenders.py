@@ -1,7 +1,8 @@
 """Seam 2, Tenders: the detail of one Tender, as the Tender page shows it.
 
 No recorded Contract belongs to a recorded notice, so the tests with Contracts relabel
-recorded ones (tests/support/contracts.py: `relabelled`).
+recorded ones (tests/support/contracts.py: `relabelled`), and so do the tests with Annexes,
+realization reports and cancellations (`annexing`, `realizing` and `cancelling`).
 """
 
 import hashlib
@@ -13,9 +14,12 @@ import time_machine
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
-from tests.support import contracts
+from tests.support import annexes, cancellations, contracts, realized_contracts
+from tests.support.annexes import annexing
+from tests.support.cancellations import cancelling
 from tests.support.contracts import case, relabelled
 from tests.support.portal import RECORDING, load_recorded_notices
+from tests.support.realized_contracts import realizing
 
 FETCHED_AT = datetime(2026, 12, 11, 21, 30, tzinfo=UTC)
 X_RAY_SUPPLIES = "51f7a0fc-6be6-469e-9511-41d740d9df76"  # 21617/2026, divided
@@ -24,6 +28,17 @@ GAS_PIPELINE_DESIGN = "209a17a2-d20b-46d9-a977-769d6c3275a0"  # 21619/2026, undi
 OFFICE_SUPPLIES = "2052b54b-569f-46c5-861b-a46139bfca4f"  # 21300/2026, estimate published
 FURNITURE = "f6da7475-ffaa-4ced-8087-be6ca37cb55e"  # A Contract with both its offers known
 CONTRACT_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-acpp/"
+ANNEX_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-accp-change-contract/"
+CANCELLATION_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-cancelation/"
+REPORT_PAGE = "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-realized-contract/"
+STREETS = "2de33e9d-4855-4767-9183-b269c24f6623"  # 16638/2025's second Annex: 19 months
+ALARMS = "ee742ff4-c766-42a3-a998-9eb80cf4519a"  # 19893/2025: an Annex with an end date
+LAPTOPS = "9a5e6c4a-7c1f-410a-83c9-b51900f36c9a"  # 17174/2026's cancellation
+UNFORESEEABLE = (  # Legal ground 3, in the law's words
+    "доколку промената е потребна поради околности кои договорниот орган не можел да ги"
+    " предвиди и суштински не се менува природата на договорот за јавна набавка или"
+    " рамковната спогодба"
+)
 DIGIT_EXPRESS = {
     "id": "6110428",
     "name": "Друштво за производство, трговија и услуги ДИГИТ ЕКСПРЕС ММ ДООЕЛ"
@@ -86,6 +101,8 @@ def test_a_tender_has_its_buyer_procedure_lots_portal_link_and_snapshot(
             {"number": 4, "subject": "4 Каротиден самоекспандирачки стент"},
             {"number": 5, "subject": "5 Стерилни антени за еднократна употреба"},
         ],
+        "cancelled": None,
+        "cancellations": [],
         "portal_url": "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie/"
         f"{X_RAY_SUPPLIES}/14",
     }
@@ -168,9 +185,97 @@ def test_a_tender_has_its_bidders_awards_with_known_offers_and_contracts(
         "value_without_vat": 376991.34,
         "signed_on": "2026-11-02",
         "is_framework_agreement": False,
+        "duration": {"months": 12, "days": 365, "starts_on": "2026-11-02", "ends_on": "2027-11-01"},
+        "annexes": [],
+        "realization": None,
         "portal_url": f"{CONTRACT_PAGE}{FURNITURE}",
     }
     assert datetime.fromisoformat(published_at) == datetime(2026, 12, 7, 10, 41, 12, 67000, UTC)
+
+
+@pytest.mark.usefixtures("recorded_tenders")
+def test_a_contract_has_its_annexes_oldest_first(database: Engine, signed_in: TestClient) -> None:
+    furniture = case("awarded-the-higher-of-two-offers")  # 12 months, to 1 November 2027
+    contracts.load(database, relabelled(furniture, "21618/2026"))
+    annexes.load(
+        database,
+        annexing(annexes.recorded("16638/2025"), furniture),
+        annexing(annexes.case("duration-with-dates"), furniture),
+    )
+
+    [contract] = signed_in.get(f"/api/tenders/{COMPUTERS}").json()["contracts"]
+
+    first, second = contract["annexes"]
+    assert (first["id"], first["duration"], first["duration_change"]) == (
+        ALARMS,
+        {"months": 15, "days": None, "starts_on": "2025-12-10", "ends_on": "2027-03-10"},
+        {"months": None, "days": -236},  # Ends 236 days before the Contract as signed
+    )
+    published_at = second.pop("published_at")
+    assert second == {
+        "id": STREETS,
+        "old_value_with_vat": 16737933.02,
+        "new_value_with_vat": 17634854.62,
+        "value_increase_percent": 5.36,
+        "changes_duration": True,
+        "duration": {"months": 19, "days": None, "starts_on": None, "ends_on": None},
+        "duration_change": {"months": 7, "days": None},
+        "legal_grounds": [{"code": 3, "text": UNFORESEEABLE}],
+        "reason": "поради објективни причини",
+        "portal_url": f"{ANNEX_PAGE}{STREETS}",
+    }
+    assert datetime.fromisoformat(published_at) == datetime(2026, 12, 4, 15, 24, 20, 20000, UTC)
+
+
+@pytest.mark.usefixtures("recorded_tenders")
+def test_a_contract_has_the_latest_report_of_how_far_it_was_realized_and_paid(
+    database: Engine, signed_in: TestClient
+) -> None:
+    furniture = relabelled(case("awarded-the-higher-of-two-offers"), "21618/2026")
+    contracts.load(database, furniture)
+    realized_contracts.load(
+        database,
+        realizing(realized_contracts.case("realized-in-full"), furniture),  # 6 December
+        realizing(realized_contracts.case("realized-in-part"), furniture),  # 7 December
+    )
+
+    [contract] = signed_in.get(f"/api/tenders/{COMPUTERS}").json()["contracts"]
+
+    published_at = contract["realization"].pop("published_at")
+    assert contract["realization"] == {
+        "extent": "partial",
+        "contract_value_with_vat": 84193.0,
+        "realized_value_with_vat": 23391.0,
+        "paid_value_with_vat": 3621.0,
+        "portal_url": f"{REPORT_PAGE}805a6b25-cfa5-44ab-bd22-e88069519359",
+    }
+    assert datetime.fromisoformat(published_at) == datetime(2026, 12, 7, 7, 20, 45, 997000, UTC)
+
+
+@pytest.mark.usefixtures("recorded_tenders")
+def test_a_cancelled_tender_has_its_cancellation_with_its_reason(
+    database: Engine, signed_in: TestClient
+) -> None:
+    laptops, _ = cancellations.recorded_rows()
+    cancellations.load(
+        database, cancellations.page([cancelling(laptops, RECORDING.notice("21618/2026"))])
+    )
+
+    tender = signed_in.get(f"/api/tenders/{COMPUTERS}").json()
+
+    assert tender["cancelled"] == "whole"
+    [cancellation] = tender["cancellations"]
+    published_at = cancellation.pop("published_at")
+    explanation = cancellation.pop("explanation")
+    assert cancellation == {
+        "id": LAPTOPS,
+        "reason_code": 17,
+        "reason": "оцени дека тендерската документација содржи битни пропусти или недостатоци",
+        "cancels_some_lots": False,
+        "portal_url": f"{CANCELLATION_PAGE}{LAPTOPS}",
+    }
+    assert explanation.startswith("Во согласност со Решението на ДКЖ")
+    assert datetime.fromisoformat(published_at) == datetime(2026, 12, 7, 14, 46, 16, 797000, UTC)
 
 
 @pytest.mark.usefixtures("recorded_tenders")
@@ -225,3 +330,36 @@ def test_offers_that_are_unit_prices_are_flagged(database: Engine, signed_in: Te
         True,
         [],
     )
+
+
+@pytest.mark.usefixtures("recorded_tenders")
+def test_a_tender_cancelled_in_some_lots_is_flagged_as_such(
+    database: Engine, signed_in: TestClient
+) -> None:
+    some_lots = cancelling(cancellations.case("some-lots"), RECORDING.notice("21617/2026"))
+    cancellations.load(database, cancellations.page([some_lots]))
+
+    tender = signed_in.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
+
+    assert tender["cancelled"] == "some_lots"
+    assert [c["cancels_some_lots"] for c in tender["cancellations"]] == [True]
+
+
+@pytest.mark.usefixtures("recorded_tenders")
+def test_a_tender_cancelled_as_a_whole_and_in_some_lots_is_flagged_as_cancelled_whole(
+    database: Engine, signed_in: TestClient
+) -> None:
+    """Made-up: both rows pointed at one notice. The whole Tender is cancelled."""
+    notice = RECORDING.notice("21617/2026")
+    laptops, _ = cancellations.recorded_rows()
+    cancellations.load(
+        database,
+        cancellations.page(
+            [cancelling(cancellations.case("some-lots"), notice), cancelling(laptops, notice)]
+        ),
+    )
+
+    tender = signed_in.get(f"/api/tenders/{X_RAY_SUPPLIES}").json()
+
+    assert tender["cancelled"] == "whole"
+    assert len(tender["cancellations"]) == 2

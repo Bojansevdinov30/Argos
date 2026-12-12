@@ -321,6 +321,37 @@ h4 {
   font-weight: 600;
 }
 
+/* A Contract's Annexes, one under the other inside its card. */
+h5 {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.annexes {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.annexes__annex {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--rule);
+}
+
+/* A cancelled Tender: the cancellation comes first, marked off from the facts. */
+.cancellations {
+  margin-top: 1rem;
+}
+
+.cancellations__cancellation {
+  border-left: 4px solid var(--accent);
+}
+
 .hash {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-size: 0.875rem;

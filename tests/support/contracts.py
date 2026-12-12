@@ -1,4 +1,4 @@
-"""Recorded Contract detail records, and putting them in the snapshot log for the pipeline.
+"""Recorded Contract detail records, and loading them for the pipeline.
 
 Two sets of real, masked records (the portal's notification of a concluded contract):
 - the contracts recording (tests/fixtures/e_nabavki/contracts/): the two Contracts of
@@ -12,32 +12,23 @@ it reads the backfill's. No recorded Contract belongs to a recorded notice, so a
 needs a Tender with Contracts relabels one (see `relabelled`).
 """
 
-import copy
-import json
-from collections.abc import Callable, Iterable
-from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import Engine
 
-import pipeline
-from scraper import snapshot_log
 from scraper.kinds import CONTRACT_DETAIL
-from scraper.portal import SOURCE, RawResponse
+from tests.support import records
+from tests.support.cases import CopiedCases
 from tests.support.portal import FIXTURES, Exchange, load_recording
+from tests.support.records import changed
 
-CASES_DIRECTORY = FIXTURES / "contract-cases"
-_CASES_INDEX = json.loads((CASES_DIRECTORY / "cases.json").read_text(encoding="utf-8"))
-CASE_NAMES = tuple(_CASES_INDEX["cases"])
+_CASES = CopiedCases("contract-cases")
+CASE_NAMES = _CASES.names
 
 
 def case(name: str) -> Exchange:
     """The Contract detail record of one data quirk, under the request that fetched it."""
-    return Exchange(
-        _CASES_INDEX["url"],
-        _CASES_INDEX["cases"][name]["request_body"],
-        (CASES_DIRECTORY / f"{name}.json").read_bytes(),
-    )
+    return _CASES.exchange(name)
 
 
 def recorded_contracts() -> tuple[Exchange, ...]:
@@ -51,31 +42,9 @@ def every_contract() -> tuple[Exchange, ...]:
     return (*(case(name) for name in CASE_NAMES), *recorded_contracts())
 
 
-def record(
-    engine: Engine, exchanges: Iterable[Exchange], fetched_at: datetime | None = None
-) -> None:
-    """Store the exchanges in the snapshot log, as fetched responses to their requests."""
-    moment = fetched_at or datetime.now(UTC)
-    with engine.begin() as connection:
-        snapshot_log.record_many(
-            connection,
-            [RawResponse(SOURCE, e.url, e.request_body, moment, e.content) for e in exchanges],
-        )
-
-
 def load(engine: Engine, *exchanges: Exchange) -> None:
     """Store the exchanges (by default every recorded Contract), then run the pipeline."""
-    record(engine, exchanges or every_contract())
-    pipeline.run(engine)
-
-
-def changed(exchange: Exchange, change: Callable[[dict[str, Any]], None]) -> Exchange:
-    """The exchange with its record changed by `change`: a later response to its request."""
-    body = copy.deepcopy(exchange.json())
-    change(body)
-    return Exchange(
-        exchange.url, exchange.request_body, json.dumps(body, ensure_ascii=False).encode()
-    )
+    records.load(engine, exchanges or every_contract())
 
 
 def relabelled(exchange: Exchange, notice_number: str) -> Exchange:

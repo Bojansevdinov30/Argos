@@ -1,5 +1,14 @@
 import { useTranslation } from 'react-i18next'
+import {
+  type Annex,
+  Annexes,
+  type Duration,
+  DurationText,
+  type Realization,
+  RealizationFacts,
+} from './AfterSigning.tsx'
 import { useApi } from './api.ts'
+import { type Cancellation, type Cancelled, Cancellations } from './Cancellations.tsx'
 import { DateTime, Day, Fact, NotLoaded } from './Facts.tsx'
 import { useFormat } from './format.ts'
 import { type SupplierRef, SupplierLink } from './SupplierLink.tsx'
@@ -30,6 +39,9 @@ type Contract = {
   signed_on: string | null
   published_at: string | null
   is_framework_agreement: boolean
+  duration: Duration | null
+  annexes: Annex[]
+  realization: Realization | null
   portal_url: string
 }
 
@@ -49,6 +61,8 @@ type Tender = {
   has_e_auction: boolean
   is_framework_agreement: boolean
   lots: { number: number; subject: string }[]
+  cancelled: Cancelled
+  cancellations: Cancellation[]
   portal_url: string
   snapshot: { fetched_at: string; content_hash: string; entry_hash: string }
   bidders: SupplierRef[]
@@ -78,7 +92,8 @@ const CONTRACT_TYPES = ['Goods', 'Services', 'Works'] as const
 // How an Offer's price is known, as the API words it.
 const OFFER_SOURCES = ['only_offer', 'equal_offers', 'contract_value', 'other_of_two'] as const
 
-/** One Tender: its facts, its Lots, its Bidders, Awards and Contracts, and its source. */
+/** One Tender: whether it was cancelled, its facts, its Lots, its Bidders, Awards and
+ * Contracts, and its source. */
 export function TenderPage({ id }: { id: string }) {
   const { t } = useTranslation()
   const state = useApi<Tender>(`/api/tenders/${encodeURIComponent(id)}`)
@@ -118,6 +133,7 @@ function TenderDetail({ tender }: { tender: Tender }) {
   return (
     <main className="page">
       <h1>{tender.subject}</h1>
+      <Cancellations cancelled={tender.cancelled} cancellations={tender.cancellations} />
       <dl className="facts">
         <Fact label={t('tender.noticeNumber')}>{tender.notice_number}</Fact>
         <Fact label={t('tender.buyer')}>
@@ -314,18 +330,19 @@ function ContractDetail({ contract }: { contract: Contract }) {
         )}
         <Fact label={t('contract.lots')}>{contract.lot_numbers.join(', ')}</Fact>
         <Fact label={t('contract.valueWithoutVat')}>
-          {contract.value_without_vat === null
-            ? t('common.notKnown')
-            : format.denars(contract.value_without_vat)}
+          {format.knownDenars(contract.value_without_vat)}
         </Fact>
         <Fact label={t('contract.valueWithVat')}>
-          {contract.value_with_vat === null
-            ? t('common.notKnown')
-            : format.denars(contract.value_with_vat)}
+          {format.knownDenars(contract.value_with_vat)}
         </Fact>
         <Fact label={t('contract.signedOn')}>
           <Day value={contract.signed_on} />
         </Fact>
+        {contract.duration && (
+          <Fact label={t('contract.duration')}>
+            <DurationText duration={contract.duration} />
+          </Fact>
+        )}
         <Fact label={t('contract.publishedAt')}>
           <DateTime value={contract.published_at} />
         </Fact>
@@ -338,6 +355,8 @@ function ContractDetail({ contract }: { contract: Contract }) {
           {t('contract.portalLink')}
         </a>
       </p>
+      <Annexes annexes={contract.annexes} />
+      <RealizationFacts realization={contract.realization} />
     </>
   )
 }

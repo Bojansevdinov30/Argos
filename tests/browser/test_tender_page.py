@@ -2,7 +2,9 @@
 
 Labels come from the message catalogues and values from the fixtures, so rewording a
 string doesn't break these tests. No recorded Contract belongs to a recorded notice, so
-the tests with Contracts relabel recorded ones (tests/support/contracts.py: `relabelled`).
+the tests with Contracts relabel recorded ones (tests/support/contracts.py: `relabelled`),
+and so do the tests with Annexes, realization reports and cancellations (`annexing`,
+`realizing` and `cancelling`).
 """
 
 import hashlib
@@ -12,10 +14,13 @@ import pytest
 from playwright.sync_api import Page, expect
 from sqlalchemy import Engine
 
-from tests.support import contracts
+from tests.support import annexes, cancellations, contracts, realized_contracts
+from tests.support.annexes import annexing
 from tests.support.browser import MK, assert_accessible, fact, region, sign_in
+from tests.support.cancellations import cancelling
 from tests.support.contracts import case, relabelled
 from tests.support.portal import RECORDING, load_recorded_notices
+from tests.support.realized_contracts import realizing
 
 pytestmark = pytest.mark.browser
 
@@ -161,6 +166,92 @@ def test_a_joint_offer_a_foreign_bidder_and_unit_prices_are_shown_as_such(
     )
     expect(unit_prices.first).to_contain_text(MK["tender.unitPrices"])
     expect(fact(unit_prices.first, "tender.highestOffer")).to_have_text("6,38")
+
+
+def test_a_contract_shows_its_duration_its_annexes_and_how_far_it_was_realized(
+    page: Page, database: Engine
+) -> None:
+    load_recorded_notices(database)
+    furniture = case("awarded-the-higher-of-two-offers")
+    contracts.load(database, relabelled(furniture, "21618/2026"))
+    annexes.load(database, annexing(annexes.recorded("16638/2025"), furniture))
+    realized_contracts.load(
+        database,
+        realizing(realized_contracts.case("realized-in-part"), relabelled(furniture, "21618/2026")),
+    )
+    page.goto(f"/tenders/{COMPUTERS}")
+    sign_in(page)
+
+    contract = region(page, "tender.contracts", 1).get_by_role("listitem").first
+    expect(fact(contract, "contract.duration")).to_contain_text(
+        MK["duration.months"].replace("{{value}}", "12")
+    )
+    expect(fact(contract, "contract.duration")).to_contain_text("2 ноември 2026")
+    expect(
+        contract.get_by_role("heading", level=4, name=MK["annex.heading"].replace("{{total}}", "1"))
+    ).to_be_visible()
+    annex = contract.locator(".annexes__annex")
+    expect(fact(annex, "annex.oldValue")).to_have_text("16.737.933,02 ден.")
+    expect(fact(annex, "annex.newValue")).to_have_text("17.634.854,62 ден.")
+    expect(fact(annex, "annex.valueIncrease")).to_have_text("+5,36 %")
+    expect(fact(annex, "annex.durationChange")).to_have_text(
+        MK["duration.months"].replace("{{value}}", "+7")
+    )
+    expect(fact(annex, "annex.legalGround")).to_contain_text("околности кои договорниот орган")
+    expect(fact(annex, "annex.reason")).to_have_text("поради објективни причини")
+    expect(annex.get_by_role("link", name=MK["annex.portalLink"])).to_have_attribute(
+        "href",
+        "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-accp-change-contract/"
+        "2de33e9d-4855-4767-9183-b269c24f6623",
+    )
+    expect(fact(contract, "realization.extent")).to_have_text(MK["realization.extents.partial"])
+    expect(fact(contract, "realization.realizedValue")).to_have_text("23.391,00 ден.")
+    expect(fact(contract, "realization.paidValue")).to_have_text("3.621,00 ден.")
+    expect(contract.get_by_role("link", name=MK["realization.portalLink"])).to_have_attribute(
+        "href",
+        "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-realized-contract/"
+        "805a6b25-cfa5-44ab-bd22-e88069519359",
+    )
+
+
+def test_a_cancelled_tender_says_so_first_with_the_reason(page: Page, database: Engine) -> None:
+    load_recorded_notices(database)
+    laptops, _ = cancellations.recorded_rows()
+    cancellations.load(
+        database, cancellations.page([cancelling(laptops, RECORDING.notice("21618/2026"))])
+    )
+    page.goto(f"/tenders/{COMPUTERS}")
+    sign_in(page)
+
+    cancelled = region(page, "cancellation.wholeTender")
+    expect(cancelled).to_be_visible()
+    expect(fact(cancelled, "cancellation.reason")).to_contain_text(
+        "тендерската документација содржи битни пропусти"
+    )
+    expect(fact(cancelled, "cancellation.reason")).to_contain_text(
+        MK["cancellation.reasonCode"].replace("{{code}}", "17")
+    )
+    expect(fact(cancelled, "cancellation.explanation")).to_contain_text("Решението на ДКЖ")
+    expect(cancelled).not_to_contain_text(MK["cancellation.whichLots"])
+    expect(cancelled.get_by_role("link", name=MK["cancellation.portalLink"])).to_have_attribute(
+        "href",
+        "https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-cancelation/"
+        "9a5e6c4a-7c1f-410a-83c9-b51900f36c9a",
+    )
+
+
+def test_a_tender_cancelled_in_some_lots_says_the_portal_does_not_say_which(
+    page: Page, database: Engine
+) -> None:
+    load_recorded_notices(database)
+    some_lots = cancelling(cancellations.case("some-lots"), RECORDING.notice("21617/2026"))
+    cancellations.load(database, cancellations.page([some_lots]))
+    page.goto(f"/tenders/{X_RAY_SUPPLIES}")
+    sign_in(page)
+
+    cancelled = region(page, "cancellation.someLots")
+    expect(cancelled).to_contain_text(MK["cancellation.whichLots"])
+    expect(fact(cancelled, "cancellation.reason")).to_contain_text("прифатлива понуда")
 
 
 def test_an_unknown_tender_says_it_was_not_found(page: Page) -> None:

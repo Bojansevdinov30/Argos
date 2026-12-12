@@ -651,5 +651,39 @@
       "medium": "Medium tie",
       "low": "Weak tie"
     }
+  },
+  "assistant": {
+    "open": "Ask ARGOS AI",
+    "short": "Ask AI",
+    "title": "ARGOS AI",
+    "subtitle": "Qwen · answers from the synthetic sandbox only",
+    "clear": "New chat",
+    "close": "Close the assistant",
+    "welcome": "Ask about the links between institutions and companies in the sandbox. I open the graph and light up the people and ties I am talking about.",
+    "try": "Try asking",
+    "suggestion": {
+      "explainThis": "Explain this tender",
+      "whyHigh": "Why is the risk of this tender so high?",
+      "whoLinked": "Which people link the parties of this tender?",
+      "strongest": "Which institution and company have the strongest connection, and why?",
+      "bidders": "Which bidders in the same tender are connected to each other?",
+      "buyers": "What is the link between Општина Алфа and Тау Патишта ДООЕЛ?"
+    },
+    "label": "Your question",
+    "placeholder": "Ask about a company, a tender or a link…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "you": "You",
+    "bot": "ARGOS AI",
+    "error": {
+      "unconfigured": "The assistant is not set up yet: the server has no model key.",
+      "failed": "The assistant could not answer just now. Try again in a moment."
+    },
+    "showLink": "Show the link on the graph",
+    "showTender": "Open the tender",
+    "disclaimer": "AI answers can be wrong. They point to risk for review, never to a verdict. All data here is synthetic.",
+    "explain": "Explain with AI",
+    "explainPrompt": "Explain tender {{number}}",
+    "lit": "Shown by ARGOS AI: {{from}} ↔ {{to}}"
   }
 }

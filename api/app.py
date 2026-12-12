@@ -12,7 +12,18 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse
 from starlette.types import ASGIApp
 
-from api import buyers, meta, models, paths, rankings, sandbox, search, suppliers, tenders
+from api import (
+    assistant,
+    buyers,
+    meta,
+    models,
+    paths,
+    rankings,
+    sandbox,
+    search,
+    suppliers,
+    tenders,
+)
 from api.noindex import ROBOTS_META, NoIndex
 from api.settings import Settings
 from api.web import serve_web_app
@@ -47,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.engine = engine
+    app.state.complete = assistant.make_model(settings)
 
     app.include_router(meta.router)
     app.include_router(tenders.router)
@@ -56,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(rankings.router)
     app.include_router(models.router)
     app.include_router(sandbox.router)
+    app.include_router(assistant.router)
     app.add_api_route(DOCS_URL, _api_docs_page, include_in_schema=False)
     # Last: the web app's catch-all route would otherwise shadow API routes.
     serve_web_app(app, settings.web_dist)

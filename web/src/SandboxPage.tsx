@@ -1,8 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApi } from './api.ts'
+import { explainTender, useAssistant } from './assistant.ts'
 import mark from './assets/argos-mark.png'
 import { useFormat } from './format.ts'
+import { navigate } from './navigation.ts'
 import {
   type Highlight,
   relationKey,
@@ -37,6 +39,28 @@ export function SandboxPage({ search }: { search: string }) {
 
   const landing = !companyId && !tenderId
 
+  // The sandbox's own links move without a reload, so the assistant's chat stays open.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.('a')
+      const href = link?.getAttribute('href')
+      if (
+        !href?.startsWith('/sandbox') ||
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return
+      event.preventDefault()
+      navigate(href)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
+
   return (
     <main className="page page--wide">
       <div className={`hero sandbox__hero${landing ? '' : ' hero--compact'}`}>
@@ -54,7 +78,12 @@ export function SandboxPage({ search }: { search: string }) {
       ) : state.status !== 'loaded' ? (
         <p role="alert">{t('sandbox.failed')}</p>
       ) : tenderId ? (
-        <TenderView network={state.data} tenderId={tenderId} companyId={companyId} />
+        <TenderView
+          key={tenderId}
+          network={state.data}
+          tenderId={tenderId}
+          companyId={companyId}
+        />
       ) : companyId ? (
         <CompanyView network={state.data} companyId={companyId} />
       ) : (
@@ -571,9 +600,38 @@ function TenderView({
   const { t } = useTranslation()
   const format = useFormat()
   const { organisations } = useLookups(network)
-  const [highlight, setHighlight] = useState<Highlight>(null)
   const [person, setPerson] = useState<string | null>(null)
+  const graphBox = useRef<HTMLDivElement>(null)
   const tender = network.tenders.find((candidate) => candidate.id === tenderId)
+
+  // The connection the assistant's last answer is about, when it is in this Tender.
+  const { focus } = useAssistant()
+  // A path picked by hand lasts until the assistant's next answer.
+  const [picked, setPicked] = useState<{ highlight: Highlight; under: typeof focus }>({
+    highlight: null,
+    under: focus,
+  })
+  const highlight = picked.under === focus ? picked.highlight : null
+  const setHighlight = (next: Highlight) => setPicked({ highlight: next, under: focus })
+  const aiConnection = useMemo(() => {
+    if (!tender || focus?.tender_id !== tender.id || !focus.from_id || !focus.to_id) return null
+    const pair = new Set([focus.from_id, focus.to_id])
+    return tender.connections.find((c) => pair.has(c.from_id) && pair.has(c.to_id)) ?? null
+  }, [tender, focus])
+  const assistantMark = useMemo(
+    () =>
+      aiConnection
+        ? { fromId: aiConnection.from_id, toId: aiConnection.to_id, paths: aiConnection.paths }
+        : null,
+    [aiConnection],
+  )
+  // A new answer brings the graph into view.
+  useEffect(() => {
+    if (focus?.tender_id !== tenderId) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    graphBox.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+  }, [focus, tenderId])
+
   if (!tender) return <p role="alert">{t('sandbox.failed')}</p>
   const company = companyId ? organisations.get(companyId) : undefined
   // The company the visitor came from first, then the strongest.
@@ -594,9 +652,26 @@ function TenderView({
           </>
         )}
       </nav>
-      <h2>
-        {tender.number} · {tender.subject}
-      </h2>
+      <div className="sandbox__tender-head">
+        <h2>
+          {tender.number} · {tender.subject}
+        </h2>
+        <button
+          type="button"
+          className="assistant-explain"
+          onClick={() =>
+            explainTender(tender.id, t('assistant.explainPrompt', { number: tender.number }))
+          }
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M8 1.5l1.4 3.6 3.6 1.4-3.6 1.4L8 11.5 6.6 7.9 3 6.5l3.6-1.4zM12.5 10.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"
+              fill="currentColor"
+            />
+          </svg>
+          {t('assistant.explain')}
+        </button>
+      </div>
       <p className="note">
         {t('sandbox.tender.facts', {
           buyer: organisations.get(tender.buyer_id)?.name,
@@ -617,8 +692,16 @@ function TenderView({
         ))}
       </p>
       <div className="sandbox">
-        <div className="sandbox__graph">
+        <div className="sandbox__graph" ref={graphBox}>
           <h3>{t('sandbox.tender.graph', { max: network.max_ties })}</h3>
+          {aiConnection && !highlight && (
+            <output className="sandbox__ai-note">
+              {t('assistant.lit', {
+                from: organisations.get(aiConnection.from_id)?.name,
+                to: organisations.get(aiConnection.to_id)?.name,
+              })}
+            </output>
+          )}
           {connections.length === 0 && (
             <p className="note">{t('sandbox.tender.none', { max: network.max_ties })}</p>
           )}
@@ -628,6 +711,7 @@ function TenderView({
               tender={tender}
               focusId={companyId}
               highlight={highlight}
+              assistantMark={assistantMark}
               selectedPerson={person}
               onSelectPerson={setPerson}
             />
@@ -639,6 +723,7 @@ function TenderView({
             <Connections
               network={network}
               connections={connections}
+              assistantPick={aiConnection}
               highlight={highlight}
               onHighlight={setHighlight}
               onSelectPerson={setPerson}
@@ -653,12 +738,14 @@ function TenderView({
 function Connections({
   network,
   connections,
+  assistantPick,
   highlight,
   onHighlight,
   onSelectPerson,
 }: {
   network: SandboxNetwork
   connections: SandboxConnection[]
+  assistantPick: SandboxConnection | null
   highlight: Highlight
   onHighlight: (highlight: Highlight) => void
   onSelectPerson: (id: string) => void
@@ -680,7 +767,11 @@ function Connections({
           const from = organisations.get(connection.from_id)
           const to = organisations.get(connection.to_id)
           return (
-            <li key={`${connection.from_id}|${connection.to_id}`} className="card">
+            <li
+              key={`${connection.from_id}|${connection.to_id}`}
+              className="card"
+              data-assistant={connection === assistantPick || undefined}
+            >
               <p className="sandbox__kind">
                 {connection.kind === 'bidders'
                   ? t('sandbox.tender.bidders_kind')

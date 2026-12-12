@@ -40,6 +40,8 @@ cp .env.example .env                 # then fill it in
 |---|---|
 | `DATABASE_URL` | The app's database, e.g. `postgresql://postgres:<password>@localhost:5432/argos`. Create it once with `createdb argos`. |
 | `TEST_DATABASE_URL` | Optional. The Postgres server the tests create their throwaway databases on. It defaults to `DATABASE_URL`'s server. |
+| `LITELLM_API_KEY` | Optional. The team's key for the hackathon's LiteLLM proxy, which the sandbox's ARGOS AI assistant calls. Without it the assistant says it is not set up, and everything else works. |
+| `QWEN_MODEL`, `LITELLM_BASE_URL` | Optional. The chat model and the proxy, `qwen4-4` at `https://litellm.vezilka.ai/v1` by default. |
 
 ## Run the app
 
@@ -164,3 +166,4 @@ Set these environment variables on the service:
 | --- | --- |
 | `DATABASE_URL` | The Session pooler connection string from Supabase's Connect dialog. Supabase's direct connection is IPv6 only, unless you pay for its IPv4 add-on. The transaction pooler works too, because Argos never prepares statements. |
 | `FORWARDED_ALLOW_IPS` | `*`. Render's proxy terminates TLS, and this setting lets uvicorn see that the request came over HTTPS. |
+| `LITELLM_API_KEY` | The team's LiteLLM key, for the ARGOS AI assistant. Without it the assistant answers that it is not set up. |

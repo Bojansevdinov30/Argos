@@ -1,1 +1,36 @@
-{}
+{
+  "assistant": {
+    "open": "Pyet ARGOS AI",
+    "short": "Pyet AI",
+    "title": "ARGOS AI",
+    "subtitle": "Qwen · përgjigjet vetëm nga sandbox-i sintetik",
+    "clear": "Bisedë e re",
+    "close": "Mbyll asistentin",
+    "welcome": "Pyetni për lidhjet midis institucioneve dhe kompanive në sandbox. Unë hap grafikun dhe ndriçoj njerëzit dhe lidhjet për të cilat flas.",
+    "try": "Provoni të pyesni",
+    "suggestion": {
+      "explainThis": "Shpjego këtë tender",
+      "whyHigh": "Pse rreziku i këtij tenderi është kaq i lartë?",
+      "whoLinked": "Cilët njerëz i lidhin palët e këtij tenderi?",
+      "strongest": "Cili institucion dhe cila kompani kanë lidhjen më të fortë, dhe pse?",
+      "bidders": "Cilët ofertues në të njëjtin tender janë të lidhur me njëri-tjetrin?",
+      "buyers": "Cila është lidhja midis Општина Алфа dhe Тау Патишта ДООЕЛ?"
+    },
+    "label": "Pyetja juaj",
+    "placeholder": "Pyetni për një kompani, një tender ose një lidhje…",
+    "send": "Dërgo",
+    "thinking": "Duke menduar…",
+    "you": "Ju",
+    "bot": "ARGOS AI",
+    "error": {
+      "unconfigured": "Asistenti nuk është konfiguruar ende: serveri nuk ka çelës për modelin.",
+      "failed": "Asistenti nuk mundi të përgjigjet tani. Provoni përsëri pas pak."
+    },
+    "showLink": "Shfaq lidhjen në grafik",
+    "showTender": "Hap tenderin",
+    "disclaimer": "Përgjigjet e AI mund të gabojnë. Ato tregojnë rrezik për shqyrtim, kurrë një vendim. Të gjitha të dhënat këtu janë sintetike.",
+    "explain": "Shpjego me AI",
+    "explainPrompt": "Shpjego tenderin {{number}}",
+    "lit": "Shfaqur nga ARGOS AI: {{from}} ↔ {{to}}"
+  }
+}

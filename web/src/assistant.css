@@ -1,0 +1,581 @@
+/* ARGOS AI: the round launcher, and the chat that splits the screen with the sandbox. On a
+   wide screen the chat docks on the right and the page narrows beside it; on a phone it
+   takes the lower half and the page scrolls above it. */
+
+:root {
+  --assistant-width: 28rem;
+  --assistant-height: 56vh;
+}
+
+html.assistant-open #root {
+  padding-bottom: var(--assistant-height);
+}
+
+@media (min-width: 60.0625rem) {
+  html.assistant-open #root {
+    padding-bottom: 0;
+    margin-right: var(--assistant-width);
+    transition: margin-right 0.25s var(--ease);
+  }
+}
+
+/* With the chat open the page is narrower: the graph takes the full width and the list of
+   connections moves below it, until the screen is wide enough for both. */
+@media (min-width: 60.0625rem) and (max-width: 100rem) {
+  html.assistant-open .sandbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html.assistant-open .sandbox__graph {
+    position: static;
+  }
+
+  html.assistant-open .sandbox__side {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* The launcher */
+
+.assistant-launcher {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3.75rem;
+  min-width: 3.75rem;
+  padding: 0 1.125rem 0 1rem;
+  color: #ffffff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  box-shadow:
+    0 10px 28px rgb(142 16 33 / 0.32),
+    0 2px 6px rgb(27 23 24 / 0.18);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--ease),
+    background 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
+  animation: assistant-in 0.35s var(--ease) both;
+}
+
+.assistant-launcher:hover {
+  background: var(--accent-strong);
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 32px rgb(142 16 33 / 0.38),
+    0 2px 6px rgb(27 23 24 / 0.2);
+}
+
+.assistant-launcher:active {
+  transform: scale(0.96);
+}
+
+.assistant-launcher:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.assistant-launcher__icon {
+  width: 1.625rem;
+  height: 1.625rem;
+  flex: none;
+}
+
+/* A circle on a phone: the label would cover the table. */
+@media (max-width: 40rem) {
+  .assistant-launcher {
+    width: 3.5rem;
+    min-width: 0;
+    height: 3.5rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .assistant-launcher__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The panel */
+
+.assistant {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  height: var(--assistant-height);
+  background: var(--surface);
+  border-top: 1px solid var(--rule-strong);
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: 0 -12px 32px rgb(27 23 24 / 0.12);
+  animation: assistant-up 0.28s var(--ease) both;
+}
+
+@media (min-width: 60.0625rem) {
+  .assistant {
+    top: 0;
+    left: auto;
+    width: var(--assistant-width);
+    height: auto;
+    border-top: 0;
+    border-left: 1px solid var(--rule-strong);
+    border-radius: 0;
+    box-shadow: -12px 0 32px rgb(27 23 24 / 0.06);
+    animation-name: assistant-side;
+  }
+}
+
+.assistant__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--cream);
+}
+
+.assistant__mark {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+}
+
+.assistant__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.assistant__heading h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  letter-spacing: 0.01em;
+}
+
+.assistant__heading p {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.assistant__tool {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.assistant__tool:hover {
+  border-color: var(--accent);
+}
+
+.assistant__close {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  padding: 0;
+}
+
+.assistant__close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The conversation */
+
+.assistant__log {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overscroll-behavior: contain;
+}
+
+.assistant__welcome {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+
+.assistant__welcome p {
+  margin: 0;
+}
+
+.assistant__entry {
+  max-width: 92%;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  animation: assistant-in 0.22s var(--ease) both;
+}
+
+.assistant__entry p {
+  margin: 0;
+}
+
+.assistant__entry--user {
+  align-self: flex-end;
+  color: #ffffff;
+  background: var(--text);
+  border-bottom-right-radius: 0.25rem;
+  white-space: pre-wrap;
+}
+
+.assistant__entry--assistant {
+  align-self: flex-start;
+  background: var(--sunken);
+  border-bottom-left-radius: 0.25rem;
+}
+
+.assistant__answer > * + * {
+  margin-top: 0.5rem;
+}
+
+.assistant__answer ul {
+  margin: 0;
+  padding-left: 1.125rem;
+}
+
+.assistant__answer li + li {
+  margin-top: 0.25rem;
+}
+
+.assistant__error {
+  color: var(--problem);
+}
+
+.assistant__show {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  margin-top: 0.625rem;
+  padding: 0 0.75rem;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assistant__show:hover {
+  border-color: var(--accent);
+}
+
+.assistant__icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
+}
+
+.assistant__thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--quiet);
+}
+
+.assistant__dots {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.assistant__dots i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: assistant-dot 1.1s ease-in-out infinite;
+}
+
+.assistant__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.assistant__dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* Suggestions and the composer */
+
+.assistant__suggestions {
+  padding: 0 1rem 0.75rem;
+}
+
+.assistant__suggestions p {
+  margin: 0 0 0.375rem;
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.assistant__suggestions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistant__suggestions button {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  color: var(--text);
+  background: var(--cream);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.assistant__suggestions button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.assistant__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.assistant__composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.assistant__composer textarea {
+  flex: 1;
+  min-height: 2.75rem;
+  max-height: 8rem;
+  padding: 0.375rem;
+  color: var(--text);
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.assistant__send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #ffffff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+
+.assistant__send svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.assistant__send:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.assistant__send:disabled {
+  background: var(--rule-strong);
+  cursor: default;
+}
+
+.assistant__disclaimer {
+  margin: 0;
+  padding: 0.5rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  color: var(--faint);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+/* "Explain with AI" on a Tender, and the connection the assistant lit up */
+
+.assistant-explain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.25rem 1rem;
+  color: #ffffff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s var(--ease),
+    transform 0.1s var(--ease);
+}
+
+.assistant-explain:hover {
+  background: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+.assistant-explain:active {
+  transform: scale(0.98);
+}
+
+.assistant-explain svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.sandbox__list > li[data-assistant] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.sandbox__ai-note {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+@keyframes assistant-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes assistant-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes assistant-side {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes assistant-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant,
+  .assistant-launcher,
+  .assistant__entry,
+  .assistant__dots i {
+    animation: none;
+  }
+
+  html.assistant-open #root {
+    transition: none;
+  }
+}
+
+.sandbox__tender-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.sandbox__tender-head h2 {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+
+/* The graph the assistant brings into view stops below the header, sticky on wider screens. */
+.sandbox__graph {
+  scroll-margin-top: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .sandbox__graph {
+    scroll-margin-top: 7.5rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .assistant__heading p {
+    display: none;
+  }
+
+  .assistant__head {
+    padding-block: 0.5rem;
+  }
+
+  .assistant__mark {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+/* On a phone the graph fits in the half of the screen above the chat. */
+@media (max-width: 60rem) {
+  html.assistant-open .sandbox__canvas {
+    height: calc(44vh - 5rem);
+    min-height: 13rem;
+  }
+}

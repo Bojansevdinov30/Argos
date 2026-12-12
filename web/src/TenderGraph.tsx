@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   type Highlight,
   type SandboxNetwork,
+  type SandboxPath,
   type SandboxTender,
   TIE_COLORS,
   TIE_KINDS,
@@ -77,13 +78,15 @@ function endOf(end: string | Node): Node {
  * the Buyer and the Bidders as squares (the winner darker), the people on the paths as
  * dots, ties coloured by kind (weak ties also dashed), roles as grey dashes and bids as pale
  * bands. Hovering names a person or a tie; clicking a person opens their card. A path
- * picked in the list dims everything else. The list beside the graph says the same in text.
+ * picked in the list dims everything else, as do the paths of a connection the assistant
+ * explains, which the view also zooms to. The list beside the graph says the same in text.
  */
 export function TenderGraph({
   network,
   tender,
   focusId,
   highlight,
+  assistantMark = null,
   selectedPerson,
   onSelectPerson,
 }: {
@@ -91,6 +94,7 @@ export function TenderGraph({
   tender: SandboxTender
   focusId: string | null
   highlight: Highlight
+  assistantMark?: { fromId: string; toId: string; paths: SandboxPath[] } | null
   selectedPerson: string | null
   onSelectPerson: (id: string) => void
 }) {
@@ -234,27 +238,48 @@ export function TenderGraph({
   // What the canvas callbacks read: kept current without rebuilding the graph.
   const marked = useRef<{ nodes: Set<string>; links: Set<string> } | null>(null)
   const selected = useRef<string | null>(null)
+  const zoomTarget = useRef<Set<string> | null>(null) // The assistant's connection's nodes
   useLayoutEffect(() => {
     selected.current = selectedPerson ? `p:${selectedPerson}` : null
-    if (!highlight) {
+    // A path picked by hand wins over the assistant's connection.
+    const shown = highlight
+      ? [highlight]
+      : assistantMark
+        ? assistantMark.paths.map((path) => ({
+            path,
+            fromId: assistantMark.fromId,
+            toId: assistantMark.toId,
+          }))
+        : []
+    zoomTarget.current = null
+    if (shown.length === 0) {
       marked.current = null
       return
     }
-    const { path, fromId, toId } = highlight
-    const first = path.persons[0]
-    const last = path.persons[path.persons.length - 1]
-    const linkKeys = new Set([
-      `role|${first}|${fromId}`,
-      `role|${last}|${toId}`,
-      `bid|${fromId}`,
-      `bid|${toId}`,
-    ])
-    path.ties.forEach((kind, i) => linkKeys.add(tieKey(kind, path.persons[i], path.persons[i + 1])))
-    marked.current = {
-      nodes: new Set([`o:${fromId}`, `o:${toId}`, ...path.persons.map((p) => `p:${p}`)]),
-      links: linkKeys,
+    const nodeIds = new Set<string>()
+    const linkKeys = new Set<string>()
+    for (const { path, fromId, toId } of shown) {
+      const first = path.persons[0]
+      const last = path.persons[path.persons.length - 1]
+      for (const key of [`role|${first}|${fromId}`, `role|${last}|${toId}`, `bid|${fromId}`, `bid|${toId}`])
+        linkKeys.add(key)
+      path.ties.forEach((kind, i) => linkKeys.add(tieKey(kind, path.persons[i], path.persons[i + 1])))
+      for (const id of [`o:${fromId}`, `o:${toId}`, ...path.persons.map((p) => `p:${p}`)])
+        nodeIds.add(id)
     }
-  }, [highlight, selectedPerson])
+    marked.current = { nodes: nodeIds, links: linkKeys }
+    if (!highlight) zoomTarget.current = nodeIds
+  }, [highlight, assistantMark, selectedPerson])
+
+  // Zoom to the assistant's connection once the graph has settled.
+  useEffect(() => {
+    if (!assistantMark || highlight) return
+    const timer = window.setTimeout(() => {
+      const nodeIds = zoomTarget.current
+      if (nodeIds) graphRef.current?.zoomToFit(600, 70, (node) => nodeIds.has(node.id))
+    }, 350)
+    return () => window.clearTimeout(timer)
+  }, [assistantMark, highlight])
 
   const select = useRef(onSelectPerson)
   useLayoutEffect(() => {
@@ -372,7 +397,10 @@ export function TenderGraph({
       })
       .autoPauseRedraw(false)
       .cooldownTicks(200)
-      .onEngineStop(() => graph.zoomToFit(500, 60))
+      .onEngineStop(() => {
+        const nodeIds = zoomTarget.current
+        graph.zoomToFit(500, 60, nodeIds ? (node) => nodeIds.has(node.id) : undefined)
+      })
 
     // A gentle pull to the middle, so a Bidder with no ties stays in view.
     let pulled: Node[] = []
